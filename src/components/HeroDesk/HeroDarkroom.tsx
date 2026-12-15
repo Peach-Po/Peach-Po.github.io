@@ -1,9 +1,10 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback } from 'react';
 import { ArrowDown, Copy, Phone } from 'lucide-react';
-import type { CSSProperties, RefObject } from 'react';
+import type { RefObject } from 'react';
 import type { SiteProfile, SiteVisibility } from '../../types/profile';
 import type { CopyStatus } from '../../hooks/useCopyText';
 import { formatNowSegments } from '../../data/selectors';
+import { useMagneticHandlers, useSpotlightVars } from '../../hooks/useMotionInteractions';
 import styles from './HeroDesk.module.css';
 
 interface HeroDarkroomProps {
@@ -33,52 +34,19 @@ export function HeroDarkroom({
   const nowSegments = formatNowSegments(now);
   const flagship = visibility.flagshipProject;
 
-  const [parallax, setParallax] = useState({ x: 0, y: 0 });
-  const rafRef = useRef<number | null>(null);
+  const handleParallaxNormalized = useCallback(
+    (nx: number, ny: number) => {
+      const el = darkroomRef.current;
+      if (!el) return;
+      // Strictly bounded <= 3px horizontal / 5px vertical via CSS vars (zero React setState)
+      el.style.setProperty('--par-x', `${(nx * 6).toFixed(2)}px`);
+      el.style.setProperty('--par-y', `${(ny * 10).toFixed(2)}px`);
+    },
+    [darkroomRef],
+  );
 
-  useEffect(() => {
-    if (reducedMotion) {
-      setParallax({ x: 0, y: 0 });
-      return undefined;
-    }
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return undefined;
-    }
-    const finePointer = window.matchMedia('(pointer: fine)');
-    if (!finePointer.matches) return undefined;
-
-    const el = darkroomRef.current;
-    if (!el) return undefined;
-
-    const handleMove = (event: PointerEvent) => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const nx = (event.clientX - rect.left) / rect.width - 0.5;
-      const ny = (event.clientY - rect.top) / rect.height - 0.5;
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(() => {
-        // Strictly bounded <= 3px horizontal / 5px vertical so >= 24px sanctuary gap never shrinks
-        setParallax({
-          x: Math.round(nx * 6 * 10) / 10,
-          y: Math.round(ny * 10 * 10) / 10,
-        });
-      });
-    };
-
-    const handleLeave = () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      setParallax({ x: 0, y: 0 });
-    };
-
-    el.addEventListener('pointermove', handleMove, { passive: true });
-    el.addEventListener('pointerleave', handleLeave, { passive: true });
-
-    return () => {
-      el.removeEventListener('pointermove', handleMove);
-      el.removeEventListener('pointerleave', handleLeave);
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    };
-  }, [darkroomRef, reducedMotion]);
+  useSpotlightVars(darkroomRef, reducedMotion, handleParallaxNormalized);
+  const magneticPhone = useMagneticHandlers(reducedMotion, 3);
 
   const scrollToTarget = (targetId: string, fallbackId?: string) => {
     const el =
@@ -89,16 +57,15 @@ export function HeroDarkroom({
     }
   };
 
-  const sliceOffsetStyle = (factorX: number, factorY: number): CSSProperties | undefined =>
-    reducedMotion
-      ? undefined
-      : ({
-          '--px': `${(parallax.x * factorX).toFixed(1)}px`,
-          '--py': `${(parallax.y * factorY).toFixed(1)}px`,
-        } as CSSProperties);
-
   return (
     <div ref={darkroomRef} className={styles.darkroomStage}>
+      {/* 60fps GPU-composited Darkroom Spotlight (pointer-events: none) */}
+      <div
+        className={styles.spotlightLayer}
+        data-testid="hero-spotlight"
+        aria-hidden="true"
+      />
+
       {/* Editorial Issue Eyebrow + Giant Bold Serif Masthead */}
       <div className={styles.mastheadWrap}>
         <div className={styles.eyebrowStrip} data-testid="hero-eyebrow-strip">
@@ -131,7 +98,6 @@ export function HeroDarkroom({
             type="button"
             className={styles.sliceZaiBtn}
             data-testid="hero-slice-zai"
-            style={sliceOffsetStyle(-0.8, -0.8)}
             onClick={() => scrollToTarget('project-medical-model-derivative', 'work')}
             aria-label="跳转至 01 医疗模型衍生品代表作"
           >
@@ -191,6 +157,8 @@ export function HeroDarkroom({
                   className={`${styles.phonePrimaryBtn} ${isPhoneCopied ? styles.btnCopiedDark : ''}`}
                   data-testid="copy-phone-hero"
                   onClick={onCopyPhone}
+                  onPointerMove={magneticPhone.onPointerMove}
+                  onPointerLeave={magneticPhone.onPointerLeave}
                 >
                   {isPhoneCopied ? null : <Phone size={15} aria-hidden="true" />}
                   <span>
@@ -243,7 +211,6 @@ export function HeroDarkroom({
               type="button"
               className={styles.sliceTasteBtn}
               data-testid="hero-slice-taste"
-              style={sliceOffsetStyle(0.9, -0.7)}
               onClick={() => scrollToTarget('assets', 'work')}
               aria-label="跳转至 03 沉淀的设计资产"
             >
@@ -260,7 +227,6 @@ export function HeroDarkroom({
               type="button"
               className={styles.sliceCodeBtn}
               data-testid="hero-slice-vibecoding"
-              style={sliceOffsetStyle(0.6, 0.7)}
               onClick={() => scrollToTarget('story', 'work')}
               aria-label="跳转至 02 关键经历节点"
             >
@@ -285,7 +251,6 @@ export function HeroDarkroom({
             type="button"
             className={styles.pagePeelBtn}
             data-testid="hero-page-peel"
-            style={sliceOffsetStyle(0.45, 0.45)}
             onClick={() => scrollToTarget('work')}
             aria-label="翻开内页查看精选代表作"
           >

@@ -1,4 +1,5 @@
-import { ArrowUpRight, Check, Copy } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, Check, ChevronDown, Copy } from 'lucide-react';
 import type { SkillArchiveAsset } from '../../types/profile';
 import { useCopyText } from '../../hooks/useCopyText';
 import styles from './DesignAssets.module.css';
@@ -11,10 +12,17 @@ export function SkillArchiveTab({ skill }: SkillArchiveTabProps) {
   const prompt1 = skill.prompts[0];
   const prompt2 = skill.prompts[1];
 
-  // Three strictly independent clipboard state hooks (W5-A05)
-  const skillMdCopy = useCopyText(skill.skillTemplate.markdownContent);
-  const prompt1Copy = useCopyText(prompt1?.promptText ?? '');
-  const prompt2Copy = useCopyText(prompt2?.promptText ?? '');
+  const [manuscriptOpen, setManuscriptOpen] = useState(true);
+  const [promptsOpen, setPromptsOpen] = useState(true);
+
+  // Three strictly independent clipboard state hooks (W5-A05) + unified CopyToast
+  const skillMdCopy = useCopyText(
+    skill.skillTemplate.markdownContent,
+    2000,
+    '已复制 SKILL.md 规则模板',
+  );
+  const prompt1Copy = useCopyText(prompt1?.promptText ?? '', 2000, '已复制参考图建档 Prompt');
+  const prompt2Copy = useCopyText(prompt2?.promptText ?? '', 2000, '已复制锁风格出稿 Prompt');
 
   return (
     <div className={styles.tabContent}>
@@ -96,10 +104,28 @@ export function SkillArchiveTab({ skill }: SkillArchiveTabProps) {
         </div>
       </section>
 
-      {/* Block 04: taste-archive-guard SKILL.md Deep Ink Manuscript */}
+      {/* Block 04: taste-archive-guard SKILL.md Deep Ink Manuscript (Smooth Accordion) */}
       <section className={styles.modalBlock}>
-        <div className={styles.blockLabel}>
-          04 · SKILL.MD · {skill.skillTemplate.name}
+        <div className={styles.blockLabelRow}>
+          <div className={styles.blockLabel}>
+            04 · SKILL.MD · {skill.skillTemplate.name}
+          </div>
+          <button
+            type="button"
+            className={styles.accordionToggleBtn}
+            aria-expanded={manuscriptOpen}
+            data-testid="toggle-skill-manuscript"
+            onClick={() => setManuscriptOpen((prev) => !prev)}
+          >
+            <span>{manuscriptOpen ? '收起规则' : '展开规则'}</span>
+            <ChevronDown
+              size={14}
+              aria-hidden="true"
+              className={`${styles.accordionChevron} ${
+                manuscriptOpen ? styles.accordionChevronOpen : ''
+              }`}
+            />
+          </button>
         </div>
         <div className={styles.manuscriptCard}>
           <div className={styles.manuscriptHeader}>
@@ -135,23 +161,55 @@ export function SkillArchiveTab({ skill }: SkillArchiveTabProps) {
             </button>
           </div>
 
-          <ol className={styles.manuscriptRules}>
-            {skill.skillTemplate.rules.map((rule, idx) => (
-              <li key={idx} className={styles.manuscriptRuleItem}>
-                <span className={styles.manuscriptRuleIdx}>
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
-                <span className={styles.manuscriptRuleText}>{rule}</span>
-              </li>
-            ))}
-          </ol>
+          <div
+            className={`${styles.accordionGrid} ${
+              manuscriptOpen ? styles.accordionGridOpen : ''
+            }`}
+          >
+            <div className={styles.accordionInner}>
+              <ol className={styles.manuscriptRules}>
+                {skill.skillTemplate.rules.map((rule, idx) => (
+                  <li key={idx} className={styles.manuscriptRuleItem}>
+                    <span className={styles.manuscriptRuleIdx}>
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className={styles.manuscriptRuleText}>{rule}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Block 05: 2 Independent Actionable Prompts */}
+      {/* Block 05: 2 Independent Actionable Prompts (Smooth Accordion) */}
       <section className={styles.modalBlock}>
-        <div className={styles.blockLabel}>05 · 2 段实战 PROMPT（直接复制即用）</div>
-        <div className={styles.promptsGrid}>
+        <div className={styles.blockLabelRow}>
+          <div className={styles.blockLabel}>05 · 2 段实战 PROMPT（直接复制即用）</div>
+          <button
+            type="button"
+            className={styles.accordionToggleBtn}
+            aria-expanded={promptsOpen}
+            data-testid="toggle-skill-prompts"
+            onClick={() => setPromptsOpen((prev) => !prev)}
+          >
+            <span>{promptsOpen ? '收起 Prompt' : '展开 Prompt'}</span>
+            <ChevronDown
+              size={14}
+              aria-hidden="true"
+              className={`${styles.accordionChevron} ${
+                promptsOpen ? styles.accordionChevronOpen : ''
+              }`}
+            />
+          </button>
+        </div>
+        <div
+          className={`${styles.accordionGrid} ${
+            promptsOpen ? styles.accordionGridOpen : ''
+          }`}
+        >
+          <div className={styles.accordionInner}>
+            <div className={styles.promptsGrid}>
           {prompt1 ? (
             <div className={styles.promptCard}>
               <div className={styles.promptHeader}>
@@ -221,6 +279,8 @@ export function SkillArchiveTab({ skill }: SkillArchiveTabProps) {
               <p className={styles.promptText}>{prompt2.promptText}</p>
             </div>
           ) : null}
+            </div>
+          </div>
         </div>
       </section>
 

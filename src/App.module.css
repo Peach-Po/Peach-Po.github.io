@@ -1,6 +1,22 @@
+@keyframes modeStageFadeIn {
+  from {
+    opacity: 0.78;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .main {
   width: 100%;
   min-width: 0;
+}
+
+.modeStage {
+  width: 100%;
+  animation: modeStageFadeIn 240ms var(--ease-editorial) both;
 }
 
 /* M3 StoryTimeline × M4 DeskShelf balanced 46% / 54% two-column layout */

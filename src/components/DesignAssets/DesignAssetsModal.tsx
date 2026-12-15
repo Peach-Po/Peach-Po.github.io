@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import type { DesignAssetsTab, SanitizedDesignAssets } from '../../types/profile';
@@ -9,6 +9,7 @@ import styles from './DesignAssets.module.css';
 interface DesignAssetsModalProps {
   assets: SanitizedDesignAssets | null;
   activeTab: DesignAssetsTab | null;
+  reducedMotion?: boolean;
   onTabChange: (tab: DesignAssetsTab) => void;
   onClose: () => void;
 }
@@ -19,13 +20,47 @@ const FOCUSABLE_SELECTOR =
 export function DesignAssetsModal({
   assets,
   activeTab,
+  reducedMotion = false,
   onTabChange,
   onClose,
 }: DesignAssetsModalProps) {
   const isOpen = Boolean(assets && activeTab);
+  const [isClosing, setIsClosing] = useState<boolean>(false);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const bodyScrollRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+
+  const requestClose = useCallback(() => {
+    if (isClosing) return;
+    if (reducedMotion) {
+      onClose();
+      return;
+    }
+    setIsClosing(true);
+    if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      setIsClosing(false);
+      onClose();
+    }, 180);
+  }, [isClosing, reducedMotion, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+      setIsClosing(false);
+    }
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+    };
+  }, [isOpen]);
 
   // Resolve effective tab safely if only one side is populated
   const resolvedTab: DesignAssetsTab | null =
@@ -55,7 +90,7 @@ export function DesignAssetsModal({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        requestClose();
         return;
       }
 
@@ -84,7 +119,7 @@ export function DesignAssetsModal({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, requestClose]);
 
   if (!isOpen || !assets || !resolvedTab || typeof document === 'undefined') {
     return null;
@@ -92,15 +127,16 @@ export function DesignAssetsModal({
 
   const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget) {
-      onClose();
+      requestClose();
     }
   };
 
   const modalNode = (
     <div
-      className={styles.modalBackdrop}
+      className={`${styles.modalBackdrop} ${isClosing ? styles.modalBackdropClosing : ''}`}
       onClick={handleBackdropClick}
       data-testid="design-assets-backdrop"
+      data-state={isClosing ? 'closing' : 'open'}
     >
       <div
         ref={dialogRef}
@@ -108,7 +144,8 @@ export function DesignAssetsModal({
         aria-modal="true"
         aria-labelledby="design-assets-modal-title"
         data-testid="design-assets-modal"
-        className={styles.modalPanel}
+        data-state={isClosing ? 'closing' : 'open'}
+        className={`${styles.modalPanel} ${isClosing ? styles.modalPanelClosing : ''}`}
       >
         {/* Sticky Editorial Header — uses role="tablist", NEVER <nav> (W5-A03) */}
         <header className={styles.modalHeader}>
@@ -165,7 +202,7 @@ export function DesignAssetsModal({
                 className={styles.modalCloseBtn}
                 data-testid="assets-modal-close"
                 aria-label="关闭设计资产阅读器"
-                onClick={onClose}
+                onClick={requestClose}
               >
                 <span>关闭</span>
                 <X size={15} aria-hidden="true" />
@@ -208,16 +245,18 @@ export function DesignAssetsModal({
 
         {/* Independent Warm-Paper Scroll Body */}
         <div ref={bodyScrollRef} className={styles.modalBody} role="tabpanel">
-          {resolvedTab === 'skill' && assets.skillArchive ? (
-            <SkillArchiveTab skill={assets.skillArchive} />
-          ) : null}
+          <div key={resolvedTab} className={styles.tabAnimated}>
+            {resolvedTab === 'skill' && assets.skillArchive ? (
+              <SkillArchiveTab skill={assets.skillArchive} />
+            ) : null}
 
-          {resolvedTab === 'tools' && assets.curatedTools ? (
-            <CuratedToolsTab
-              vibeCodingTools={assets.vibeCodingTools}
-              goodCaseTools={assets.goodCaseTools}
-            />
-          ) : null}
+            {resolvedTab === 'tools' && assets.curatedTools ? (
+              <CuratedToolsTab
+                vibeCodingTools={assets.vibeCodingTools}
+                goodCaseTools={assets.goodCaseTools}
+              />
+            ) : null}
+          </div>
         </div>
       </div>
     </div>

@@ -192,6 +192,7 @@
 
 .card {
   position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -206,6 +207,27 @@
     transform var(--dur-base) var(--ease-editorial),
     box-shadow var(--dur-base) var(--ease-editorial),
     border-color var(--dur-base) var(--ease-editorial);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--card-glow, 0);
+  transition: opacity 240ms var(--ease-editorial);
+  background-image: radial-gradient(
+    380px circle at var(--card-x, 50%) var(--card-y, 50%),
+    rgba(45, 91, 255, 0.045) 0%,
+    rgba(248, 246, 241, 0.28) 45%,
+    transparent 74%
+  );
+}
+
+.card > * {
+  position: relative;
+  z-index: 1;
 }
 
 .card:hover {

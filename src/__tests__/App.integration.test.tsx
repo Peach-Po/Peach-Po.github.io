@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import App from '../App';
@@ -20,8 +20,20 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(document.querySelectorAll('h1')).toHaveLength(1);
     expect(document.querySelectorAll('nav')).toHaveLength(1);
 
-    // Adaptive TopNav starts in darkroom theme on Story mode
+    // Adaptive TopNav starts in darkroom theme on Story mode, with reading progress bar & sliding mode thumb
     expect(screen.getByTestId('top-nav')).toHaveAttribute('data-theme', 'darkroom');
+    expect(screen.getByTestId('reading-progress-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('mode-switcher-thumb')).toHaveAttribute('data-mode', 'story');
+    expect(screen.getByTestId('hero-spotlight')).toBeInTheDocument();
+    expect(screen.getByTestId('footer-spotlight')).toBeInTheDocument();
+
+    // Wave 10: English name removed from identity & footer updated
+    const leftCol = screen.getByTestId('hero-left-col');
+    expect(leftCol).toHaveTextContent('李乐璇');
+    expect(leftCol.textContent ?? '').not.toContain('/ Cookie');
+    expect(screen.getByTestId('section-connect')).toHaveTextContent(
+      '深耕 AI产品、AI 陪伴与 ToB 数字化平台体验设计，欢迎随时通过邮件或微信直接联系。',
+    );
 
     // 4 nav anchors (work, story, assets, contact — no shelf)
     const nav = screen.getByTestId('primary-nav');
@@ -84,11 +96,10 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(screen.queryByTestId('stamp-floating-pill')).not.toBeInTheDocument();
     expect(document.querySelectorAll('[data-testid^="social-link-"]')).toHaveLength(0);
 
-    // M3 4 real experiences; Baichuan has 4 structured highlight lines + story-aside; 36kr uses 官网 not 管网
+    // M3 4 real experiences: ALL 4 now render multi-item numbered highlights (0 <ul>), 36kr uses 官网 not 管网
     const storySection = screen.getByTestId('section-story');
     expect(storySection.querySelector('ul')).toBeNull();
-    const baichuanHighlights = screen.getByTestId('story-highlights-exp-baichuan');
-    const baichuanItems = within(baichuanHighlights).getAllByRole('listitem');
+    const baichuanItems = within(screen.getByTestId('story-highlights-exp-baichuan')).getAllByRole('listitem');
     expect(baichuanItems).toHaveLength(4);
     expect(baichuanItems[0]).toHaveTextContent(
       '根据「陪伴 AI（AI 家庭医生 / AI 随访医助 / AI 健管医生）」展开，负责从临床场景产品设计、医疗 Bot 搭建与调优、底层业务平台演进，到多渠道交付运营与质量保障的完整闭环。',
@@ -96,11 +107,14 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(baichuanItems[1]).toHaveTextContent('负责大模型 ToB 商业化平台、内部效率产品。');
     expect(baichuanItems[2]).toHaveTextContent('负责百小医 PC 端家庭医生。');
     expect(baichuanItems[3]).toHaveTextContent('主导从 0 到 1 的交互架构与视觉体验落地。');
+    expect(within(screen.getByTestId('story-highlights-exp-huatu')).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(screen.getByTestId('story-highlights-exp-36kr')).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(screen.getByTestId('story-highlights-exp-goldkeeper')).getAllByRole('listitem')).toHaveLength(3);
     expect(screen.getByTestId('story-aside-exp-baichuan')).toHaveTextContent('全栈设计师');
     expect(screen.queryByTestId('story-aside-exp-huatu')).not.toBeInTheDocument();
     expect(screen.queryByTestId('story-aside-exp-36kr')).not.toBeInTheDocument();
     expect(screen.queryByTestId('story-aside-exp-goldkeeper')).not.toBeInTheDocument();
-    expect(storySection.textContent).toContain('36kr 官网改版');
+    expect(storySection.textContent).toContain('36kr 官网升级改版');
     expect(storySection.textContent).not.toContain('管网');
 
     // Wave 5 Design Assets is 03; Wave 8 M5 Darkroom Back Cover is 04
@@ -108,10 +122,13 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(screen.getByTestId('connect-eyebrow')).toHaveTextContent('04 · BACK COVER · CONNECT');
     expect(screen.getByTestId('back-to-cover')).toHaveAttribute('href', '#top');
 
-    // Switching to Brief mode immediately flips TopNav to paper theme & renders compact resume header
+    // Switching to Brief mode immediately flips TopNav to paper theme, slides mode thumb & renders compact resume header without / Cookie
     await user.click(screen.getByTestId('mode-btn-brief'));
     expect(screen.getByTestId('top-nav')).toHaveAttribute('data-theme', 'paper');
-    expect(screen.getByTestId('brief-identity-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('mode-switcher-thumb')).toHaveAttribute('data-mode', 'brief');
+    const briefBar = screen.getByTestId('brief-identity-bar');
+    expect(briefBar).toBeInTheDocument();
+    expect(briefBar.textContent ?? '').not.toContain('/ Cookie');
     expect(screen.getByTestId('brief-portrait-thumb')).toBeInTheDocument();
     expect(screen.getByTestId('hero-headline')).toHaveTextContent(
       '随着工具不断变化，模型越来越强，理解用户、审美、交互与综合决策，仍是设计师的核心专业优势。',
@@ -237,9 +254,12 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
       expect(screen.getByTestId(`gallery-anchor-sheet-0${i}`)).toBeInTheDocument();
     }
 
-    // Close via Escape & synchronously restore focus to trigger
+    // Close via Escape transitions cleanly through closing state & restores focus to trigger
     await user.keyboard('{Escape}');
-    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    expect(screen.getByTestId('portfolio-gallery-modal')).toHaveAttribute('data-state', 'closing');
+    await waitFor(() => {
+      expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    });
     expect(document.body.style.overflow).not.toBe('hidden');
     expect(document.activeElement).toBe(galleryCta);
 
@@ -247,7 +267,9 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     await user.click(galleryCta);
     expect(screen.getByTestId('portfolio-gallery-modal')).toBeInTheDocument();
     await user.click(screen.getByTestId('gallery-close'));
-    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    });
 
     // Switch to Brief mode and verify Project #4 STILL opens Behance Lightbox directly
     await user.click(screen.getByTestId('mode-btn-brief'));
@@ -262,7 +284,9 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
 
     // Close via backdrop click
     await user.click(screen.getByTestId('lightbox-backdrop'));
-    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    });
   });
 
   it('opens 8-sheet Baixiaoying Brand Guidelines Lightbox from 百小医 PC 「品牌设计」 with safe external link in both Story and Brief modes', async () => {
@@ -300,7 +324,9 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     }
 
     await user.keyboard('{Escape}');
-    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    });
 
     // Brief mode: 「品牌设计」 button also opens the 8-sheet brand Lightbox cleanly
     await user.click(screen.getByTestId('mode-btn-brief'));
@@ -308,7 +334,9 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     await user.click(briefBrandCta);
     expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('百小应 · 品牌设计指南');
     await user.click(screen.getByTestId('gallery-close'));
-    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    });
   });
 
   it('opens 9-page ZAI AI Practice Behance Lightbox, supports TOC jump, circular </> & ArrowRight/ArrowLeft switching, 0 fake social & closed-state keyboard isolation', async () => {
@@ -404,7 +432,9 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('其他作品展示');
 
     await user.keyboard('{Escape}');
-    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    });
     expect(document.body.style.overflow).not.toBe('hidden');
     expect(document.activeElement).toBe(aiCta);
 
@@ -420,7 +450,9 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
       '医疗模型衍生品 · AI 运用说明',
     );
     await user.click(screen.getByTestId('gallery-close'));
-    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    });
   });
 
   it('opens Card #3 Baichuan 14P Design Language (设计语言) and 1080x5277 Long Redesign (优化方案) Lightboxes in both Story and Brief modes', async () => {
@@ -451,7 +483,9 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(screen.getByTestId('lightbox-progress')).toHaveTextContent('07 / 14');
 
     await user.keyboard('{Escape}');
-    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    });
     expect(document.activeElement).toBe(designLangBtn);
 
     // Story mode: left secondary CTA 「优化方案」 -> 1P long redesign Lightbox
@@ -469,17 +503,25 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(longImg).toHaveAttribute('height', '10554');
 
     await user.click(screen.getByTestId('gallery-close'));
-    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    });
 
     // Brief mode: both Card #3 Lightbox triggers remain accessible
     await user.click(screen.getByTestId('mode-btn-brief'));
     await user.click(screen.getByTestId('project-brand-cta-baichuan-commercialization'));
     expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('百川商业化 · 开放平台设计语言');
     await user.click(screen.getByTestId('gallery-close'));
+    await waitFor(() => {
+      expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    });
 
     await user.click(screen.getByTestId('project-gallery-cta-baichuan-commercialization'));
     expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('百川商业化 · 官网首页优化方案');
     await user.click(screen.getByTestId('gallery-close'));
+    await waitFor(() => {
+      expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    });
   });
 
   it('renders Wave 5 Design Assets dual-entry, opens dual-tab modal (Skill 5 blocks + Tools 17/5/12 filter), supports 4 isolated copy controls & zero-shell fallback', async () => {
@@ -498,10 +540,11 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(screen.getByTestId('asset-card-skill')).toBeInTheDocument();
     expect(screen.getByTestId('asset-card-tools')).toBeInTheDocument();
 
-    // Homepage SKILL.md copy works independently
+    // Homepage SKILL.md copy works independently & shows CopyToast
     await user.click(screen.getByTestId('copy-skill-md-entry'));
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining('name: taste-archive-guard'));
     expect(screen.getByTestId('copy-skill-md-entry')).toHaveTextContent('已复制 SKILL.md');
+    expect(screen.getByTestId('copy-toast')).toHaveTextContent('已复制 SKILL.md');
 
     // Open Tab 1 (Skill) from left card
     await user.click(screen.getByTestId('open-assets-skill'));
@@ -529,6 +572,14 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     await user.click(screen.getByTestId('copy-skill-md-modal'));
     expect(screen.getByTestId('copy-skill-md-modal')).toHaveTextContent('✓ 已复制 SKILL.md');
 
+    // Smooth accordion collapse/expand on SKILL.md rules (Tab 1)
+    const toggleBtn = screen.getByTestId('toggle-skill-manuscript');
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'true');
+    await user.click(toggleBtn);
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggleBtn);
+    expect(toggleBtn).toHaveAttribute('aria-expanded', 'true');
+
     // Switch to Tab 2 (Curated Tools) and verify 17 / 5 / 12 filtering + Axiom spelling
     await user.click(screen.getByTestId('assets-tab-tools'));
     expect(screen.getByTestId('assets-tab-tools')).toHaveAttribute('aria-selected', 'true');
@@ -547,16 +598,21 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     await user.click(screen.getByTestId('tools-filter-all'));
     expect(modal.querySelectorAll('[data-testid^="tool-link-"]')).toHaveLength(17);
 
-    // Close via Escape unlocks body scroll
+    // Close via Escape transitions cleanly through closing state & unlocks body scroll
     await user.keyboard('{Escape}');
-    expect(screen.queryByTestId('design-assets-modal')).not.toBeInTheDocument();
+    expect(screen.getByTestId('design-assets-modal')).toHaveAttribute('data-state', 'closing');
+    await waitFor(() => {
+      expect(screen.queryByTestId('design-assets-modal')).not.toBeInTheDocument();
+    });
     expect(document.body.style.overflow).not.toBe('hidden');
 
     // Open Tab 2 directly from right card & close via backdrop
     await user.click(screen.getByTestId('open-assets-tools'));
     expect(screen.getByTestId('assets-tab-tools')).toHaveAttribute('aria-selected', 'true');
     await user.click(screen.getByTestId('design-assets-backdrop'));
-    expect(screen.queryByTestId('design-assets-modal')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByTestId('design-assets-modal')).not.toBeInTheDocument();
+    });
 
     unmount();
 

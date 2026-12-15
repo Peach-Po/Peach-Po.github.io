@@ -56,6 +56,8 @@
 }
 
 .entryCard {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -68,7 +70,29 @@
   min-width: 0;
   transition:
     border-color var(--dur-fast) var(--ease-editorial),
-    box-shadow var(--dur-fast) var(--ease-editorial);
+    box-shadow var(--dur-fast) var(--ease-editorial),
+    transform var(--dur-fast) var(--ease-editorial);
+}
+
+.entryCard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--card-glow, 0);
+  transition: opacity 240ms var(--ease-editorial);
+  background-image: radial-gradient(
+    380px circle at var(--card-x, 50%) var(--card-y, 50%),
+    rgba(45, 91, 255, 0.045) 0%,
+    rgba(248, 246, 241, 0.25) 45%,
+    transparent 74%
+  );
+}
+
+.entryCard > * {
+  position: relative;
+  z-index: 1;
 }
 
 .entryCard:hover {
@@ -322,14 +346,19 @@
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
   transition:
     background-color var(--dur-fast) var(--ease-editorial),
-    transform var(--dur-fast) var(--ease-editorial);
+    transform var(--dur-base) var(--ease-tactile);
 }
 
 .primaryBtn:hover {
   background-color: #2b2926;
-  transform: translateY(-1px);
+  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) - 1px), 0);
+}
+
+.primaryBtn:active {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.97);
 }
 
 .secondaryBtn {
@@ -346,12 +375,17 @@
   white-space: nowrap;
   transition:
     border-color var(--dur-fast) var(--ease-editorial),
-    background-color var(--dur-fast) var(--ease-editorial);
+    background-color var(--dur-fast) var(--ease-editorial),
+    transform var(--dur-micro) var(--ease-editorial);
 }
 
 .secondaryBtn:hover {
   border-color: #171614;
   background-color: #ffffff;
+}
+
+.secondaryBtn:active {
+  transform: scale(0.97);
 }
 
 .copiedBtn {
@@ -476,6 +510,57 @@
 /* ========================================================================= */
 /* Layer 2: Immersive Warm-Paper Dual-Tab Reader Modal (DesignAssetsModal)   */
 /* ========================================================================= */
+@keyframes assetsBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes assetsBackdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes assetsPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes assetsPanelOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+}
+
+@keyframes assetsTabFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .modalBackdrop {
   position: fixed;
   inset: 0;
@@ -487,6 +572,12 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
+  animation: assetsBackdropIn 200ms ease-out both;
+}
+
+.modalBackdropClosing {
+  animation: assetsBackdropOut 180ms var(--ease-exit) both;
+  pointer-events: none;
 }
 
 .modalPanel {
@@ -500,6 +591,85 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  animation: assetsPanelIn 240ms var(--ease-editorial) both;
+}
+
+.modalPanelClosing {
+  animation: assetsPanelOut 180ms var(--ease-exit) both;
+}
+
+.tabAnimated {
+  animation: assetsTabFadeIn 200ms var(--ease-editorial) both;
+}
+
+.filterAnimated {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  animation: assetsTabFadeIn 200ms var(--ease-editorial) both;
+}
+
+.blockLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.accordionToggleBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: #f2eee6;
+  border: 1px solid #dfd9cc;
+  color: #4b473f;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-micro) var(--ease-editorial),
+    border-color var(--dur-micro) var(--ease-editorial),
+    color var(--dur-micro) var(--ease-editorial),
+    transform var(--dur-micro) var(--ease-editorial);
+}
+
+.accordionToggleBtn:hover {
+  background-color: #ffffff;
+  border-color: #171614;
+  color: #171614;
+}
+
+.accordionToggleBtn:active {
+  transform: scale(0.96);
+}
+
+.accordionChevron {
+  transition: transform 280ms var(--ease-editorial);
+}
+
+.accordionChevronOpen {
+  transform: rotate(180deg);
+}
+
+.accordionGrid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0.4;
+  transition:
+    grid-template-rows 280ms var(--ease-editorial),
+    opacity 240ms var(--ease-editorial);
+}
+
+.accordionGridOpen {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordionInner {
+  overflow: hidden;
+  min-height: 0;
 }
 
 .modalHeader {
@@ -1039,12 +1209,17 @@
   transition:
     background-color var(--dur-fast) var(--ease-editorial),
     border-color var(--dur-fast) var(--ease-editorial),
-    color var(--dur-fast) var(--ease-editorial);
+    color var(--dur-fast) var(--ease-editorial),
+    transform var(--dur-micro) var(--ease-tactile);
 }
 
 .filterPill:hover {
   border-color: #171614;
   color: #171614;
+}
+
+.filterPill:active {
+  transform: scale(0.96);
 }
 
 .filterPillActive {

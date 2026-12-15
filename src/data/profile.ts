@@ -17,7 +17,7 @@ export const siteProfile: SiteProfile = {
   },
 
   identity: {
-    name: '李乐璇 / Cookie',
+    name: '李乐璇',
     brandMark: 'COOKIE.LI // DESIGN',
     title: 'AI 体验设计师 · vibe coding',
     monogram: 'CL',
@@ -402,7 +402,7 @@ export const siteProfile: SiteProfile = {
             src: '/assets/baichuan-design-language/design-lang-11.jpg',
             width: 2304,
             height: 1536,
-            caption: '领域增强模型任务导向改版对比（以教育场景为例）',
+            caption: '领域增强模型任务导向改版对比（以医疗场景为例）',
           },
           {
             id: 'baichuan-dl-12',
@@ -553,7 +553,12 @@ export const siteProfile: SiteProfile = {
       organization: '华图教育',
       role: '技术中心 · 高级 UI 设计师',
       summary:
-        '2019–2022 年以组长身份负责所有前后台产品规范及组件制定、交互设计、视觉风格制定，并全链路参与 0–1 项目的设计到落地，统一产品一致性以保持友好交互体验；2022–2023 年负责华图在线产品迭代。',
+        '2019–2022 年担任设计组长，主导前后台全线产品设计规范与可复用组件库建设，统一视觉风格与跨端交互一致性。',
+      highlights: [
+        '2019–2022 年担任设计组长，主导前后台全线产品设计规范与可复用组件库建设，统一视觉风格与跨端交互一致性；',
+        '全链路参与多个从 0 到 1 项目的交互架构设计与视觉落地，保障友好易用的产品体验；',
+        '2022–2023 年核心负责「华图在线」产品持续迭代升级与关键体验优化。',
+      ],
     },
     {
       id: 'exp-36kr',
@@ -561,7 +566,12 @@ export const siteProfile: SiteProfile = {
       organization: '36kr',
       role: '设计中心 · 中级 UI 设计师',
       summary:
-        '主要负责 36kr App 日常迭代及优化改版，承担视觉风格、功能体验等设计工作；同时负责 36kr 官网改版及各分支业务的官网设计与 H5 适配、日常功能迭代与产品改版。',
+        '核心负责 36kr App 日常版本迭代与重点模块改版，承担整体视觉风格定义与功能体验优化。',
+      highlights: [
+        '核心负责 36kr App 日常版本迭代与重点模块改版，承担整体视觉风格定义与功能体验优化；',
+        '主导 36kr 官网升级改版，并同步推进各分支业务官网视觉设计与多端 H5 适配落地；',
+        '配合产品节奏持续推进日常功能迭代与体验打磨，保障全线设计交付质量。',
+      ],
     },
     {
       id: 'exp-goldkeeper',
@@ -569,7 +579,12 @@ export const siteProfile: SiteProfile = {
       organization: '北京黄金管家',
       role: '市场部 · UI 视觉设计师',
       summary:
-        '负责移动端小程序 UI 设计、公司吉祥物设计、日常市场推广海报及运营图产出；根据产品需求与行业特点，把控不同视觉风格并独立完成设计工作。',
+        '负责移动端小程序 UI 界面设计，把控金融垂类场景的视觉清晰度与交互易用性。',
+      highlights: [
+        '负责移动端小程序 UI 界面设计，把控金融垂类场景的视觉清晰度与交互易用性；',
+        '主导公司品牌吉祥物 IP 形象设计，以及日常市场推广海报与活动运营视觉产出；',
+        '结合产品需求与行业特性灵活驾驭多元视觉风格，独立完成从创意构思到成品落地的全流程设计。',
+      ],
     },
   ],
 
@@ -589,8 +604,8 @@ export const siteProfile: SiteProfile = {
     phoneWechatLabel: '电话 / 微信',
     inviteHeading: '期待与您探讨 AI 产品体验与设计合作。',
     inviteSubcopy:
-      '深耕 Agent 会话产品、AI 陪伴与 ToB 数字化平台体验设计，欢迎随时通过邮件或微信直接联系。',
+      '深耕 AI产品、AI 陪伴与 ToB 数字化平台体验设计，欢迎随时通过邮件或微信直接联系。',
     socials: [],
-    copyrightText: '© 2026 李乐璇 Cookie · 更新于 2026.12',
+    copyrightText: '© 2026 李乐璇 · 更新于 2026.12',
   },
 };

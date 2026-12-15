@@ -57,10 +57,12 @@
 }
 
 .fullRowCard {
+  position: relative;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr);
   gap: 28px;
-  align-items: start;
+  align-items: stretch;
   padding: 24px 28px;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
@@ -69,7 +71,24 @@
   min-width: 0;
   transition:
     border-color var(--dur-fast) var(--ease-editorial),
-    box-shadow var(--dur-fast) var(--ease-editorial);
+    box-shadow var(--dur-fast) var(--ease-editorial),
+    transform var(--dur-fast) var(--ease-editorial);
+}
+
+.fullRowCard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--card-glow, 0);
+  transition: opacity 240ms var(--ease-editorial);
+  background-image: radial-gradient(
+    380px circle at var(--card-x, 50%) var(--card-y, 50%),
+    rgba(45, 91, 255, 0.045) 0%,
+    rgba(248, 246, 241, 0.25) 45%,
+    transparent 74%
+  );
 }
 
 .fullRowCard:hover {
@@ -78,6 +97,9 @@
 }
 
 .fullRowLeft {
+  position: relative;
+  z-index: 1;
+  align-self: stretch;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -109,6 +131,8 @@
 }
 
 .fullRowRight {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 12px;

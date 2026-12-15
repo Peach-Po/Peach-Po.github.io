@@ -1,11 +1,14 @@
+import type { CSSProperties } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { AccentToken, ExperienceItem, ViewMode } from '../../types/profile';
+import { useCardGlowHandlers, useScrollReveal } from '../../hooks/useMotionInteractions';
 import styles from './StoryTimeline.module.css';
 
 interface StoryTimelineProps {
   experiences: ExperienceItem[];
   mode: ViewMode;
   isFullWidth?: boolean;
+  reducedMotion?: boolean;
 }
 
 function getTapbackClass(accent: AccentToken): string {
@@ -70,7 +73,11 @@ export function StoryTimeline({
   experiences,
   mode,
   isFullWidth = false,
+  reducedMotion = false,
 }: StoryTimelineProps) {
+  const cardGlow = useCardGlowHandlers(reducedMotion);
+  const { revealRef, isRevealed } = useScrollReveal(reducedMotion);
+
   if (experiences.length === 0) return null;
 
   return (
@@ -130,14 +137,25 @@ export function StoryTimeline({
           ))}
         </div>
       ) : isFullWidth ? (
-        <div className={styles.fullWidthList} role="feed" aria-label="关键经历节点">
-          {experiences.map((exp) => {
+        <div
+          ref={revealRef}
+          className={styles.fullWidthList}
+          role="feed"
+          aria-label="关键经历节点"
+        >
+          {experiences.map((exp, idx) => {
             const hasAside = Boolean(exp.storyAside && exp.storyAside.trim().length > 0);
+            const delayMs = Math.min(idx * 55, 165);
             return (
               <article
                 key={exp.id}
                 className={styles.fullRowCard}
                 data-testid={`story-bubble-${exp.id}`}
+                data-reveal="true"
+                data-revealed={isRevealed ? 'true' : 'false'}
+                style={{ '--reveal-delay': `${delayMs}ms` } as CSSProperties}
+                onPointerMove={cardGlow.onPointerMove}
+                onPointerLeave={cardGlow.onPointerLeave}
               >
                 <div className={styles.fullRowLeft}>
                   <span className={styles.fullPeriod}>{exp.period}</span>

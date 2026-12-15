@@ -33,10 +33,32 @@ html[data-mode='brief'] {
   }
 }
 
-/* Reduced motion strict freeze (VHC-09) */
+/* Wave 10: Lightweight GPU-composited scroll reveal (Hero never hidden; reduced-motion immediately opacity: 1) */
+[data-reveal='true'] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity var(--dur-reveal) var(--ease-editorial) var(--reveal-delay, 0ms),
+    transform var(--dur-reveal) var(--ease-editorial) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+[data-reveal='true'][data-revealed='true'] {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+/* Reduced motion strict freeze (VHC-09 / VHC-W10-07) */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
+  }
+
+  [data-reveal='true'] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 
   *,
@@ -52,6 +74,12 @@ html[data-mode='brief'] {
 
 html[data-reduced-motion='true'] {
   scroll-behavior: auto !important;
+}
+
+html[data-reduced-motion='true'] [data-reveal='true'] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
 }
 
 html[data-reduced-motion='true'] *,

@@ -52,7 +52,10 @@ export function HeroDesk({
             onCopyEmail={onCopyEmail}
             onCopyPhone={onCopyPhone}
           />
-          <EditorialIntroBand bioSegments={profile.identity.bioSegments} />
+          <EditorialIntroBand
+            bioSegments={profile.identity.bioSegments}
+            reducedMotion={reducedMotion}
+          />
         </>
       )}
     </section>

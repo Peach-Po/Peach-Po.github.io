@@ -1,7 +1,9 @@
 import { useRef } from 'react';
+import type { CSSProperties } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { ProjectItem, ViewMode } from '../../types/profile';
 import { getValidSecondaryGallery, resolveProjectAction } from '../../data/selectors';
+import { useCardGlowHandlers, useScrollReveal } from '../../hooks/useMotionInteractions';
 import { Folder3DPreview } from './Folder3DPreview';
 import styles from './WorkShowcase.module.css';
 
@@ -9,6 +11,7 @@ interface ProjectCardProps {
   project: ProjectItem;
   index: number;
   mode: ViewMode;
+  reducedMotion?: boolean;
   highlighted: boolean;
   onOpenProject: (project: ProjectItem, triggerEl: HTMLElement | null) => void;
   onOpenGallery: (galleryId: string, triggerEl: HTMLElement | null) => void;
@@ -18,6 +21,7 @@ export function ProjectCard({
   project,
   index,
   mode,
+  reducedMotion = false,
   highlighted,
   onOpenProject,
   onOpenGallery,
@@ -27,6 +31,9 @@ export function ProjectCard({
   const action = resolveProjectAction(project);
   const secondaryGallery = getValidSecondaryGallery(project);
   const galleryCtaRef = useRef<HTMLButtonElement | null>(null);
+  const cardGlow = useCardGlowHandlers(reducedMotion);
+  const { revealRef, isRevealed } = useScrollReveal(reducedMotion || mode === 'brief');
+  const revealDelay = `${Math.min(index * 55, 165)}ms`;
 
   const handleDrawerOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (action.kind === 'drawer') {
@@ -50,10 +57,16 @@ export function ProjectCard({
 
   return (
     <article
+      ref={revealRef}
       id={`project-${project.slug}`}
       data-testid={`project-card-${project.slug}`}
       data-project-action={action.kind}
       data-flagship={project.isFlagship ? 'true' : undefined}
+      data-reveal={mode === 'story' ? 'true' : undefined}
+      data-revealed={mode === 'story' ? (isRevealed ? 'true' : 'false') : undefined}
+      style={mode === 'story' ? ({ '--reveal-delay': revealDelay } as CSSProperties) : undefined}
+      onPointerMove={cardGlow.onPointerMove}
+      onPointerLeave={cardGlow.onPointerLeave}
       className={`${styles.card} ${project.isFlagship ? styles.cardFlagship : ''} ${
         highlighted ? styles.cardHighlighted : ''
       }`}

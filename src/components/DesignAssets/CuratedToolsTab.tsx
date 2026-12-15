@@ -61,6 +61,8 @@ export function CuratedToolsTab({
         </button>
       </div>
 
+      {/* Filtered Groups with 200ms fade-slide transition */}
+      <div key={filter} className={styles.filterAnimated}>
       {/* Group 1: Vibe Coding Tools (5 Detailed Cards) */}
       {showVibe ? (
         <section className={styles.modalBlock}>
@@ -134,6 +136,7 @@ export function CuratedToolsTab({
           </div>
         </section>
       ) : null}
+      </div>
     </div>
   );
 }

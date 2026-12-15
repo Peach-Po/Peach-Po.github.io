@@ -46,20 +46,97 @@ export function PortfolioGalleryModal({
 
   const [activeSheetId, setActiveSheetId] = useState<string>('');
   const [tocOpen, setTocOpen] = useState<boolean>(false);
+  const [tocClosing, setTocClosing] = useState<boolean>(false);
+  const [isClosing, setIsClosing] = useState<boolean>(false);
+  const [slideDir, setSlideDir] = useState<'none' | 'next' | 'prev'>('none');
 
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const sheetRefs = useRef<Record<string, HTMLElement | null>>({});
   const programmaticScrollUntilRef = useRef<number>(0);
+  const closeTimerRef = useRef<number | null>(null);
+  const tocTimerRef = useRef<number | null>(null);
+
+  const clearTimers = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    if (tocTimerRef.current !== null) {
+      window.clearTimeout(tocTimerRef.current);
+      tocTimerRef.current = null;
+    }
+  }, []);
+
+  const closeTocImmediate = useCallback(() => {
+    if (tocTimerRef.current !== null) {
+      window.clearTimeout(tocTimerRef.current);
+      tocTimerRef.current = null;
+    }
+    setTocClosing(false);
+    setTocOpen(false);
+  }, []);
+
+  const toggleToc = useCallback(() => {
+    if (tocOpen && !tocClosing) {
+      if (reducedMotion) {
+        closeTocImmediate();
+        return;
+      }
+      setTocClosing(true);
+      if (tocTimerRef.current !== null) window.clearTimeout(tocTimerRef.current);
+      tocTimerRef.current = window.setTimeout(() => {
+        setTocOpen(false);
+        setTocClosing(false);
+        tocTimerRef.current = null;
+      }, 160);
+    } else {
+      if (tocTimerRef.current !== null) {
+        window.clearTimeout(tocTimerRef.current);
+        tocTimerRef.current = null;
+      }
+      setTocClosing(false);
+      setTocOpen(true);
+    }
+  }, [tocOpen, tocClosing, reducedMotion, closeTocImmediate]);
+
+  const requestClose = useCallback(() => {
+    if (isClosing) return;
+    closeTocImmediate();
+    if (reducedMotion) {
+      onClose();
+      return;
+    }
+    setIsClosing(true);
+    if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      setIsClosing(false);
+      setSlideDir('none');
+      onClose();
+    }, 180);
+  }, [isClosing, closeTocImmediate, reducedMotion, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      clearTimers();
+      setIsClosing(false);
+      setSlideDir('none');
+      setTocOpen(false);
+      setTocClosing(false);
+    }
+    return clearTimers;
+  }, [isOpen, clearTimers]);
 
   const stepGallery = useCallback(
     (delta: -1 | 1) => {
-      if (galleries.length <= 1 || activeGalleryIndex < 0) return;
+      if (galleries.length <= 1 || activeGalleryIndex < 0 || isClosing) return;
       const nextIndex = (activeGalleryIndex + delta + galleries.length) % galleries.length;
       const nextEntry = galleries[nextIndex];
       if (nextEntry) {
-        setTocOpen(false);
+        closeTocImmediate();
+        setSlideDir(delta > 0 ? 'next' : 'prev');
         const scroller = scrollContainerRef.current;
         if (scroller) {
           if (typeof scroller.scrollTo === 'function') {
@@ -70,14 +147,14 @@ export function PortfolioGalleryModal({
         onSelectGallery(nextEntry.id);
       }
     },
-    [galleries, activeGalleryIndex, onSelectGallery],
+    [galleries, activeGalleryIndex, isClosing, closeTocImmediate, onSelectGallery],
   );
 
   // Reset scroll (cancelling any in-flight smooth scroll), active sheet & TOC whenever gallery changes
   useEffect(() => {
     if (!isOpen || !sheets[0]) return;
     setActiveSheetId(sheets[0].id);
-    setTocOpen(false);
+    closeTocImmediate();
     sheetRefs.current = {};
     const scroller = scrollContainerRef.current;
     if (scroller) {
@@ -86,7 +163,7 @@ export function PortfolioGalleryModal({
       }
       scroller.scrollTop = 0;
     }
-  }, [isOpen, activeGalleryId, sheets]);
+  }, [isOpen, activeGalleryId, sheets, closeTocImmediate]);
 
   // Body scroll lock & initial focus when Lightbox opens
   useEffect(() => {
@@ -107,8 +184,7 @@ export function PortfolioGalleryModal({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        setTocOpen(false);
-        onClose();
+        requestClose();
         return;
       }
 
@@ -145,7 +221,7 @@ export function PortfolioGalleryModal({
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, canSwitchGallery, stepGallery, onClose]);
+  }, [isOpen, canSwitchGallery, stepGallery, requestClose]);
 
   // Observe visible sheet in scroll container to sync real-time progress
   useEffect(() => {
@@ -214,7 +290,7 @@ export function PortfolioGalleryModal({
   const handleJumpToSheet = (sheetId: string) => {
     programmaticScrollUntilRef.current = Date.now() + 550;
     setActiveSheetId(sheetId);
-    setTocOpen(false);
+    closeTocImmediate();
     const el = sheetRefs.current[sheetId];
     if (el && typeof el.scrollIntoView === 'function') {
       el.scrollIntoView({
@@ -229,7 +305,7 @@ export function PortfolioGalleryModal({
       programmaticScrollUntilRef.current = Date.now() + 550;
       setActiveSheetId(sheets[0].id);
     }
-    setTocOpen(false);
+    closeTocImmediate();
     const scroller = scrollContainerRef.current;
     if (scroller && typeof scroller.scrollTo === 'function') {
       scroller.scrollTo({
@@ -243,16 +319,22 @@ export function PortfolioGalleryModal({
 
   const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget) {
-      setTocOpen(false);
-      onClose();
+      requestClose();
     }
   };
 
   const handleCanvasClick = () => {
-    if (tocOpen) {
-      setTocOpen(false);
+    if (tocOpen && !tocClosing) {
+      toggleToc();
     }
   };
+
+  const stageDirClass =
+    slideDir === 'next'
+      ? styles.stageSlideNext
+      : slideDir === 'prev'
+        ? styles.stageSlidePrev
+        : '';
 
   const modalNode = (
     <div
@@ -261,7 +343,8 @@ export function PortfolioGalleryModal({
       aria-modal="true"
       aria-labelledby="portfolio-gallery-title"
       data-testid="portfolio-gallery-modal"
-      className={styles.backdrop}
+      data-state={isClosing ? 'closing' : 'open'}
+      className={`${styles.backdrop} ${isClosing ? styles.backdropClosing : ''}`}
       onClick={handleBackdropClick}
     >
       <div
@@ -272,7 +355,12 @@ export function PortfolioGalleryModal({
         onClick={handleBackdropClick}
       >
         <div className={styles.stageWrap} onClick={handleBackdropClick}>
-          <div className={styles.stageColumn}>
+          <div
+            data-slide-dir={slideDir}
+            className={`${styles.stageColumn} ${stageDirClass} ${
+              isClosing ? styles.stageClosing : ''
+            }`}
+          >
             {/* Lightweight Floating Header aligned strictly with canvas */}
             <header data-testid="lightbox-header" className={styles.floatingHeader}>
               <div className={styles.identityGroup}>
@@ -364,10 +452,7 @@ export function PortfolioGalleryModal({
           className={styles.closeBtn}
           data-testid="gallery-close"
           aria-label="关闭作品预览"
-          onClick={() => {
-            setTocOpen(false);
-            onClose();
-          }}
+          onClick={requestClose}
         >
           <X size={18} aria-hidden="true" />
         </button>
@@ -399,12 +484,12 @@ export function PortfolioGalleryModal({
 
         <button
           type="button"
-          className={`${styles.railItem} ${styles.railTocBtn} ${tocOpen ? styles.railTocBtnActive : ''}`}
+          className={`${styles.railItem} ${styles.railTocBtn} ${tocOpen && !tocClosing ? styles.railTocBtnActive : ''}`}
           data-testid="lightbox-toc-toggle"
-          aria-expanded={tocOpen}
+          aria-expanded={tocOpen && !tocClosing}
           aria-controls="lightbox-toc-panel"
           aria-label="展开或收起作品章节目录"
-          onClick={() => setTocOpen((prev) => !prev)}
+          onClick={toggleToc}
         >
           <span className={`${styles.railCircle} ${styles.railCircleCobalt}`}>
             <List size={18} aria-hidden="true" />
@@ -469,7 +554,8 @@ export function PortfolioGalleryModal({
           role="navigation"
           aria-label="作品章节目录"
           data-testid="lightbox-toc-panel"
-          className={styles.tocPanel}
+          data-toc-state={tocClosing ? 'closing' : 'open'}
+          className={`${styles.tocPanel} ${tocClosing ? styles.tocPanelClosing : styles.tocPanelOpen}`}
         >
           <div className={styles.tocHandle} aria-hidden="true" />
           <div className={styles.tocHeader}>

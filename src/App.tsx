@@ -21,6 +21,7 @@ import { DesignAssetsSection } from './components/DesignAssets';
 import { DesignAssetsModal } from './components/DesignAssets/DesignAssetsModal';
 import { ConnectFooter } from './components/ConnectFooter';
 import { StampFloatingPill } from './components/StampFloatingPill';
+import { CopyToast } from './components/CopyToast/CopyToast';
 import styles from './App.module.css';
 
 interface AppProps {
@@ -38,9 +39,17 @@ export function App({ profile = defaultProfile }: AppProps) {
   const darkroomRef = useRef<HTMLDivElement | null>(null);
   const navTheme = useHeroNavTheme(darkroomRef, mode);
 
-  const { status: copyStatus, copy: copyEmail } = useCopyText(profile.contact.email);
+  const { status: copyStatus, copy: copyEmail } = useCopyText(
+    profile.contact.email,
+    2000,
+    `已复制邮箱 ${profile.contact.email}`,
+  );
   const { status: phoneCopyStatus, copy: copyPhone } = useCopyText(
     profile.contact.phoneWechat ?? '',
+    2000,
+    profile.contact.phoneWechat
+      ? `已复制电话 / 微信 ${profile.contact.phoneWechat}`
+      : '已复制电话 / 微信',
   );
 
   const deskStamps = useDeskStamps(
@@ -152,6 +161,7 @@ export function App({ profile = defaultProfile }: AppProps) {
       />
 
       <main className={styles.main} data-mode={mode}>
+        <div key={mode} className={styles.modeStage}>
         <HeroDesk
           profile={profile}
           visibility={visibility}
@@ -193,6 +203,7 @@ export function App({ profile = defaultProfile }: AppProps) {
                   experiences={visibility.validExperiences}
                   mode={mode}
                   isFullWidth={!visibility.showM4DeskShelf}
+                  reducedMotion={reducedMotion}
                 />
               ) : null}
 
@@ -218,9 +229,11 @@ export function App({ profile = defaultProfile }: AppProps) {
             assets={visibility.designAssets}
             sectionNumber={visibility.assetsSectionNumber}
             mode={mode}
+            reducedMotion={reducedMotion}
             onOpenModal={handleOpenAssetsModal}
           />
         ) : null}
+        </div>
       </main>
 
       <ConnectFooter
@@ -266,9 +279,12 @@ export function App({ profile = defaultProfile }: AppProps) {
       <DesignAssetsModal
         assets={visibility.designAssets}
         activeTab={activeAssetsTab}
+        reducedMotion={reducedMotion}
         onTabChange={setActiveAssetsTab}
         onClose={handleCloseAssetsModal}
       />
+
+      <CopyToast reducedMotion={reducedMotion} />
     </>
   );
 }

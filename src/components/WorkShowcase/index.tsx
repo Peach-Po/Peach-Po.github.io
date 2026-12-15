@@ -62,6 +62,7 @@ export function WorkShowcase({
               project={project}
               index={index}
               mode={mode}
+              reducedMotion={reducedMotion}
               highlighted={highlightedSlug === project.slug}
               onOpenProject={onOpenProject}
               onOpenGallery={onOpenGallery}

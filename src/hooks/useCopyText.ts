@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { emitCopyToast } from './useMotionInteractions';
 
 export type CopyStatus = 'idle' | 'copied' | 'fallback';
 
@@ -32,7 +33,11 @@ function legacyExecCopy(text: string): boolean {
   return ok;
 }
 
-export function useCopyText(value: string, resetDelayMs = 2000): UseCopyTextResult {
+export function useCopyText(
+  value: string,
+  resetDelayMs = 2000,
+  toastMessage?: string,
+): UseCopyTextResult {
   const [status, setStatus] = useState<CopyStatus>('idle');
   const timerRef = useRef<number | null>(null);
 
@@ -75,8 +80,11 @@ export function useCopyText(value: string, resetDelayMs = 2000): UseCopyTextResu
     }
 
     setStatus(copiedOk ? 'copied' : 'fallback');
+    if (toastMessage) {
+      emitCopyToast(copiedOk ? toastMessage : `请手动复制：${value}`);
+    }
     scheduleReset();
-  }, [value, scheduleReset]);
+  }, [value, scheduleReset, toastMessage]);
 
   return {
     status,

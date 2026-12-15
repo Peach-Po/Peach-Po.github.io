@@ -66,6 +66,14 @@
   background-color: var(--accent-coral);
   box-shadow: 0 0 0 3px rgba(242, 95, 92, 0.16);
   flex-shrink: 0;
+  transition:
+    transform var(--dur-micro) var(--ease-tactile),
+    box-shadow var(--dur-micro) var(--ease-editorial);
+}
+
+.brand:hover .brandDot {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 6px rgba(242, 95, 92, 0.24);
 }
 
 .brandFull {
@@ -102,6 +110,7 @@
 }
 
 .navLink {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -116,15 +125,41 @@
     color var(--dur-fast) var(--ease-editorial);
 }
 
+.navLink::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 3px;
+  height: 1.5px;
+  border-radius: 999px;
+  background-color: var(--accent-cobalt);
+  transform: scaleX(0);
+  transform-origin: center center;
+  transition: transform 220ms var(--ease-editorial);
+  pointer-events: none;
+}
+
 .navLink:hover {
   background-color: var(--bg-tint);
   color: var(--ink-primary);
+}
+
+.navLink:hover::after {
+  transform: scaleX(1);
 }
 
 .headerDarkroom .navLink {
   padding: 6px 2px;
   border-radius: 0;
   color: rgba(244, 241, 234, 0.84);
+}
+
+.headerDarkroom .navLink::after {
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  background-color: rgba(244, 241, 234, 0.78);
 }
 
 .headerDarkroom .navLink:hover {
@@ -154,7 +189,9 @@
 }
 
 .modeSwitcher {
-  display: inline-flex;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   padding: 4px;
   background-color: var(--bg-tint);
@@ -171,7 +208,35 @@
   border-color: rgba(244, 241, 234, 0.16);
 }
 
+.modeThumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-desk);
+  box-shadow: 0 2px 6px rgba(20, 25, 40, 0.16);
+  transform: translateX(0%);
+  transition:
+    transform 280ms var(--ease-tactile),
+    background-color var(--dur-fast) var(--ease-editorial);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.modeThumbBrief {
+  transform: translateX(100%);
+}
+
+.headerDarkroom .modeThumb {
+  background-color: #f4f1ea;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
 .modeBtn {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -182,10 +247,7 @@
   font-weight: 600;
   color: var(--ink-secondary);
   white-space: nowrap;
-  transition:
-    background-color var(--dur-fast) var(--ease-editorial),
-    color var(--dur-fast) var(--ease-editorial),
-    box-shadow var(--dur-fast) var(--ease-editorial);
+  transition: color var(--dur-fast) var(--ease-editorial);
 }
 
 .modeBtn:hover {
@@ -201,9 +263,7 @@
 }
 
 .modeBtnActive {
-  background-color: var(--bg-desk);
   color: #ffffff;
-  box-shadow: 0 2px 6px rgba(20, 25, 40, 0.16);
 }
 
 .modeBtnActive:hover {
@@ -211,13 +271,29 @@
 }
 
 .headerDarkroom .modeBtnActive {
-  background-color: #f4f1ea;
   color: #09090b;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
 .headerDarkroom .modeBtnActive:hover {
   color: #09090b;
+}
+
+.readingProgressBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background-color: rgba(45, 91, 255, 0.72);
+  transform-origin: left center;
+  transform: scaleX(var(--read-progress, 0));
+  pointer-events: none;
+  will-change: transform;
+  transition: background-color var(--dur-fast) var(--ease-editorial);
+}
+
+.headerDarkroom .readingProgressBar {
+  background-color: rgba(244, 241, 234, 0.55);
 }
 
 .modeLabelDesktop {

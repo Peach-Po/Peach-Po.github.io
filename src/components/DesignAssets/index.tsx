@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { ArrowRight, ArrowUpRight, Check, Copy } from 'lucide-react';
 import type {
   DesignAssetsTab,
@@ -5,12 +6,18 @@ import type {
   ViewMode,
 } from '../../types/profile';
 import { useCopyText } from '../../hooks/useCopyText';
+import {
+  useCardGlowHandlers,
+  useMagneticHandlers,
+  useScrollReveal,
+} from '../../hooks/useMotionInteractions';
 import styles from './DesignAssets.module.css';
 
 interface DesignAssetsSectionProps {
   assets: SanitizedDesignAssets;
   sectionNumber: string;
   mode: ViewMode;
+  reducedMotion?: boolean;
   onOpenModal: (tab: DesignAssetsTab, triggerEl: HTMLElement | null) => void;
 }
 
@@ -18,6 +25,7 @@ export function DesignAssetsSection({
   assets,
   sectionNumber,
   mode,
+  reducedMotion = false,
   onOpenModal,
 }: DesignAssetsSectionProps) {
   const skill = assets.skillArchive;
@@ -28,7 +36,12 @@ export function DesignAssetsSection({
     status: skillMdCopyStatus,
     copied: isSkillMdCopied,
     copy: copySkillMd,
-  } = useCopyText(skill?.skillTemplate.markdownContent ?? '');
+  } = useCopyText(skill?.skillTemplate.markdownContent ?? '', 2000, '已复制 SKILL.md 规则模板');
+
+  const cardGlow = useCardGlowHandlers(reducedMotion);
+  const magneticSkill = useMagneticHandlers(reducedMotion, 3);
+  const magneticTools = useMagneticHandlers(reducedMotion, 3);
+  const { revealRef, isRevealed } = useScrollReveal(reducedMotion || mode === 'brief');
 
   const goodCasePreview = assets.goodCaseTools.slice(0, 5);
   const goodCaseRemaining = Math.max(0, assets.goodCaseTools.length - goodCasePreview.length);
@@ -151,11 +164,16 @@ export function DesignAssetsSection({
           ) : null}
         </div>
       ) : (
-        <div className={bothSides ? styles.entryGrid : styles.singleGrid}>
+        <div ref={revealRef} className={bothSides ? styles.entryGrid : styles.singleGrid}>
           {skill ? (
             <article
               className={`${styles.entryCard} ${styles.skillAccentCard}`}
               data-testid="asset-card-skill"
+              data-reveal="true"
+              data-revealed={isRevealed ? 'true' : 'false'}
+              style={{ '--reveal-delay': '0ms' } as CSSProperties}
+              onPointerMove={cardGlow.onPointerMove}
+              onPointerLeave={cardGlow.onPointerLeave}
             >
               <div className={styles.cardTopMeta}>
                 <div className={styles.cardEyebrow}>
@@ -221,6 +239,8 @@ export function DesignAssetsSection({
                   className={styles.primaryBtn}
                   data-testid="open-assets-skill"
                   onClick={(e) => onOpenModal('skill', e.currentTarget)}
+                  onPointerMove={magneticSkill.onPointerMove}
+                  onPointerLeave={magneticSkill.onPointerLeave}
                 >
                   <span>展开 Skill 规则与 Prompt</span>
                   <ArrowRight size={15} aria-hidden="true" />
@@ -254,7 +274,15 @@ export function DesignAssetsSection({
           ) : null}
 
           {tools ? (
-            <article className={styles.entryCard} data-testid="asset-card-tools">
+            <article
+              className={styles.entryCard}
+              data-testid="asset-card-tools"
+              data-reveal="true"
+              data-revealed={isRevealed ? 'true' : 'false'}
+              style={{ '--reveal-delay': '65ms' } as CSSProperties}
+              onPointerMove={cardGlow.onPointerMove}
+              onPointerLeave={cardGlow.onPointerLeave}
+            >
               <div className={styles.cardTopMeta}>
                 <div className={styles.cardEyebrow}>
                   <span className={styles.dotCobalt} aria-hidden="true" />
@@ -316,6 +344,8 @@ export function DesignAssetsSection({
                   className={styles.primaryBtn}
                   data-testid="open-assets-tools"
                   onClick={(e) => onOpenModal('tools', e.currentTarget)}
+                  onPointerMove={magneticTools.onPointerMove}
+                  onPointerLeave={magneticTools.onPointerLeave}
                 >
                   <span>浏览全部 {assets.totalToolsCount} 项工具与灵感</span>
                   <ArrowRight size={15} aria-hidden="true" />

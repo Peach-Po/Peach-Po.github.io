@@ -1,7 +1,13 @@
+import { useRef } from 'react';
 import { ArrowUp, ArrowUpRight, Calendar, Copy, FileText, Phone } from 'lucide-react';
 import type { SiteProfile, SiteVisibility } from '../../types/profile';
 import type { CopyStatus } from '../../hooks/useCopyText';
 import { formatNowSegments } from '../../data/selectors';
+import {
+  useMagneticHandlers,
+  useScrollReveal,
+  useSpotlightVars,
+} from '../../hooks/useMotionInteractions';
 import styles from './ConnectFooter.module.css';
 
 interface ConnectFooterProps {
@@ -29,6 +35,11 @@ export function ConnectFooter({
   const hasPhone = visibility.hasPhoneWechat && Boolean(contact.phoneWechat);
   const nowLine = formatNowSegments(now).join(' · ');
 
+  const footerRef = useRef<HTMLElement | null>(null);
+  useSpotlightVars(footerRef, reducedMotion);
+  const magneticPhone = useMagneticHandlers(reducedMotion, 3);
+  const { revealRef, isRevealed } = useScrollReveal(reducedMotion);
+
   const handleBackToCover = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     if (typeof window.scrollTo === 'function') {
@@ -40,7 +51,12 @@ export function ConnectFooter({
   };
 
   return (
-    <footer id="contact" className={styles.footer} data-testid="section-connect">
+    <footer ref={footerRef} id="contact" className={styles.footer} data-testid="section-connect">
+      <div
+        className={styles.spotlightLayer}
+        data-testid="footer-spotlight"
+        aria-hidden="true"
+      />
       {/* Reverse Organic Torn Paper Edge: Warm Paper (#F8F6F1) -> Darkroom Back Cover (#08080A) */}
       <div className={styles.tornEdgeTop} data-testid="footer-torn-edge" aria-hidden="true">
         <svg
@@ -55,7 +71,12 @@ export function ConnectFooter({
         </svg>
       </div>
 
-      <div className={styles.backCoverInner}>
+      <div
+        ref={revealRef}
+        className={styles.backCoverInner}
+        data-reveal="true"
+        data-revealed={isRevealed ? 'true' : 'false'}
+      >
         <div className={styles.backCoverGrid}>
           {/* Left Column: Back Cover Editorial Callout */}
           <div className={styles.leftColumn}>
@@ -79,6 +100,8 @@ export function ConnectFooter({
                 className={`${styles.phonePrimaryBtn} ${isPhoneCopied ? styles.btnCopied : ''}`}
                 data-testid="copy-phone-footer"
                 onClick={onCopyPhone}
+                onPointerMove={magneticPhone.onPointerMove}
+                onPointerLeave={magneticPhone.onPointerLeave}
               >
                 {isPhoneCopied ? null : <Phone size={16} aria-hidden="true" />}
                 <span>
@@ -190,7 +213,7 @@ export function ConnectFooter({
 
         <div className={styles.colophon}>
           <span>
-            {identity.brandMark} · ISSUE {meta.updatedAt} · © 李乐璇 Cookie
+            {identity.brandMark} · ISSUE {meta.updatedAt} · © {identity.name}
           </span>
           <a
             href="#top"

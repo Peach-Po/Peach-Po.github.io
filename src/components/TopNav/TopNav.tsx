@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import type { KeyboardEvent } from 'react';
 import type { NavAnchor, ViewMode } from '../../types/profile';
 import type { NavTheme } from '../../hooks/useHeroNavTheme';
+import { useReadingProgress } from '../../hooks/useMotionInteractions';
 import styles from './TopNav.module.css';
 
 interface TopNavProps {
@@ -20,6 +22,8 @@ export function TopNav({
 }: TopNavProps) {
   const compactBrand = brandMark.split('//')[0]?.trim() || brandMark.slice(0, 8);
   const isDarkroom = theme === 'darkroom';
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  useReadingProgress(progressBarRef);
 
   const handleRadioKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
@@ -65,7 +69,14 @@ export function TopNav({
           role="radiogroup"
           aria-label="视图模式切换"
           data-testid="mode-switcher"
+          data-mode={mode}
         >
+          <span
+            className={`${styles.modeThumb} ${mode === 'brief' ? styles.modeThumbBrief : ''}`}
+            data-testid="mode-switcher-thumb"
+            data-mode={mode}
+            aria-hidden="true"
+          />
           <button
             type="button"
             role="radio"
@@ -92,6 +103,14 @@ export function TopNav({
           </button>
         </div>
       </div>
+
+      <div
+        ref={progressBarRef}
+        className={styles.readingProgressBar}
+        data-testid="reading-progress-bar"
+        data-theme={theme}
+        aria-hidden="true"
+      />
     </header>
   );
 }

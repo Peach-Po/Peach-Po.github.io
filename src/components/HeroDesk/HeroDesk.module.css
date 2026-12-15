@@ -15,6 +15,22 @@
   padding-top: 20px;
 }
 
+/* 60fps Darkroom Spotlight Layer (pointer-events: none; driven by --spot-x / --spot-y) */
+.spotlightLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: var(--spot-active, 0);
+  transition: opacity 320ms var(--ease-editorial);
+  background-image: radial-gradient(
+    520px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(244, 241, 234, 0.075) 0%,
+    rgba(244, 241, 234, 0.022) 38%,
+    transparent 72%
+  );
+}
+
 .mastheadWrap {
   position: relative;
   z-index: 2;
@@ -100,8 +116,8 @@
 /* Slice 1: ZAI Clinical Digital Twin (Full-Bleed + Decoupled -3.2deg Tilt) */
 .sliceZaiBtn {
   --tilt: -3.2deg;
-  --px: 0px;
-  --py: 0px;
+  --px: calc(var(--par-x, 0px) * -0.8);
+  --py: calc(var(--par-y, 0px) * -0.8);
   width: 100%;
   max-width: 288px;
   padding: 0;
@@ -127,7 +143,7 @@
 .sliceZaiBtn:hover {
   border-color: rgba(110, 231, 183, 0.55);
   box-shadow: 0 26px 54px rgba(0, 0, 0, 0.68);
-  transform: translate3d(var(--px), calc(var(--py) - 4px), 0) rotate(calc(var(--tilt) * 0.8));
+  transform: translate3d(var(--px), calc(var(--py) - 5px), 0) rotate(var(--tilt)) scale(1.018);
 }
 
 .sliceZaiVisual {
@@ -257,7 +273,7 @@
   padding-top: 4px;
 }
 
-/* Primary High-Contrast Solid Ivory Phone/WeChat CTA */
+/* Primary High-Contrast Solid Ivory Phone/WeChat CTA (Subtle <=3px magnetic nudge) */
 .phonePrimaryBtn {
   display: inline-flex;
   align-items: center;
@@ -271,14 +287,19 @@
   font-weight: 700;
   white-space: nowrap;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
   transition:
     background-color var(--dur-fast) var(--ease-editorial),
-    transform var(--dur-fast) var(--ease-editorial);
+    transform var(--dur-base) var(--ease-tactile);
 }
 
 .phonePrimaryBtn:hover {
   background-color: #ffffff;
-  transform: translateY(-1px);
+  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) - 1px), 0);
+}
+
+.phonePrimaryBtn:active {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.97);
 }
 
 /* Secondary Outlined Darkroom Email CTA */
@@ -298,13 +319,17 @@
   transition:
     background-color var(--dur-fast) var(--ease-editorial),
     border-color var(--dur-fast) var(--ease-editorial),
-    transform var(--dur-fast) var(--ease-editorial);
+    transform var(--dur-micro) var(--ease-editorial);
 }
 
 .emailSecondaryBtn:hover {
   background-color: rgba(255, 255, 255, 0.1);
   border-color: rgba(244, 241, 234, 0.52);
   transform: translateY(-1px);
+}
+
+.emailSecondaryBtn:active {
+  transform: scale(0.97);
 }
 
 .btnCopiedDark {
@@ -384,8 +409,8 @@
 /* Slice 2: Taste Lock Swatch Card (+2.8deg Decoupled Tilt) */
 .sliceTasteBtn {
   --tilt: 2.8deg;
-  --px: 0px;
-  --py: 0px;
+  --px: calc(var(--par-x, 0px) * 0.9);
+  --py: calc(var(--par-y, 0px) * -0.7);
   width: 100%;
   max-width: 268px;
   padding: 13px 14px 12px;
@@ -409,7 +434,7 @@
 
 .sliceTasteBtn:hover {
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.62);
-  transform: translate3d(var(--px), calc(var(--py) - 4px), 0) rotate(calc(var(--tilt) * 0.8));
+  transform: translate3d(var(--px), calc(var(--py) - 5px), 0) rotate(var(--tilt)) scale(1.018);
 }
 
 .tasteSwatches {
@@ -451,8 +476,8 @@
 /* Slice 3: vibe_coding() Code Card (-1.4deg Decoupled Tilt) */
 .sliceCodeBtn {
   --tilt: -1.4deg;
-  --px: 0px;
-  --py: 0px;
+  --px: calc(var(--par-x, 0px) * 0.6);
+  --py: calc(var(--par-y, 0px) * 0.7);
   width: 100%;
   max-width: 296px;
   padding: 13px 15px;
@@ -478,7 +503,7 @@
 .sliceCodeBtn:hover {
   border-color: rgba(110, 231, 183, 0.45);
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.64);
-  transform: translate3d(var(--px), calc(var(--py) - 4px), 0) rotate(calc(var(--tilt) * 0.8));
+  transform: translate3d(var(--px), calc(var(--py) - 5px), 0) rotate(var(--tilt)) scale(1.018);
 }
 
 .codeHeader {
@@ -533,8 +558,8 @@
 /* 3D Page Peel Card (+1.8deg Decoupled Tilt, anchors to #work) */
 .pagePeelBtn {
   --tilt: 1.8deg;
-  --px: 0px;
-  --py: 0px;
+  --px: calc(var(--par-x, 0px) * 0.45);
+  --py: calc(var(--par-y, 0px) * 0.45);
   position: relative;
   width: 100%;
   max-width: 282px;
@@ -558,7 +583,7 @@
 }
 
 .pagePeelBtn:hover {
-  transform: translate3d(var(--px), calc(var(--py) - 4px), 0) rotate(calc(var(--tilt) * 0.78));
+  transform: translate3d(var(--px), calc(var(--py) - 5px), 0) rotate(var(--tilt)) scale(1.018);
   box-shadow: 0 28px 58px rgba(0, 0, 0, 0.7);
 }
 
@@ -566,11 +591,21 @@
   position: absolute;
   top: 0;
   right: 0;
-  width: 44px;
-  height: 44px;
+  width: 54px;
+  height: 54px;
   background: linear-gradient(225deg, #08080a 48%, rgba(20, 25, 40, 0.22) 50%, #e5dfd3 54%, #ffffff 100%);
-  border-bottom-left-radius: 10px;
+  border-bottom-left-radius: 12px;
   box-shadow: -4px 4px 10px rgba(0, 0, 0, 0.16);
+  transition:
+    width 240ms var(--ease-editorial),
+    height 240ms var(--ease-editorial),
+    box-shadow 240ms var(--ease-editorial);
+}
+
+.pagePeelBtn:hover .peelCorner {
+  width: 62px;
+  height: 62px;
+  box-shadow: -6px 6px 14px rgba(0, 0, 0, 0.22);
 }
 
 .peelEyebrow {
@@ -674,6 +709,18 @@
   font-weight: 600;
 }
 
+@keyframes badgeMicroBounce {
+  0% {
+    transform: translateY(-2px) scale(1);
+  }
+  45% {
+    transform: translateY(-4px) scale(1.07);
+  }
+  100% {
+    transform: translateY(-2px) scale(1);
+  }
+}
+
 .inlineBadge {
   display: inline-flex;
   align-items: center;
@@ -684,6 +731,29 @@
   font-size: 13px;
   font-weight: 600;
   vertical-align: baseline;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform var(--dur-micro) var(--ease-tactile),
+    box-shadow var(--dur-micro) var(--ease-editorial);
+}
+
+.inlineBadge:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(20, 25, 40, 0.08);
+}
+
+.inlineBadgeIcon {
+  display: inline-block;
+  transition: transform 200ms var(--ease-tactile);
+}
+
+.inlineBadge:hover .inlineBadgeIcon {
+  transform: scale(1.14) rotate(10deg);
+}
+
+.inlineBadgePop {
+  animation: badgeMicroBounce 320ms var(--ease-tactile) both;
 }
 
 .badgeCobalt {

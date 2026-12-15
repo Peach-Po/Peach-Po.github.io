@@ -7,6 +7,15 @@
   }
 }
 
+@keyframes backdropFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 @keyframes stageLiftIn {
   from {
     opacity: 0;
@@ -15,6 +24,61 @@
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes stageLiftOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+}
+
+@keyframes stageSlideFromNext {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes stageSlideFromPrev {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tocSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tocSlideOut {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(12px) scale(0.97);
   }
 }
 
@@ -27,6 +91,11 @@
   -webkit-backdrop-filter: blur(14px);
   color: #f8f6f1;
   animation: backdropFadeIn 180ms ease-out both;
+}
+
+.backdropClosing {
+  animation: backdropFadeOut 180ms var(--ease-exit) both;
+  pointer-events: none;
 }
 
 .scrollContainer {
@@ -52,6 +121,18 @@
   margin: 0 auto;
   cursor: default;
   animation: stageLiftIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stageSlideNext {
+  animation: stageSlideFromNext 240ms var(--ease-editorial) both;
+}
+
+.stageSlidePrev {
+  animation: stageSlideFromPrev 240ms var(--ease-editorial) both;
+}
+
+.stageClosing {
+  animation: stageLiftOut 180ms var(--ease-exit) both;
 }
 
 /* Transparent Lightweight Floating Header */
@@ -431,6 +512,15 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.tocPanelOpen {
+  animation: tocSlideIn 220ms var(--ease-editorial) both;
+}
+
+.tocPanelClosing {
+  animation: tocSlideOut 160ms var(--ease-exit) both;
+  pointer-events: none;
 }
 
 .tocHandle {

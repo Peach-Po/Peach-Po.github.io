@@ -1,4 +1,5 @@
 .footer {
+  position: relative;
   width: 100%;
   background-color: var(--bg-darkroom);
   color: var(--ink-ivory);
@@ -6,7 +7,24 @@
   overflow: hidden;
 }
 
+.spotlightLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: var(--spot-active, 0);
+  transition: opacity 320ms var(--ease-editorial);
+  background-image: radial-gradient(
+    520px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(244, 241, 234, 0.075) 0%,
+    rgba(244, 241, 234, 0.022) 38%,
+    transparent 72%
+  );
+}
+
 .tornEdgeTop {
+  position: relative;
+  z-index: 2;
   width: 100%;
   line-height: 0;
   background-color: var(--bg-darkroom);
@@ -19,6 +37,8 @@
 }
 
 .backCoverInner {
+  position: relative;
+  z-index: 2;
   max-width: var(--container-max);
   margin: 0 auto;
   padding: 46px var(--gutter) 52px;
@@ -99,14 +119,19 @@
   font-weight: 700;
   white-space: nowrap;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
   transition:
     background-color var(--dur-fast) var(--ease-editorial),
-    transform var(--dur-fast) var(--ease-editorial);
+    transform var(--dur-base) var(--ease-tactile);
 }
 
 .phonePrimaryBtn:hover {
   background-color: #ffffff;
-  transform: translateY(-2px);
+  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) - 2px), 0);
+}
+
+.phonePrimaryBtn:active {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.97);
 }
 
 .emailSecondaryBtn {
@@ -126,13 +151,17 @@
   transition:
     background-color var(--dur-fast) var(--ease-editorial),
     border-color var(--dur-fast) var(--ease-editorial),
-    transform var(--dur-fast) var(--ease-editorial);
+    transform var(--dur-micro) var(--ease-editorial);
 }
 
 .emailSecondaryBtn:hover {
   background-color: rgba(255, 255, 255, 0.1);
   border-color: rgba(244, 241, 234, 0.48);
   transform: translateY(-1px);
+}
+
+.emailSecondaryBtn:active {
+  transform: scale(0.97);
 }
 
 .btnCopied {
