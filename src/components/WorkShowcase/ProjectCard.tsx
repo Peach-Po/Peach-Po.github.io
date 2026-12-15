@@ -136,13 +136,13 @@ export function ProjectCard({
             <button
               ref={galleryCtaRef}
               type="button"
-              className={styles.openCta}
+              className={secondaryGallery ? styles.directCta : styles.openCta}
               onClick={handleGalleryOpen}
               aria-label={action.ariaLabel}
               data-testid={`project-gallery-cta-${project.slug}`}
             >
               <span>{action.ctaLabel}</span>
-              <ArrowUpRight size={15} aria-hidden="true" />
+              <ArrowUpRight size={secondaryGallery ? 14 : 15} aria-hidden="true" />
             </button>
           ) : action.kind === 'drawer' ? (
             <button

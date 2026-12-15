@@ -625,7 +625,7 @@
 .editorialWrap {
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: 28px var(--gutter) 8px;
+  padding: 36px var(--gutter) 44px;
 }
 
 .editorialCard {
@@ -1255,6 +1255,10 @@
 
   .tornEdgeSvg {
     height: 24px;
+  }
+
+  .editorialWrap {
+    padding: 22px var(--gutter) 30px;
   }
 
   .editorialCard {

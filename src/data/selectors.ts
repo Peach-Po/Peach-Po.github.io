@@ -243,8 +243,12 @@ export function buildGalleryRegistry(orderedProjects: ProjectItem[]): LightboxGa
       entries.push({
         id: `${project.slug}:primary`,
         projectSlug: project.slug,
-        title: project.title,
-        subtitle: undefined,
+        title: isNonEmptyString(project.galleryModalTitle)
+          ? project.galleryModalTitle.trim()
+          : project.title,
+        subtitle: isNonEmptyString(project.galleryModalSubtitle)
+          ? project.galleryModalSubtitle.trim()
+          : undefined,
         sheets: primarySheets,
         externalUrl: safeExternal,
         externalCtaLabel: '体验',

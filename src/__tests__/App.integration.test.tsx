@@ -177,20 +177,27 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
       expect(renderedTags).toEqual(expectedTags[slug]);
     }
 
-    // #1-#3 direct CTAs are native safe <a> links and clicking opens 0 dialogs
+    // #1-#2 direct CTAs are native safe <a> links and clicking opens 0 dialogs; #3 uses dual Lightbox CTAs (优化方案 + 设计语言)
     const cta1 = screen.getByTestId('project-direct-cta-medical-model-derivative');
     const cta2 = screen.getByTestId('project-direct-cta-baixiaoyi-pc');
-    const cta3 = screen.getByTestId('project-direct-cta-baichuan-commercialization');
     expect(cta1.tagName).toBe('A');
     expect(cta1).toHaveAttribute('href', EXPECTED_URLS.medical);
     expect(cta2.tagName).toBe('A');
     expect(cta2).toHaveAttribute('href', EXPECTED_URLS.baixiaoyi);
-    expect(cta3.tagName).toBe('A');
-    expect(cta3).toHaveAttribute('href', EXPECTED_URLS.commercial);
+    expect(
+      screen.queryByTestId('project-direct-cta-baichuan-commercialization'),
+    ).not.toBeInTheDocument();
+
+    const cta3Left = screen.getByTestId('project-gallery-cta-baichuan-commercialization');
+    const cta3Right = screen.getByTestId('project-brand-cta-baichuan-commercialization');
+    expect(cta3Left.tagName).toBe('BUTTON');
+    expect(cta3Left).toHaveTextContent('优化方案');
+    expect(cta3Right.tagName).toBe('BUTTON');
+    expect(cta3Right).toHaveTextContent('设计语言');
+    expect(cta3Left.compareDocumentPosition(cta3Right) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     await user.click(cta1);
     await user.click(cta2);
-    await user.click(cta3);
     expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(0);
   });
 
@@ -370,13 +377,21 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     await user.click(screen.getByTestId('lightbox-back-to-top'));
     expect(screen.getByTestId('lightbox-progress')).toHaveTextContent('01 / 09');
 
-    // Circular cross-gallery switching: #1 -> #2 -> #4 (0 external link) -> #1
+    // Circular cross-gallery switching across all 5 galleries: #1 -> #2 -> #3 设计语言 -> #3 优化方案 -> #4 -> #1
     await user.click(screen.getByTestId('lightbox-toc-toggle'));
     expect(screen.getByTestId('lightbox-toc-panel')).toBeInTheDocument();
     await user.click(screen.getByTestId('lightbox-next-gallery'));
     expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('百小应 · 品牌设计指南');
     expect(screen.queryByTestId('lightbox-toc-panel')).not.toBeInTheDocument();
     expect(screen.getByTestId('lightbox-external-link')).toHaveAttribute('href', EXPECTED_URLS.baixiaoyi);
+
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('百川商业化 · 开放平台设计语言');
+    expect(screen.queryByTestId('lightbox-external-link')).not.toBeInTheDocument();
+
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('百川商业化 · 官网首页优化方案');
+    expect(screen.queryByTestId('lightbox-external-link')).not.toBeInTheDocument();
 
     await user.keyboard('{ArrowRight}');
     expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('其他作品展示');
@@ -406,6 +421,65 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     );
     await user.click(screen.getByTestId('gallery-close'));
     expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+  });
+
+  it('opens Card #3 Baichuan 14P Design Language (设计语言) and 1080x5277 Long Redesign (优化方案) Lightboxes in both Story and Brief modes', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Story mode: right highlighted CTA 「设计语言」 -> 14P 3:2 Lightbox
+    const designLangBtn = screen.getByTestId('project-brand-cta-baichuan-commercialization');
+    expect(designLangBtn).toHaveTextContent('设计语言');
+    await user.click(designLangBtn);
+
+    const modal = screen.getByTestId('portfolio-gallery-modal');
+    expect(modal).toHaveTextContent('百川商业化 · 开放平台设计语言');
+    expect(screen.getByTestId('lightbox-progress')).toHaveTextContent('01 / 14');
+    expect(screen.queryByTestId('lightbox-external-link')).not.toBeInTheDocument();
+
+    for (let i = 1; i <= 14; i++) {
+      const num = String(i).padStart(2, '0');
+      const sheet = screen.getByTestId(`gallery-sheet-baichuan-dl-${num}`);
+      const img = sheet.querySelector('img');
+      expect(img).toHaveAttribute('src', `/assets/baichuan-design-language/design-lang-${num}.jpg`);
+      expect(img).toHaveAttribute('width', '2304');
+      expect(img).toHaveAttribute('height', '1536');
+    }
+
+    await user.click(screen.getByTestId('lightbox-toc-toggle'));
+    await user.click(screen.getByTestId('gallery-anchor-baichuan-dl-07'));
+    expect(screen.getByTestId('lightbox-progress')).toHaveTextContent('07 / 14');
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(designLangBtn);
+
+    // Story mode: left secondary CTA 「优化方案」 -> 1P long redesign Lightbox
+    const redesignBtn = screen.getByTestId('project-gallery-cta-baichuan-commercialization');
+    expect(redesignBtn).toHaveTextContent('优化方案');
+    await user.click(redesignBtn);
+
+    const longModal = screen.getByTestId('portfolio-gallery-modal');
+    expect(longModal).toHaveTextContent('百川商业化 · 官网首页优化方案');
+    expect(longModal).toHaveTextContent('1P 完整长图');
+    expect(screen.queryByTestId('lightbox-external-link')).not.toBeInTheDocument();
+    const longImg = screen.getByTestId('gallery-sheet-baichuan-redesign-01').querySelector('img');
+    expect(longImg).toHaveAttribute('src', '/assets/baichuan-redesign/01-homepage-redesign.jpg');
+    expect(longImg).toHaveAttribute('width', '2160');
+    expect(longImg).toHaveAttribute('height', '10554');
+
+    await user.click(screen.getByTestId('gallery-close'));
+    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+
+    // Brief mode: both Card #3 Lightbox triggers remain accessible
+    await user.click(screen.getByTestId('mode-btn-brief'));
+    await user.click(screen.getByTestId('project-brand-cta-baichuan-commercialization'));
+    expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('百川商业化 · 开放平台设计语言');
+    await user.click(screen.getByTestId('gallery-close'));
+
+    await user.click(screen.getByTestId('project-gallery-cta-baichuan-commercialization'));
+    expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('百川商业化 · 官网首页优化方案');
+    await user.click(screen.getByTestId('gallery-close'));
   });
 
   it('renders Wave 5 Design Assets dual-entry, opens dual-tab modal (Skill 5 blocks + Tools 17/5/12 filter), supports 4 isolated copy controls & zero-shell fallback', async () => {

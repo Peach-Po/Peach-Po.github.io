@@ -149,6 +149,10 @@ export interface ProjectItem {
   gallerySheets?: GallerySheet[];
   /** Wave 4：gallery 模式 CTA 文案（默认 "在线预览"） */
   galleryCtaLabel?: string;
+  /** 可选：gallery 主画册弹窗标题（缺省回退 title） */
+  galleryModalTitle?: string;
+  /** 可选：gallery 主画册弹窗副标题 */
+  galleryModalSubtitle?: string;
   /** Wave 4.2：直达项目附带的次级高清画册入口（如百小医 PC 右下角「品牌设计」） */
   secondaryGallery?: SecondaryGalleryConfig;
 }

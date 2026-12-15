@@ -197,7 +197,9 @@ export function PortfolioGalleryModal({
   const totalPages = pageCountMatch ? Number(pageCountMatch[1]) : null;
   const countBadgeText = totalPages
     ? `${totalPages} 页 · ${sheets.length} 卷高清`
-    : `${sheets.length} 页全链路图卷`;
+    : sheets.length === 1
+      ? '1P 完整长图'
+      : `${sheets.length} 页全链路图卷`;
   const subtitleText = activeGallery.subtitle
     ? authorName
       ? `${authorName} · ${activeGallery.subtitle}`

@@ -100,11 +100,18 @@ describe('selectors: Wave 4 ordering, gallery routing, now deduplication & zero-
     ).toEqual(['正在开发内部 CLI 工具', '深圳', '开放技术咨询']);
   });
 
-  it('resolves direct (#1-#3), gallery (#4), and unsafe fallbacks safely (TC-W4-EDGE-01/02)', () => {
+  it('resolves direct (#1-#2), dual gallery (#3), gallery (#4), and unsafe fallbacks safely (TC-W4-EDGE-01/02)', () => {
     const [p1, p2, p3, p4] = siteProfile.projects;
     expect(resolveProjectAction(p1!).kind).toBe('direct');
     expect(resolveProjectAction(p2!).kind).toBe('direct');
-    expect(resolveProjectAction(p3!).kind).toBe('direct');
+    const p3Action = resolveProjectAction(p3!);
+    expect(p3Action.kind).toBe('gallery');
+    if (p3Action.kind === 'gallery') {
+      expect(p3Action.ctaLabel).toBe('优化方案');
+      expect(p3Action.sheets).toHaveLength(1);
+      expect(p3Action.sheets[0]?.width).toBe(2160);
+      expect(p3Action.sheets[0]?.height).toBe(10554);
+    }
 
     const p1Ai = getValidSecondaryGallery(p1!);
     expect(p1Ai).not.toBeNull();
@@ -130,7 +137,13 @@ describe('selectors: Wave 4 ordering, gallery routing, now deduplication & zero-
     expect(p2Brand?.ctaLabel).toBe('品牌设计');
     expect(p2Brand?.modalTitle).toBe('百小应 · 品牌设计指南');
     expect(p2Brand?.sheets).toHaveLength(8);
-    expect(getValidSecondaryGallery(p3!)).toBeNull();
+
+    const p3DesignLang = getValidSecondaryGallery(p3!);
+    expect(p3DesignLang).not.toBeNull();
+    expect(p3DesignLang?.ctaLabel).toBe('设计语言');
+    expect(p3DesignLang?.modalTitle).toBe('百川商业化 · 开放平台设计语言');
+    expect(p3DesignLang?.sheets).toHaveLength(14);
+    expect(p3DesignLang?.sheets.every((s) => s.width === 2304 && s.height === 1536)).toBe(true);
 
     const galleryAction = resolveProjectAction(p4!);
     expect(galleryAction.kind).toBe('gallery');
@@ -298,21 +311,27 @@ describe('selectors: Wave 4 ordering, gallery routing, now deduplication & zero-
     expect(visDeskOnly.connectSectionNumber).toBe('04');
   });
 
-  it('builds deterministic 3-gallery Behance Lightbox registry and strips unsafe externalUrl / coverObjectPosition (TC-W7-EDGE-04)', () => {
+  it('builds deterministic 5-gallery Behance Lightbox registry and strips unsafe externalUrl / coverObjectPosition (TC-W7-EDGE-04)', () => {
     const ordered = getOrderedProjects(siteProfile.projects);
     const registry = buildGalleryRegistry(ordered);
 
     expect(registry.map((g) => g.id)).toEqual([
       'medical-model-derivative:secondary',
       'baixiaoyi-pc:secondary',
+      'baichuan-commercialization:secondary',
+      'baichuan-commercialization:primary',
       'portfolio-archive:primary',
     ]);
     expect(registry[0]?.sheets).toHaveLength(9);
     expect(registry[0]?.externalUrl).toContain('xiaozai-digital-twin-demo');
     expect(registry[1]?.sheets).toHaveLength(8);
     expect(registry[1]?.externalUrl).toBe('https://yi.baichuan-ai.com/');
-    expect(registry[2]?.sheets).toHaveLength(8);
+    expect(registry[2]?.sheets).toHaveLength(14);
     expect(registry[2]?.externalUrl).toBeUndefined();
+    expect(registry[3]?.sheets).toHaveLength(1);
+    expect(registry[3]?.externalUrl).toBeUndefined();
+    expect(registry[4]?.sheets).toHaveLength(8);
+    expect(registry[4]?.externalUrl).toBeUndefined();
 
     // Malicious externalUrl & invalid coverObjectPosition must be safely stripped
     const dirtyProjects: ProjectItem[] = ordered.map((p, idx) =>
