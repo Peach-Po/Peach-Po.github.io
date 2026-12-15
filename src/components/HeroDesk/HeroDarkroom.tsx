@@ -260,7 +260,7 @@ export function HeroDarkroom({
         {/* Center Track: Pure Portrait Sanctuary (ZERO text or card overlays) */}
         <div ref={portraitRef} className={styles.portraitFrame} data-testid="hero-portrait-frame">
           <img
-            src="/assets/cookie-portrait-flash.webp"
+            src="/assets/cookie-portrait-flash.webp?v=orig"
             alt="李乐璇 Cookie 黑白直闪人像"
             width={812}
             height={830}

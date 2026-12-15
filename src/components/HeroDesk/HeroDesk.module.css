@@ -513,11 +513,11 @@
   object-position: center bottom;
   display: block;
   mix-blend-mode: lighten;
-  /* Soft 14% outer-edge feathering seamlessly into #08080A darkroom */
+  /* Top 5% gentle feather protects crown hair strands; sides/bottom feather seamlessly into #08080A */
   -webkit-mask-image: linear-gradient(
       to bottom,
       transparent 0%,
-      #000 12%,
+      #000 5%,
       #000 86%,
       transparent 100%
     ),
@@ -526,7 +526,7 @@
   mask-image: linear-gradient(
       to bottom,
       transparent 0%,
-      #000 12%,
+      #000 5%,
       #000 86%,
       transparent 100%
     ),
