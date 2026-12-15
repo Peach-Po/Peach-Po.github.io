@@ -1,152 +1,168 @@
 .footer {
+  width: 100%;
+  background-color: var(--bg-darkroom);
+  color: var(--ink-ivory);
+  scroll-margin-top: calc(var(--nav-height) + 12px);
+  overflow: hidden;
+}
+
+.tornEdgeTop {
+  width: 100%;
+  line-height: 0;
+  background-color: var(--bg-darkroom);
+}
+
+.tornEdgeSvg {
+  display: block;
+  width: 100%;
+  height: 36px;
+}
+
+.backCoverInner {
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: var(--section-py) var(--gutter) 84px;
-  border-top: 1px solid var(--border-hairline);
-  scroll-margin-top: calc(var(--nav-height) + 12px);
-}
-
-.connectCard {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-hairline);
-  border-radius: var(--radius-window);
-  padding: 44px 42px;
-  box-shadow: var(--shadow-soft);
+  padding: 46px var(--gutter) 52px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
 }
 
-.eyebrow {
+.backCoverGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: 40px;
+}
+
+.leftColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.eyebrowRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--font-mono);
-  font-size: var(--fs-mono);
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: var(--ls-mono);
-  color: var(--accent-coral);
+  letter-spacing: 0.1em;
+  color: #6ee7b7;
   text-transform: uppercase;
+}
+
+.eyebrowDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--accent-emerald);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+  flex-shrink: 0;
 }
 
 .heading {
   font-family: var(--font-serif);
-  font-size: clamp(26px, 3vw, 38px);
-  line-height: 1.24;
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.28;
   letter-spacing: -0.02em;
   font-weight: 600;
-  color: var(--ink-primary);
-  max-width: 720px;
+  color: #ffffff;
 }
 
 .subcopy {
-  font-size: var(--fs-body);
-  line-height: 1.7;
-  color: var(--ink-secondary);
-  max-width: 660px;
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--ink-darkroom-muted);
+  max-width: 560px;
 }
 
-.channelsGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
-
-.channelsSingle {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.channelCard {
+.rightColumn {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 22px 24px;
-  border-radius: 16px;
-  background-color: var(--bg-paper);
-  border: 1px solid var(--border-hairline);
+  gap: 12px;
   min-width: 0;
 }
 
-.channelLabel {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--ink-muted);
-  text-transform: uppercase;
-}
-
-.channelValue {
-  font-family: var(--font-mono);
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--ink-primary);
-  letter-spacing: -0.01em;
-  overflow-wrap: anywhere;
-}
-
-.channelActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin-top: auto;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-.copyBtn {
+.phonePrimaryBtn {
+  width: 100%;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 11px 18px;
-  border-radius: var(--radius-btn);
-  background-color: var(--bg-desk);
-  color: #ffffff;
-  font-size: 13.5px;
-  font-weight: 600;
+  padding: 15px 22px;
+  border-radius: 12px;
+  background-color: #f8f6f1;
+  color: #09090b;
+  font-size: 14.5px;
+  font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 4px 14px rgba(20, 25, 40, 0.14);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
   transition:
     background-color var(--dur-fast) var(--ease-editorial),
     transform var(--dur-fast) var(--ease-editorial);
 }
 
-.copyBtn:hover {
+.phonePrimaryBtn:hover {
+  background-color: #ffffff;
   transform: translateY(-2px);
 }
 
-.copyBtnCopied {
-  background-color: var(--accent-emerald);
+.emailSecondaryBtn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 20px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(244, 241, 234, 0.24);
+  color: #f8f6f1;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-editorial),
+    border-color var(--dur-fast) var(--ease-editorial),
+    transform var(--dur-fast) var(--ease-editorial);
 }
 
-.mailtoBtn {
+.emailSecondaryBtn:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(244, 241, 234, 0.48);
+  transform: translateY(-1px);
+}
+
+.btnCopied {
+  background-color: #10b981 !important;
+  border-color: #10b981 !important;
+  color: #ffffff !important;
+}
+
+.extraActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.extraBtn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 15px;
-  border-radius: var(--radius-btn);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  color: var(--ink-primary);
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-darkroom);
+  color: var(--ink-ivory);
   font-size: 13px;
   font-weight: 600;
-  white-space: nowrap;
-  transition: border-color var(--dur-fast) var(--ease-editorial);
-}
-
-.mailtoBtn:hover {
-  border-color: var(--ink-primary);
 }
 
 .socialsMatrix {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  padding-top: 8px;
 }
 
 .socialPill {
@@ -155,24 +171,16 @@
   gap: 6px;
   padding: 7px 14px;
   border-radius: var(--radius-pill);
-  background-color: var(--bg-paper);
-  border: 1px solid var(--border-hairline);
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-darkroom);
   font-size: 13px;
   font-weight: 600;
-  color: var(--ink-secondary);
-  transition:
-    color var(--dur-fast) var(--ease-editorial),
-    border-color var(--dur-fast) var(--ease-editorial);
-}
-
-.socialPill:hover {
-  color: var(--accent-cobalt);
-  border-color: rgba(45, 91, 255, 0.35);
+  color: var(--ink-ivory);
 }
 
 .endorsements {
   padding-top: 20px;
-  border-top: 1px solid var(--border-hairline);
+  border-top: 1px solid var(--border-darkroom);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -183,7 +191,7 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
-  color: var(--ink-muted);
+  color: rgba(244, 241, 234, 0.56);
   text-transform: uppercase;
 }
 
@@ -194,69 +202,89 @@
   justify-content: space-between;
   gap: 8px;
   font-size: 13.5px;
-  color: var(--ink-secondary);
+  color: var(--ink-darkroom-muted);
 }
 
 .endorseLink {
-  color: var(--ink-primary);
+  color: var(--ink-ivory);
   font-weight: 500;
-}
-
-.endorseLink:hover {
-  color: var(--accent-cobalt);
 }
 
 .endorseVenue {
   font-family: var(--font-mono);
   font-size: 11.5px;
-  color: var(--ink-muted);
+  color: rgba(244, 241, 234, 0.5);
 }
 
 .colophon {
-  margin-top: 24px;
+  margin-top: 8px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(244, 241, 234, 0.12);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   font-family: var(--font-mono);
   font-size: 11.5px;
-  color: var(--ink-muted);
+  letter-spacing: 0.04em;
+  color: rgba(244, 241, 234, 0.52);
+}
+
+.backToCover {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(244, 241, 234, 0.2);
+  color: var(--ink-ivory);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-fast) var(--ease-editorial),
+    border-color var(--dur-fast) var(--ease-editorial);
+}
+
+.backToCover:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(244, 241, 234, 0.45);
+}
+
+@media (max-width: 900px) {
+  .backCoverGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
 }
 
 @media (max-width: 767px) {
-  .footer {
-    padding-bottom: 64px;
+  .tornEdgeSvg {
+    height: 24px;
   }
 
-  .connectCard {
-    padding: 26px 20px;
-    gap: 18px;
+  .backCoverInner {
+    padding: 32px 18px 40px;
+    gap: 20px;
   }
 
-  .channelsGrid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-
-  .channelCard {
-    padding: 18px 16px;
-  }
-
-  .channelValue {
-    font-size: 16px;
-  }
-
-  .channelActions {
-    gap: 8px;
-  }
-
-  .copyBtn,
-  .mailtoBtn {
-    flex: 1;
-    padding: 10px 12px;
+  .phonePrimaryBtn,
+  .emailSecondaryBtn {
     font-size: 13px;
-    justify-content: center;
-    white-space: nowrap;
+    padding: 13px 14px;
+  }
+
+  .colophon {
+    font-size: 10.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phonePrimaryBtn,
+  .emailSecondaryBtn,
+  .backToCover {
+    transition-duration: 0ms !important;
+    transform: none !important;
   }
 }

@@ -1,11 +1,13 @@
-import { ArrowUpRight, Calendar, Copy, FileText, Mail, Phone } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Calendar, Copy, FileText, Phone } from 'lucide-react';
 import type { SiteProfile, SiteVisibility } from '../../types/profile';
 import type { CopyStatus } from '../../hooks/useCopyText';
+import { formatNowSegments } from '../../data/selectors';
 import styles from './ConnectFooter.module.css';
 
 interface ConnectFooterProps {
   profile: SiteProfile;
   visibility: SiteVisibility;
+  reducedMotion?: boolean;
   copyStatus: CopyStatus;
   phoneCopyStatus: CopyStatus;
   onCopyEmail: () => void;
@@ -15,100 +17,96 @@ interface ConnectFooterProps {
 export function ConnectFooter({
   profile,
   visibility,
+  reducedMotion = false,
   copyStatus,
   phoneCopyStatus,
   onCopyEmail,
   onCopyPhone,
 }: ConnectFooterProps) {
-  const { contact, identity, meta } = profile;
+  const { contact, identity, meta, now } = profile;
   const isCopied = copyStatus === 'copied';
   const isPhoneCopied = phoneCopyStatus === 'copied';
   const hasPhone = visibility.hasPhoneWechat && Boolean(contact.phoneWechat);
-  const telHref = contact.phoneWechat
-    ? `tel:${contact.phoneWechat.replace(/\s+/g, '')}`
-    : '';
+  const nowLine = formatNowSegments(now).join(' · ');
+
+  const handleBackToCover = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    event.preventDefault();
+    if (typeof window.scrollTo === 'function') {
+      window.scrollTo({
+        top: 0,
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+    }
+  };
 
   return (
     <footer id="contact" className={styles.footer} data-testid="section-connect">
-      <div className={styles.connectCard}>
-        <div className={styles.eyebrow} data-testid="connect-eyebrow">
-          {visibility.connectSectionNumber} · CONNECT WITHOUT FRICTION
-        </div>
-        <h2 className={styles.heading}>{contact.inviteHeading}</h2>
-        <p className={styles.subcopy}>{contact.inviteSubcopy}</p>
-
-        <div
-          className={hasPhone ? styles.channelsGrid : styles.channelsSingle}
+      {/* Reverse Organic Torn Paper Edge: Warm Paper (#F8F6F1) -> Darkroom Back Cover (#08080A) */}
+      <div className={styles.tornEdgeTop} data-testid="footer-torn-edge" aria-hidden="true">
+        <svg
+          viewBox="0 0 1440 48"
+          preserveAspectRatio="none"
+          className={styles.tornEdgeSvg}
         >
-          {/* Left Card: Primary Email */}
-          <div className={styles.channelCard}>
-            <div className={styles.channelLabel}>EMAIL · 主邮箱</div>
-            <div className={styles.channelValue}>{contact.email}</div>
-            <div className={styles.channelActions}>
-              <button
-                type="button"
-                className={`${styles.copyBtn} ${isCopied ? styles.copyBtnCopied : ''}`}
-                data-testid="copy-email-footer"
-                onClick={onCopyEmail}
-              >
-                {isCopied ? null : <Copy size={15} aria-hidden="true" />}
-                <span>
-                  {isCopied
-                    ? '✓ 已复制邮箱'
-                    : copyStatus === 'fallback'
-                      ? `请手动复制：${contact.email}`
-                      : '复制邮箱'}
-                </span>
-              </button>
+          <path
+            d="M0,0 L1440,0 L1440,22 L1392,34 L1344,18 L1292,33 L1238,20 L1182,35 L1128,19 L1074,34 L1020,21 L966,35 L912,18 L858,33 L804,20 L748,36 L694,19 L640,34 L584,21 L528,35 L472,18 L418,33 L364,20 L308,35 L254,19 L198,34 L144,20 L88,35 L38,22 L0,30 Z"
+            fill="var(--bg-paper)"
+          />
+        </svg>
+      </div>
 
-              <a
-                href={`mailto:${contact.email}`}
-                className={styles.mailtoBtn}
-                data-testid="mailto-link"
-              >
-                <Mail size={14} aria-hidden="true" />
-                <span>发邮件</span>
-                <ArrowUpRight size={13} aria-hidden="true" />
-              </a>
+      <div className={styles.backCoverInner}>
+        <div className={styles.backCoverGrid}>
+          {/* Left Column: Back Cover Editorial Callout */}
+          <div className={styles.leftColumn}>
+            <div className={styles.eyebrowRow} data-testid="connect-eyebrow">
+              <span className={styles.eyebrowDot} aria-hidden="true" />
+              <span>
+                {visibility.connectSectionNumber} · BACK COVER · CONNECT
+                {nowLine ? ` · ${nowLine}` : ''}
+              </span>
             </div>
+
+            <h2 className={styles.heading}>{contact.inviteHeading}</h2>
+            <p className={styles.subcopy}>{contact.inviteSubcopy}</p>
           </div>
 
-          {/* Right Card: Phone / WeChat (only when provided) */}
-          {hasPhone && contact.phoneWechat ? (
-            <div className={styles.channelCard}>
-              <div className={styles.channelLabel}>
-                PHONE / WECHAT · 电话与微信同号
-              </div>
-              <div className={styles.channelValue}>{contact.phoneWechat}</div>
-              <div className={styles.channelActions}>
-                <button
-                  type="button"
-                  className={`${styles.copyBtn} ${isPhoneCopied ? styles.copyBtnCopied : ''}`}
-                  data-testid="copy-phone-footer"
-                  onClick={onCopyPhone}
-                >
-                  {isPhoneCopied ? null : <Copy size={15} aria-hidden="true" />}
-                  <span>
-                    {isPhoneCopied
-                      ? `✓ 已复制 ${contact.phoneWechat}`
-                      : phoneCopyStatus === 'fallback'
-                        ? `请手动复制：${contact.phoneWechat}`
-                        : '复制电话/微信'}
-                  </span>
-                </button>
+          {/* Right Column: Prominent Solid Ivory Phone/WeChat Primary CTA + Outlined Email Secondary CTA */}
+          <div className={styles.rightColumn}>
+            {hasPhone && contact.phoneWechat ? (
+              <button
+                type="button"
+                className={`${styles.phonePrimaryBtn} ${isPhoneCopied ? styles.btnCopied : ''}`}
+                data-testid="copy-phone-footer"
+                onClick={onCopyPhone}
+              >
+                {isPhoneCopied ? null : <Phone size={16} aria-hidden="true" />}
+                <span>
+                  {isPhoneCopied
+                    ? `✓ 已复制 ${contact.phoneWechat}`
+                    : phoneCopyStatus === 'fallback'
+                      ? `请手动复制：${contact.phoneWechat}`
+                      : `一键复制电话 / 微信 · ${contact.phoneWechat}`}
+                </span>
+              </button>
+            ) : null}
 
-                <a
-                  href={telHref}
-                  className={styles.mailtoBtn}
-                  data-testid="phone-tel-link"
-                >
-                  <Phone size={14} aria-hidden="true" />
-                  <span>直接拨号</span>
-                  <ArrowUpRight size={13} aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-          ) : null}
+            <button
+              type="button"
+              className={`${styles.emailSecondaryBtn} ${isCopied ? styles.btnCopied : ''}`}
+              data-testid="copy-email-footer"
+              onClick={onCopyEmail}
+            >
+              {isCopied ? null : <Copy size={15} aria-hidden="true" />}
+              <span>
+                {isCopied
+                  ? '✓ 已复制邮箱'
+                  : copyStatus === 'fallback'
+                    ? `请手动复制：${contact.email}`
+                    : `复制邮箱 · ${contact.email}`}
+              </span>
+            </button>
+          </div>
         </div>
 
         <span className="sr-only" aria-live="polite">
@@ -119,13 +117,13 @@ export function ConnectFooter({
         </span>
 
         {visibility.hasResume || visibility.hasCalendar ? (
-          <div className={styles.actions}>
+          <div className={styles.extraActions}>
             {visibility.hasResume && contact.resumeUrl ? (
               <a
                 href={contact.resumeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={styles.mailtoBtn}
+                className={styles.extraBtn}
               >
                 <FileText size={15} aria-hidden="true" />
                 <span>下载简历 PDF</span>
@@ -137,7 +135,7 @@ export function ConnectFooter({
                 href={contact.calendarUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={styles.mailtoBtn}
+                className={styles.extraBtn}
               >
                 <Calendar size={15} aria-hidden="true" />
                 <span>预约 20 分钟交流</span>
@@ -189,11 +187,21 @@ export function ConnectFooter({
             ))}
           </div>
         ) : null}
-      </div>
 
-      <div className={styles.colophon}>
-        <span>{contact.copyrightText || `© ${identity.name}`}</span>
-        <span>UPDATED {meta.updatedAt}</span>
+        <div className={styles.colophon}>
+          <span>
+            {identity.brandMark} · ISSUE {meta.updatedAt} · © 李乐璇 Cookie
+          </span>
+          <a
+            href="#top"
+            className={styles.backToCover}
+            data-testid="back-to-cover"
+            onClick={handleBackToCover}
+          >
+            <ArrowUp size={13} aria-hidden="true" />
+            <span>返回暗房封面</span>
+          </a>
+        </div>
       </div>
     </footer>
   );

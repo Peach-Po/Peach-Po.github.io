@@ -11,9 +11,9 @@ export const siteProfile: SiteProfile = {
     toneNote: '中文为主 · 专业、高级、严谨',
     siteTitle: '李乐璇 Cookie · AI 体验设计师',
     siteDescription:
-      '李乐璇（Cookie）个人作品集：AI 体验设计师 · vibe coding，10 年深耕 B2B 效率产品、前端交互设计与 Agent 工作流。',
+      '李乐璇（Cookie）个人作品集：AI 体验设计师 · vibe coding，10 年深耕产品体验设计、前端交互设计与 Agent 工作流。',
     updatedAt: '2026.12',
-    stylePreferenceNote: '暖纸高级编辑部质感、克制精密的年份刻度、默认 3D 文件夹与悬停实景预览',
+    stylePreferenceNote: '暗房直闪杂志封面 × 暖纸内页展厅、克制精密的年份刻度、默认 3D 文件夹与悬停实景预览',
   },
 
   identity: {
@@ -23,7 +23,7 @@ export const siteProfile: SiteProfile = {
     monogram: 'CL',
     industryTags: ['Agent 会话产品', 'AI 陪伴类产品', 'ToB 数字化平台'],
     headlineSegments: [
-      { text: '工具不断变化，模型越来越强，', breakAfter: true },
+      { text: '随着工具不断变化，模型越来越强，', breakAfter: true },
       { text: '理解用户、审美交互与' },
       { text: '综合决策', highlight: true },
       { text: '，', breakAfter: true },
@@ -31,7 +31,7 @@ export const siteProfile: SiteProfile = {
     ],
     bioSegments: [
       { kind: 'text', text: '我是李乐璇（Cookie），过去 10 年深耕 ' },
-      { kind: 'badge', text: 'B2B 效率产品', accent: 'cobalt', icon: '◆' },
+      { kind: 'badge', text: '产品体验设计', accent: 'cobalt', icon: '◆' },
       { kind: 'text', text: ' 与 ' },
       { kind: 'badge', text: '前端交互设计', accent: 'coral', icon: '✦' },
       { kind: 'text', text: '，现在专注用 ' },
@@ -285,7 +285,7 @@ export const siteProfile: SiteProfile = {
       coverNaturalWidth: 3404,
       coverNaturalHeight: 1918,
       folderPreviewLines: [
-        'BAICHUAN // B2B',
+        'BAICHUAN // PLATFORM',
         'Open Platform & ToB',
         '大模型开放平台 · 商业化',
       ],
@@ -426,7 +426,6 @@ export const siteProfile: SiteProfile = {
 
   desk: {
     windowTitle: 'cookie-li.design',
-    deskImageUrl: '/assets/hero-desk.jpg',
     items: [],
   },
 

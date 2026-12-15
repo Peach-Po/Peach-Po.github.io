@@ -1,16 +1,25 @@
 import type { KeyboardEvent } from 'react';
 import type { NavAnchor, ViewMode } from '../../types/profile';
+import type { NavTheme } from '../../hooks/useHeroNavTheme';
 import styles from './TopNav.module.css';
 
 interface TopNavProps {
   brandMark: string;
   navAnchors: NavAnchor[];
   mode: ViewMode;
+  theme?: NavTheme;
   onModeChange: (mode: ViewMode) => void;
 }
 
-export function TopNav({ brandMark, navAnchors, mode, onModeChange }: TopNavProps) {
+export function TopNav({
+  brandMark,
+  navAnchors,
+  mode,
+  theme = 'paper',
+  onModeChange,
+}: TopNavProps) {
   const compactBrand = brandMark.split('//')[0]?.trim() || brandMark.slice(0, 8);
+  const isDarkroom = theme === 'darkroom';
 
   const handleRadioKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
@@ -23,7 +32,11 @@ export function TopNav({ brandMark, navAnchors, mode, onModeChange }: TopNavProp
   };
 
   return (
-    <header className={styles.header} data-testid="top-nav">
+    <header
+      className={`${styles.header} ${isDarkroom ? styles.headerDarkroom : styles.headerPaper}`}
+      data-testid="top-nav"
+      data-theme={theme}
+    >
       <div className={styles.inner}>
         <a href="#top" className={styles.brand} aria-label={`${brandMark} 返回顶部`}>
           <span className={styles.brandDot} aria-hidden="true" />

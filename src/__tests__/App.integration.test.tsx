@@ -13,11 +13,15 @@ const EXPECTED_URLS = {
 };
 
 describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer hover covers, zero-shell & PortfolioGalleryModal', () => {
-  it('renders real Li Lexuan (Cookie) identity, CL monogram, 3 industry tags, clean desk window & 3 nav anchors', () => {
+  it('renders Wave 8 Plan A Darkroom Cover (Portfolio masthead, 10 YEARS OF DESIGN EXPERIENCE, 随着 headline, clean copy, adaptive TopNav & M5 darkroom back cover)', async () => {
+    const user = userEvent.setup();
     render(<App />);
 
     expect(document.querySelectorAll('h1')).toHaveLength(1);
     expect(document.querySelectorAll('nav')).toHaveLength(1);
+
+    // Adaptive TopNav starts in darkroom theme on Story mode
+    expect(screen.getByTestId('top-nav')).toHaveAttribute('data-theme', 'darkroom');
 
     // 4 nav anchors (work, story, assets, contact — no shelf)
     const nav = screen.getByTestId('primary-nav');
@@ -29,39 +33,46 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
       '#contact',
     ]);
 
-    // M1 Monogram, 3-line H1 & zero fake avatar
+    // Wave 8 Masthead, Eyebrow & Portrait
+    expect(screen.getByTestId('hero-masthead')).toHaveTextContent('Portfolio');
+    expect(screen.getByTestId('hero-eyebrow-strip')).toHaveTextContent(
+      '10 YEARS OF DESIGN EXPERIENCE · AI ARCHIVE',
+    );
+    const portrait = screen.getByTestId('hero-portrait-img');
+    expect(portrait).toHaveAttribute('src', '/assets/cookie-portrait-flash.png');
+    expect(portrait).toHaveAttribute('width', '812');
+    expect(portrait).toHaveAttribute('height', '830');
+
+    // 3 slices + 3D page peel + torn edges + editorial intro note
+    expect(screen.getByTestId('hero-slice-zai')).toBeInTheDocument();
+    expect(screen.getByTestId('hero-slice-taste')).toBeInTheDocument();
+    expect(screen.getByTestId('hero-slice-vibecoding')).toBeInTheDocument();
+    expect(screen.getByTestId('hero-page-peel')).toBeInTheDocument();
+    expect(screen.getByTestId('hero-torn-edge')).toBeInTheDocument();
+    expect(screen.getByTestId('editorial-intro')).toHaveTextContent('产品体验设计');
+    expect(screen.getByTestId('footer-torn-edge')).toBeInTheDocument();
+
+    // Monogram, 随着 H1, zero fake avatar, zero removed CTA, zero mailto, zero forbidden acronym
     expect(screen.getByTestId('hero-monogram')).toHaveTextContent('CL');
     expect(document.querySelectorAll('img[src*="avatar"]')).toHaveLength(0);
     expect(screen.getByTestId('hero-headline')).toHaveTextContent(
-      '工具不断变化，模型越来越强，理解用户、审美交互与综合决策，仍是设计师的核心专业优势。',
+      '随着工具不断变化，模型越来越强，理解用户、审美交互与综合决策，仍是设计师的核心专业优势。',
     );
     expect(screen.getByTestId('project-flagship-badge')).toHaveTextContent('当前项目');
-    expect(document.body.textContent ?? '').not.toContain('旗舰代表作');
+    const bodyText = document.body.textContent ?? '';
+    expect(bodyText).not.toContain('旗舰代表作');
+    expect(bodyText).not.toContain('写信' + '聊聊');
+    expect(new RegExp('b' + '2b', 'i').test(bodyText)).toBe(false);
+    expect(screen.queryByTestId('hero-cta-' + 'primary')).not.toBeInTheDocument();
+    expect(document.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
 
-    // M1 3 industry tags
+    // M1 3 industry tags & deduplicated now-pill
     const tagsEl = screen.getByTestId('hero-industry-tags');
     expect(tagsEl.children).toHaveLength(3);
     expect(tagsEl).toHaveTextContent('Agent 会话产品');
     expect(tagsEl).toHaveTextContent('AI 陪伴类产品');
     expect(tagsEl).toHaveTextContent('ToB 数字化平台');
-
-    // M1 now-pill deduplicated cleanly
-    expect(screen.getByTestId('now-pill').textContent).toBe('在职看机会· 北京');
-
-    // M1 Desk window: clean (0 hotspots, 0 sticky note, 0 stamp bar) + flagship polaroid <a>
-    const deskWindow = screen.getByTestId('living-desk-window');
-    expect(deskWindow).toHaveTextContent('cookie-li.design');
-    expect(document.querySelectorAll('[data-testid^="desk-hotspot-"]')).toHaveLength(0);
-    expect(screen.queryByTestId('desk-sticky-note')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('desk-stamp-inline')).not.toBeInTheDocument();
-
-    const polaroid = screen.getByTestId('desk-polaroid-card');
-    expect(polaroid.tagName).toBe('A');
-    expect(polaroid).toHaveAttribute('href', EXPECTED_URLS.medical);
-    expect(polaroid).toHaveAttribute('target', '_blank');
-    expect(polaroid.getAttribute('rel')).toContain('noopener');
-    expect(polaroid.getAttribute('rel')).toContain('noreferrer');
-    expect(polaroid).toHaveTextContent('医疗模型衍生品');
+    expect(screen.getByTestId('now-pill')).toHaveTextContent('在职看机会 · 北京');
 
     // M4 hidden & 0 floating pill & 0 fake socials
     expect(screen.queryByTestId('section-shelf')).not.toBeInTheDocument();
@@ -78,14 +89,20 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(storySection.textContent).toContain('36kr 官网改版');
     expect(storySection.textContent).not.toContain('管网');
 
-    // Wave 5 Design Assets section is 03; Connect section dynamically shifts to 04
+    // Wave 5 Design Assets is 03; Wave 8 M5 Darkroom Back Cover is 04
     expect(screen.getByTestId('assets-eyebrow')).toHaveTextContent('03 · DESIGN ASSETS');
-    expect(screen.getByTestId('connect-eyebrow')).toHaveTextContent('04 · CONNECT WITHOUT FRICTION');
-    expect(screen.getByTestId('mailto-link')).toHaveAttribute(
-      'href',
-      'mailto:lilexuan0809@gmail.com',
+    expect(screen.getByTestId('connect-eyebrow')).toHaveTextContent('04 · BACK COVER · CONNECT');
+    expect(screen.getByTestId('back-to-cover')).toHaveAttribute('href', '#top');
+
+    // Switching to Brief mode immediately flips TopNav to paper theme & renders compact resume header
+    await user.click(screen.getByTestId('mode-btn-brief'));
+    expect(screen.getByTestId('top-nav')).toHaveAttribute('data-theme', 'paper');
+    expect(screen.getByTestId('brief-identity-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('brief-portrait-thumb')).toBeInTheDocument();
+    expect(screen.getByTestId('hero-headline')).toHaveTextContent(
+      '随着工具不断变化，模型越来越强，理解用户、审美交互与综合决策，仍是设计师的核心专业优势。',
     );
-    expect(screen.getByTestId('phone-tel-link')).toHaveAttribute('href', 'tel:18631497373');
+    expect(document.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
   });
 
   it('renders all 4 M2 projects in 01->04 order with dual-layer 3D folder + hover cover and native direct links for #1-#3', async () => {
@@ -454,7 +471,7 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     // Zero-shell fallback when designAssets is undefined -> 0 #assets, 3 nav anchors, connect 03
     render(<App profile={{ ...siteProfile, designAssets: undefined }} />);
     expect(screen.queryByTestId('section-design-assets')).not.toBeInTheDocument();
-    expect(screen.getByTestId('connect-eyebrow')).toHaveTextContent('03 · CONNECT WITHOUT FRICTION');
+    expect(screen.getByTestId('connect-eyebrow')).toHaveTextContent('03 · BACK COVER · CONNECT');
     const fallbackNavLinks = within(screen.getByTestId('primary-nav')).getAllByRole('link');
     expect(fallbackNavLinks.map((l) => l.getAttribute('href'))).toEqual([
       '#work',
@@ -522,7 +539,7 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     render(<App profile={extended} />);
 
     expect(screen.getByTestId('section-shelf')).toBeInTheDocument();
-    expect(screen.getByTestId('connect-eyebrow')).toHaveTextContent('04 · CONNECT WITHOUT FRICTION');
+    expect(screen.getByTestId('connect-eyebrow')).toHaveTextContent('04 · BACK COVER · CONNECT');
 
     await user.click(screen.getByTestId('project-drawer-cta-sample-drawer'));
     expect(screen.getByTestId('case-study-drawer')).toBeInTheDocument();

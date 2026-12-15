@@ -130,7 +130,7 @@
   color: var(--ink-muted);
 }
 
-/* Interactive Desk Items Strip (synced with M1 LivingDeskWindow hotspots) */
+/* Interactive Desk Items Strip (optional desk stamp items) */
 .deskStripCard {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);

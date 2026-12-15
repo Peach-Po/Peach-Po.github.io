@@ -18,7 +18,17 @@
   --accent-emerald: #10B981;
   --accent-amber: #F59E0B;
 
+  /* === A2. Wave 8 暗房直闪杂志封面 & 封底令牌 === */
+  --bg-darkroom: #08080A;
+  --bg-darkroom-elevated: #111115;
+  --ink-ivory: #F2EDE4;
+  --ink-ivory-bright: #F8F6F1;
+  --ink-darkroom-muted: rgba(244, 241, 234, 0.68);
+  --border-darkroom: rgba(244, 241, 234, 0.14);
+  --border-editorial: #E5DFD3;
+
   /* === B. 字体栈（衬线 + 无衬线 + 等宽 + 克制手写） === */
+  --font-masthead: 'Bodoni Moda', 'Didot', 'Bodoni MT', 'Newsreader', 'Songti SC', Georgia, serif;
   --font-serif: 'Newsreader', 'Noto Serif SC', Georgia, 'Songti SC', serif;
   --font-sans: 'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;

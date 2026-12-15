@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { siteProfile as defaultProfile } from './data/profile';
 import { deriveSiteVisibility, resolveProjectAction } from './data/selectors';
 import { useCopyText } from './hooks/useCopyText';
-import { useDeskClock } from './hooks/useDeskClock';
 import { useDeskStamps } from './hooks/useDeskStamps';
+import { useHeroNavTheme } from './hooks/useHeroNavTheme';
 import { useViewMode } from './hooks/useViewMode';
 import type {
   DesignAssetsTab,
@@ -35,11 +35,13 @@ export function App({ profile = defaultProfile }: AppProps) {
     [profile, mode],
   );
 
+  const darkroomRef = useRef<HTMLDivElement | null>(null);
+  const navTheme = useHeroNavTheme(darkroomRef, mode);
+
   const { status: copyStatus, copy: copyEmail } = useCopyText(profile.contact.email);
   const { status: phoneCopyStatus, copy: copyPhone } = useCopyText(
     profile.contact.phoneWechat ?? '',
   );
-  const clockText = useDeskClock(profile.now.timezone, reducedMotion);
 
   const deskStamps = useDeskStamps(
     visibility.validDeskItems,
@@ -145,6 +147,7 @@ export function App({ profile = defaultProfile }: AppProps) {
         brandMark={profile.identity.brandMark}
         navAnchors={visibility.navAnchors}
         mode={mode}
+        theme={navTheme}
         onModeChange={setMode}
       />
 
@@ -153,24 +156,16 @@ export function App({ profile = defaultProfile }: AppProps) {
           profile={profile}
           visibility={visibility}
           mode={mode}
-          clockText={clockText}
+          reducedMotion={reducedMotion}
+          darkroomRef={darkroomRef}
           copyStatus={copyStatus}
           phoneCopyStatus={phoneCopyStatus}
-          activeDeskItem={deskStamps.activeItem}
-          collectedCount={deskStamps.collectedCount}
-          targetCount={deskStamps.targetCount}
-          hasUnlockedEgg={deskStamps.hasUnlockedEgg}
-          isCollected={deskStamps.isCollected}
           onCopyEmail={() => {
             void copyEmail();
           }}
           onCopyPhone={() => {
             void copyPhone();
           }}
-          onSelectDeskItem={deskStamps.selectItem}
-          onClosePopover={deskStamps.closePopover}
-          onOpenProject={(proj) => handleOpenProject(proj)}
-          onStampBarClick={handleStampPillClick}
         />
 
         {visibility.showM2Work ? (
@@ -231,6 +226,7 @@ export function App({ profile = defaultProfile }: AppProps) {
       <ConnectFooter
         profile={profile}
         visibility={visibility}
+        reducedMotion={reducedMotion}
         copyStatus={copyStatus}
         phoneCopyStatus={phoneCopyStatus}
         onCopyEmail={() => {

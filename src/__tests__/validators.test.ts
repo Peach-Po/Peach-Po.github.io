@@ -49,6 +49,9 @@ const WAVE4_DEMO_BLACKLIST = [
   '02-archive-import.png',
   '03-motion-design.png',
   '04-risk-and-cost.png',
+  '写信' + '聊聊',
+  'hero-' + 'desk.jpg',
+  'wave8-hero-intake',
 ];
 
 describe('validators: Wave 4 content integrity, blacklist & security allowlist', () => {
@@ -63,6 +66,9 @@ describe('validators: Wave 4 content integrity, blacklist & security allowlist',
 
     const hits = WAVE4_DEMO_BLACKLIST.filter((term) => combined.includes(term));
     expect(hits).toEqual([]);
+    // Wave 8 PM hard redline: zero case-insensitive forbidden acronym anywhere in siteProfile or index.html
+    const forbiddenTermRe = new RegExp('b' + '2b', 'i');
+    expect(forbiddenTermRe.test(combined)).toBe(false);
   });
 
   it('allows https, http, mailto, and local paths for isSafeUrl while blocking dangerous schemes', () => {
