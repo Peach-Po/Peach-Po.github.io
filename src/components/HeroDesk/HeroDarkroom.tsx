@@ -41,6 +41,7 @@ export function HeroDarkroom({
   const flagship = visibility.flagshipProject;
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const coreRef = useRef<HTMLDivElement | null>(null);
   const reticleRef = useRef<HTMLDivElement | null>(null);
   const reticleLabelRef = useRef<HTMLSpanElement | null>(null);
   const mastheadRef = useRef<HTMLDivElement | null>(null);
@@ -50,6 +51,7 @@ export function HeroDarkroom({
     {
       stageRef: darkroomRef,
       canvasRef,
+      coreRef,
       reticleRef,
       reticleLabelRef,
       mastheadRef,
@@ -93,7 +95,14 @@ export function HeroDarkroom({
         aria-hidden="true"
       />
 
-      {/* Inertial Optical Viewfinder Reticle (fine-pointer desktop only; preserves native cursor) */}
+      {/* Sculpted Dual-Layer Editorial Cursor (5px pearl core + inertial 24px/42px optical glass ring / micro-pill) */}
+      <div
+        ref={coreRef}
+        className={styles.cursorCore}
+        data-testid="hero-cursor-core"
+        data-cursor-mode="idle"
+        aria-hidden="true"
+      />
       <div
         ref={reticleRef}
         className={styles.cursorReticle}
@@ -101,11 +110,6 @@ export function HeroDarkroom({
         data-cursor-mode="idle"
         aria-hidden="true"
       >
-        <span className={styles.reticleTickTop} />
-        <span className={styles.reticleTickRight} />
-        <span className={styles.reticleTickBottom} />
-        <span className={styles.reticleTickLeft} />
-        <span className={styles.reticleDot} />
         <span ref={reticleLabelRef} className={styles.reticleLabel} />
       </div>
 

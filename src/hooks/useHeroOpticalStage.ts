@@ -22,6 +22,7 @@ interface ShutterRipple {
 export interface HeroOpticalStageRefs {
   stageRef: RefObject<HTMLDivElement>;
   canvasRef: RefObject<HTMLCanvasElement>;
+  coreRef: RefObject<HTMLDivElement>;
   reticleRef: RefObject<HTMLDivElement>;
   reticleLabelRef: RefObject<HTMLSpanElement>;
   mastheadRef: RefObject<HTMLDivElement>;
@@ -80,6 +81,7 @@ export function useHeroOpticalStage(
   useEffect(() => {
     const stageEl = refs.stageRef.current;
     const canvasEl = refs.canvasRef.current;
+    const coreEl = refs.coreRef.current;
     const reticleEl = refs.reticleRef.current;
     const reticleLabelEl = refs.reticleLabelRef.current;
     const mastheadEl = refs.mastheadRef.current;
@@ -93,6 +95,7 @@ export function useHeroOpticalStage(
       stageEl.style.setProperty('--par-y', '0px');
       stageEl.setAttribute('data-stage-mode', 'idle');
       reticleEl.setAttribute('data-cursor-mode', 'idle');
+      coreEl?.setAttribute('data-cursor-mode', 'idle');
       canvasEl.setAttribute('data-raf-active', 'false');
       if (mastheadEl) {
         mastheadEl.setAttribute('data-sheen-active', 'false');
@@ -118,6 +121,8 @@ export function useHeroOpticalStage(
 
     let tx = 0;
     let ty = 0;
+    let cx = 0;
+    let cy = 0;
     let rx = 0;
     let ry = 0;
     let hasInitCursor = false;
@@ -128,6 +133,7 @@ export function useHeroOpticalStage(
       if (currentMode !== mode) {
         currentMode = mode;
         reticleEl.setAttribute('data-cursor-mode', mode);
+        coreEl?.setAttribute('data-cursor-mode', mode);
         stageEl.setAttribute('data-stage-mode', mode);
       }
       if (reticleLabelEl && currentLabel !== label) {
@@ -286,6 +292,17 @@ export function useHeroOpticalStage(
         return;
       }
 
+      const cdx = tx - cx;
+      const cdy = ty - cy;
+      const coreSettled = Math.abs(cdx) < 0.15 && Math.abs(cdy) < 0.15;
+      if (coreSettled) {
+        cx = tx;
+        cy = ty;
+      } else {
+        cx += cdx * 0.56;
+        cy += cdy * 0.56;
+      }
+
       const dx = tx - rx;
       const dy = ty - ry;
       const reticleSettled = Math.abs(dx) < 0.15 && Math.abs(dy) < 0.15;
@@ -298,6 +315,9 @@ export function useHeroOpticalStage(
       }
 
       if (hasInitCursor) {
+        if (coreEl) {
+          coreEl.style.transform = `translate3d(${cx.toFixed(2)}px, ${cy.toFixed(2)}px, 0) translate(-50%, -50%)`;
+        }
         reticleEl.style.transform = `translate3d(${rx.toFixed(2)}px, ${ry.toFixed(2)}px, 0) translate(-50%, -50%)`;
         stageEl.style.setProperty('--spot-x', `${Math.round(rx)}px`);
         stageEl.style.setProperty('--spot-y', `${Math.round(ry)}px`);
@@ -306,7 +326,7 @@ export function useHeroOpticalStage(
       drawCanvas(now);
 
       const idleElapsed = now - lastActivity;
-      if (idleElapsed > IDLE_SLEEP_MS && reticleSettled && ripples.length === 0) {
+      if (idleElapsed > IDLE_SLEEP_MS && coreSettled && reticleSettled && ripples.length === 0) {
         stopLoop();
         return;
       }
@@ -373,6 +393,8 @@ export function useHeroOpticalStage(
       tx = nextTx;
       ty = nextTy;
       if (!hasInitCursor) {
+        cx = tx;
+        cy = ty;
         rx = tx;
         ry = ty;
         hasInitCursor = true;
@@ -492,7 +514,7 @@ export function useHeroOpticalStage(
       io?.disconnect();
       ro?.disconnect();
     };
-  }, [refs.stageRef, refs.canvasRef, refs.reticleRef, refs.reticleLabelRef, refs.mastheadRef, refs.portraitRef, reducedMotion]);
+  }, [refs.stageRef, refs.canvasRef, refs.coreRef, refs.reticleRef, refs.reticleLabelRef, refs.mastheadRef, refs.portraitRef, reducedMotion]);
 }
 
 /**
