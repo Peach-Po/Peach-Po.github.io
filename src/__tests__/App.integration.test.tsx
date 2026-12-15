@@ -1,0 +1,442 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import App from '../App';
+import { siteProfile } from '../data/profile';
+import type { SiteProfile } from '../types/profile';
+
+const EXPECTED_URLS = {
+  medical:
+    'https://xiaozai-digital-twin-demo-1117.coatedepoch2.chatgpt.site/?v=35&preview=chart-motion#import',
+  baixiaoyi: 'https://yi.baichuan-ai.com/',
+  commercial: 'https://platform.baichuan-ai.com/homePage',
+};
+
+describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer hover covers, zero-shell & PortfolioGalleryModal', () => {
+  it('renders real Li Lexuan (Cookie) identity, CL monogram, 3 industry tags, clean desk window & 3 nav anchors', () => {
+    render(<App />);
+
+    expect(document.querySelectorAll('h1')).toHaveLength(1);
+    expect(document.querySelectorAll('nav')).toHaveLength(1);
+
+    // 4 nav anchors (work, story, assets, contact — no shelf)
+    const nav = screen.getByTestId('primary-nav');
+    const navLinks = within(nav).getAllByRole('link');
+    expect(navLinks.map((l) => l.getAttribute('href'))).toEqual([
+      '#work',
+      '#story',
+      '#assets',
+      '#contact',
+    ]);
+
+    // M1 Monogram, 3-line H1 & zero fake avatar
+    expect(screen.getByTestId('hero-monogram')).toHaveTextContent('CL');
+    expect(document.querySelectorAll('img[src*="avatar"]')).toHaveLength(0);
+    expect(screen.getByTestId('hero-headline')).toHaveTextContent(
+      '工具不断变化，模型越来越强，理解用户、审美交互与综合决策，仍是设计师的核心专业优势。',
+    );
+    expect(screen.getByTestId('project-flagship-badge')).toHaveTextContent('当前项目');
+    expect(document.body.textContent ?? '').not.toContain('旗舰代表作');
+
+    // M1 3 industry tags
+    const tagsEl = screen.getByTestId('hero-industry-tags');
+    expect(tagsEl.children).toHaveLength(3);
+    expect(tagsEl).toHaveTextContent('Agent 会话产品');
+    expect(tagsEl).toHaveTextContent('AI 陪伴类产品');
+    expect(tagsEl).toHaveTextContent('ToB 数字化平台');
+
+    // M1 now-pill deduplicated cleanly
+    expect(screen.getByTestId('now-pill').textContent).toBe('在职看机会· 北京');
+
+    // M1 Desk window: clean (0 hotspots, 0 sticky note, 0 stamp bar) + flagship polaroid <a>
+    const deskWindow = screen.getByTestId('living-desk-window');
+    expect(deskWindow).toHaveTextContent('cookie-li.design');
+    expect(document.querySelectorAll('[data-testid^="desk-hotspot-"]')).toHaveLength(0);
+    expect(screen.queryByTestId('desk-sticky-note')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('desk-stamp-inline')).not.toBeInTheDocument();
+
+    const polaroid = screen.getByTestId('desk-polaroid-card');
+    expect(polaroid.tagName).toBe('A');
+    expect(polaroid).toHaveAttribute('href', EXPECTED_URLS.medical);
+    expect(polaroid).toHaveAttribute('target', '_blank');
+    expect(polaroid.getAttribute('rel')).toContain('noopener');
+    expect(polaroid.getAttribute('rel')).toContain('noreferrer');
+    expect(polaroid).toHaveTextContent('医疗模型衍生品');
+
+    // M4 hidden & 0 floating pill & 0 fake socials
+    expect(screen.queryByTestId('section-shelf')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('stamp-floating-pill')).not.toBeInTheDocument();
+    expect(document.querySelectorAll('[data-testid^="social-link-"]')).toHaveLength(0);
+
+    // M3 4 real experiences; ONLY Baichuan renders story-aside; 36kr uses 官网 not 管网
+    const storySection = screen.getByTestId('section-story');
+    expect(storySection.querySelector('ul')).toBeNull();
+    expect(screen.getByTestId('story-aside-exp-baichuan')).toHaveTextContent('全栈设计师');
+    expect(screen.queryByTestId('story-aside-exp-huatu')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('story-aside-exp-36kr')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('story-aside-exp-goldkeeper')).not.toBeInTheDocument();
+    expect(storySection.textContent).toContain('36kr 官网改版');
+    expect(storySection.textContent).not.toContain('管网');
+
+    // Wave 5 Design Assets section is 03; Connect section dynamically shifts to 04
+    expect(screen.getByTestId('assets-eyebrow')).toHaveTextContent('03 · DESIGN ASSETS');
+    expect(screen.getByTestId('connect-eyebrow')).toHaveTextContent('04 · CONNECT WITHOUT FRICTION');
+    expect(screen.getByTestId('mailto-link')).toHaveAttribute(
+      'href',
+      'mailto:lilexuan0809@gmail.com',
+    );
+    expect(screen.getByTestId('phone-tel-link')).toHaveAttribute('href', 'tel:18631497373');
+  });
+
+  it('renders all 4 M2 projects in 01->04 order with dual-layer 3D folder + hover cover and native direct links for #1-#3', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-testid^="project-card-"]'));
+    expect(cards.map((c) => c.getAttribute('data-testid'))).toEqual([
+      'project-card-medical-model-derivative',
+      'project-card-baixiaoyi-pc',
+      'project-card-baichuan-commercialization',
+      'project-card-portfolio-archive',
+    ]);
+
+    const slugs = [
+      'medical-model-derivative',
+      'baixiaoyi-pc',
+      'baichuan-commercialization',
+      'portfolio-archive',
+    ];
+    for (const slug of slugs) {
+      const folderLayer = screen.getByTestId(`folder-3d-${slug}`);
+      expect(folderLayer.querySelector('[data-folder-layer="back"]')).toBeInTheDocument();
+      expect(folderLayer.querySelector('[data-folder-layer="sheet"]')).toBeInTheDocument();
+      expect(folderLayer.querySelector('[data-folder-layer="front"]')).toBeInTheDocument();
+
+      const coverLayer = screen.getByTestId(`project-hover-cover-${slug}`);
+      const img = coverLayer.querySelector('img');
+      expect(img).toBeInTheDocument();
+      expect(img).toHaveAttribute('width', '1920');
+      expect(img).toHaveAttribute('height', '1200');
+    }
+
+    // #1-#3 direct CTAs are native safe <a> links and clicking opens 0 dialogs
+    const cta1 = screen.getByTestId('project-direct-cta-medical-model-derivative');
+    const cta2 = screen.getByTestId('project-direct-cta-baixiaoyi-pc');
+    const cta3 = screen.getByTestId('project-direct-cta-baichuan-commercialization');
+    expect(cta1.tagName).toBe('A');
+    expect(cta1).toHaveAttribute('href', EXPECTED_URLS.medical);
+    expect(cta2.tagName).toBe('A');
+    expect(cta2).toHaveAttribute('href', EXPECTED_URLS.baixiaoyi);
+    expect(cta3.tagName).toBe('A');
+    expect(cta3).toHaveAttribute('href', EXPECTED_URLS.commercial);
+
+    await user.click(cta1);
+    await user.click(cta2);
+    await user.click(cta3);
+    expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(0);
+  });
+
+  it('opens PortfolioGalleryModal directly from Project #4 in both Story and Brief modes (0 CaseStudyDrawer) and closes via Esc/button/backdrop', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Story mode trigger
+    const galleryCta = screen.getByTestId('project-gallery-cta-portfolio-archive');
+    await user.click(galleryCta);
+
+    const modal = screen.getByTestId('portfolio-gallery-modal');
+    expect(modal).toHaveAttribute('role', 'dialog');
+    expect(modal).toHaveAttribute('aria-modal', 'true');
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(screen.queryByTestId('case-study-drawer')).not.toBeInTheDocument();
+    expect(document.querySelectorAll('nav')).toHaveLength(1);
+
+    // 8 sheets (P01-P39) and 8 chapter anchors
+    expect(modal).toHaveTextContent('39 页 · 8 卷高清');
+    for (let i = 1; i <= 8; i++) {
+      const id = `sheet-0${i}`;
+      expect(screen.getByTestId(`gallery-anchor-${id}`)).toBeInTheDocument();
+      const sheet = screen.getByTestId(`gallery-sheet-${id}`);
+      const img = sheet.querySelector('img');
+      expect(img).toHaveAttribute('width', '1920');
+      expect(img).toHaveAttribute('loading', i === 1 ? 'eager' : 'lazy');
+    }
+
+    // Close via Escape
+    await user.keyboard('{Escape}');
+    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    expect(document.body.style.overflow).not.toBe('hidden');
+
+    // Re-open and close via close button
+    await user.click(galleryCta);
+    expect(screen.getByTestId('portfolio-gallery-modal')).toBeInTheDocument();
+    await user.click(screen.getByTestId('gallery-close'));
+    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+
+    // Switch to Brief mode and verify Project #4 STILL opens PortfolioGalleryModal directly
+    await user.click(screen.getByTestId('mode-btn-brief'));
+    expect(document.documentElement.getAttribute('data-mode')).toBe('brief');
+    expect(screen.getByTestId('brief-resume-table')).toBeInTheDocument();
+    expect(screen.queryByTestId('folder-3d-portfolio-archive')).not.toBeInTheDocument();
+
+    const briefGalleryCta = screen.getByTestId('project-gallery-cta-portfolio-archive');
+    await user.click(briefGalleryCta);
+    expect(screen.getByTestId('portfolio-gallery-modal')).toBeInTheDocument();
+    expect(screen.queryByTestId('case-study-drawer')).not.toBeInTheDocument();
+
+    // Close via backdrop click
+    await user.click(screen.getByTestId('portfolio-gallery-modal'));
+    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+  });
+
+  it('opens 8-sheet Baixiaoying Brand Guidelines modal from 百小医 PC 「品牌设计」 in both Story and Brief modes while preserving native direct link', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Story mode: 百小医 PC has both native direct link AND 「品牌设计」 secondary button
+    const directCta = screen.getByTestId('project-direct-cta-baixiaoyi-pc');
+    expect(directCta.tagName).toBe('A');
+    expect(directCta).toHaveAttribute('href', EXPECTED_URLS.baixiaoyi);
+
+    const brandCta = screen.getByTestId('project-brand-cta-baixiaoyi-pc');
+    expect(brandCta.tagName).toBe('BUTTON');
+    expect(brandCta).toHaveTextContent('品牌设计');
+
+    await user.click(brandCta);
+    const modal = screen.getByTestId('portfolio-gallery-modal');
+    expect(modal).toHaveTextContent('百小应 · 品牌设计指南');
+    expect(modal).toHaveTextContent('8 卷品牌规范');
+    for (let i = 1; i <= 8; i++) {
+      expect(screen.getByTestId(`gallery-anchor-brand-0${i}`)).toBeInTheDocument();
+      const sheet = screen.getByTestId(`gallery-sheet-brand-0${i}`);
+      expect(sheet.querySelector('img')).toHaveAttribute('width', '1920');
+    }
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+
+    // Brief mode: 「品牌设计」 button also opens the 8-sheet brand modal cleanly
+    await user.click(screen.getByTestId('mode-btn-brief'));
+    const briefBrandCta = screen.getByTestId('project-brand-cta-baixiaoyi-pc');
+    await user.click(briefBrandCta);
+    expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('百小应 · 品牌设计指南');
+    await user.click(screen.getByTestId('gallery-close'));
+    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+  });
+
+  it('opens 4-sheet AI Practice modal from 医疗模型衍生品 「AI 运用」 in both Story and Brief modes while preserving native direct link', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    // Story mode: 医疗模型衍生品 has both native direct link AND 「AI 运用」 secondary button
+    const directCta = screen.getByTestId('project-direct-cta-medical-model-derivative');
+    expect(directCta.tagName).toBe('A');
+    expect(directCta).toHaveAttribute('href', EXPECTED_URLS.medical);
+    expect(directCta).toHaveAttribute('target', '_blank');
+    expect(directCta.getAttribute('rel')).toContain('noopener');
+    expect(directCta.getAttribute('rel')).toContain('noreferrer');
+
+    const aiCta = screen.getByTestId('project-brand-cta-medical-model-derivative');
+    expect(aiCta.tagName).toBe('BUTTON');
+    expect(aiCta).toHaveTextContent('AI 运用');
+
+    await user.click(aiCta);
+    const modal = screen.getByTestId('portfolio-gallery-modal');
+    expect(modal).toHaveAttribute('role', 'dialog');
+    expect(modal).toHaveAttribute('aria-modal', 'true');
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(screen.queryByTestId('case-study-drawer')).not.toBeInTheDocument();
+    expect(document.querySelectorAll('nav')).toHaveLength(1);
+    expect(modal).toHaveTextContent('医疗模型衍生品 · AI 运用复盘');
+    expect(modal).toHaveTextContent('ZAI 小再 · 临床数字孪生 AI 辅助设计复盘（01/04 – 04/04）');
+
+    const expectedSrcs = [
+      '/assets/ai-practice-zai/01-overview.png',
+      '/assets/ai-practice-zai/02-archive-import.png',
+      '/assets/ai-practice-zai/03-motion-design.png',
+      '/assets/ai-practice-zai/04-risk-and-cost.png',
+    ];
+    for (let i = 1; i <= 4; i++) {
+      const id = `ai-0${i}`;
+      expect(screen.getByTestId(`gallery-anchor-${id}`)).toBeInTheDocument();
+      const sheet = screen.getByTestId(`gallery-sheet-${id}`);
+      const img = sheet.querySelector('img');
+      expect(img).toHaveAttribute('src', expectedSrcs[i - 1]);
+      expect(img).toHaveAttribute('width', '2880');
+      expect(img).toHaveAttribute('height', '1620');
+      expect(img).toHaveAttribute('loading', i === 1 ? 'eager' : 'lazy');
+    }
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+    expect(document.body.style.overflow).not.toBe('hidden');
+
+    // Brief mode: 「AI 运用」 button also opens the 4-sheet AI review modal cleanly
+    await user.click(screen.getByTestId('mode-btn-brief'));
+    const briefAiCta = screen.getByTestId('project-brand-cta-medical-model-derivative');
+    await user.click(briefAiCta);
+    expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent(
+      '医疗模型衍生品 · AI 运用复盘',
+    );
+    await user.click(screen.getByTestId('gallery-close'));
+    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+  });
+
+  it('renders Wave 5 Design Assets dual-entry, opens dual-tab modal (Skill 5 blocks + Tools 17/5/12 filter), supports 4 isolated copy controls & zero-shell fallback', async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const { unmount } = render(<App />);
+
+    // Layer 1 restraint: section-design-assets contains ONLY 2 MIT repo <a> links on homepage
+    const assetsSection = screen.getByTestId('section-design-assets');
+    expect(assetsSection.querySelectorAll('a')).toHaveLength(2);
+    expect(screen.getByTestId('asset-card-skill')).toBeInTheDocument();
+    expect(screen.getByTestId('asset-card-tools')).toBeInTheDocument();
+
+    // Homepage SKILL.md copy works independently
+    await user.click(screen.getByTestId('copy-skill-md-entry'));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('name: taste-archive-guard'));
+    expect(screen.getByTestId('copy-skill-md-entry')).toHaveTextContent('已复制 SKILL.md');
+
+    // Open Tab 1 (Skill) from left card
+    await user.click(screen.getByTestId('open-assets-skill'));
+    const modal = screen.getByTestId('design-assets-modal');
+    expect(modal).toHaveAttribute('role', 'dialog');
+    expect(modal).toHaveAttribute('aria-modal', 'true');
+    expect(document.body.style.overflow).toBe('hidden');
+    expect(document.querySelectorAll('nav')).toHaveLength(1);
+    expect(screen.getByTestId('assets-tab-skill')).toHaveAttribute('aria-selected', 'true');
+    expect(modal).toHaveTextContent('参考图变审美品味库');
+    expect(modal).toHaveTextContent('codeswithroh/tastemaker');
+    expect(modal).toHaveTextContent('cth9191/taste-vault');
+    expect(modal).toHaveTextContent('10 条档案验收清单');
+
+    // 3 independent copy buttons in Modal Tab 1 do NOT cross-contaminate
+    await user.click(screen.getByTestId('copy-prompt-1'));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('按 taste-archive-guard 规范'));
+    expect(screen.getByTestId('copy-prompt-1')).toHaveTextContent('✓ 已复制 Prompt');
+    expect(screen.getByTestId('copy-prompt-2')).not.toHaveTextContent('已复制');
+
+    await user.click(screen.getByTestId('copy-prompt-2'));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('调用 tastemaker 工作流'));
+    expect(screen.getByTestId('copy-prompt-2')).toHaveTextContent('✓ 已复制 Prompt');
+
+    await user.click(screen.getByTestId('copy-skill-md-modal'));
+    expect(screen.getByTestId('copy-skill-md-modal')).toHaveTextContent('✓ 已复制 SKILL.md');
+
+    // Switch to Tab 2 (Curated Tools) and verify 17 / 5 / 12 filtering + Axiom spelling
+    await user.click(screen.getByTestId('assets-tab-tools'));
+    expect(screen.getByTestId('assets-tab-tools')).toHaveAttribute('aria-selected', 'true');
+    expect(modal.querySelectorAll('[data-testid^="tool-link-"]')).toHaveLength(17);
+    expect(screen.getByTestId('tool-link-axiom')).toHaveTextContent('Axiom');
+    expect(modal.textContent ?? '').not.toContain('Axion');
+
+    await user.click(screen.getByTestId('tools-filter-vibe'));
+    expect(screen.getByTestId('tools-filter-vibe')).toHaveAttribute('aria-pressed', 'true');
+    expect(modal.querySelectorAll('[data-testid^="tool-link-"]')).toHaveLength(5);
+
+    await user.click(screen.getByTestId('tools-filter-goodcase'));
+    expect(screen.getByTestId('tools-filter-goodcase')).toHaveAttribute('aria-pressed', 'true');
+    expect(modal.querySelectorAll('[data-testid^="tool-link-"]')).toHaveLength(12);
+
+    await user.click(screen.getByTestId('tools-filter-all'));
+    expect(modal.querySelectorAll('[data-testid^="tool-link-"]')).toHaveLength(17);
+
+    // Close via Escape unlocks body scroll
+    await user.keyboard('{Escape}');
+    expect(screen.queryByTestId('design-assets-modal')).not.toBeInTheDocument();
+    expect(document.body.style.overflow).not.toBe('hidden');
+
+    // Open Tab 2 directly from right card & close via backdrop
+    await user.click(screen.getByTestId('open-assets-tools'));
+    expect(screen.getByTestId('assets-tab-tools')).toHaveAttribute('aria-selected', 'true');
+    await user.click(screen.getByTestId('design-assets-backdrop'));
+    expect(screen.queryByTestId('design-assets-modal')).not.toBeInTheDocument();
+
+    unmount();
+
+    // Zero-shell fallback when designAssets is undefined -> 0 #assets, 3 nav anchors, connect 03
+    render(<App profile={{ ...siteProfile, designAssets: undefined }} />);
+    expect(screen.queryByTestId('section-design-assets')).not.toBeInTheDocument();
+    expect(screen.getByTestId('connect-eyebrow')).toHaveTextContent('03 · CONNECT WITHOUT FRICTION');
+    const fallbackNavLinks = within(screen.getByTestId('primary-nav')).getAllByRole('link');
+    expect(fallbackNavLinks.map((l) => l.getAttribute('href'))).toEqual([
+      '#work',
+      '#story',
+      '#contact',
+    ]);
+  });
+
+  it('copies email and phone/wechat independently in M1 and M5 with clipboard fallback', async () => {
+    const user = userEvent.setup();
+    const writeText = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('NotAllowedError'))
+      .mockResolvedValueOnce(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    const execSpy = vi.fn().mockReturnValue(true);
+    document.execCommand = execSpy;
+
+    render(<App />);
+
+    const heroEmailBtn = screen.getByTestId('copy-email-hero');
+    const heroPhoneBtn = screen.getByTestId('copy-phone-hero');
+    const footerPhoneBtn = screen.getByTestId('copy-phone-footer');
+
+    await user.click(heroEmailBtn);
+    expect(writeText).toHaveBeenCalledWith('lilexuan0809@gmail.com');
+    expect(execSpy).toHaveBeenCalledWith('copy');
+    expect(heroEmailBtn).toHaveTextContent('✓ 已复制邮箱');
+    expect(heroPhoneBtn).not.toHaveTextContent('已复制');
+
+    await user.click(footerPhoneBtn);
+    expect(writeText).toHaveBeenCalledWith('18631497373');
+    expect(footerPhoneBtn).toHaveTextContent('✓ 已复制 18631497373');
+    expect(heroPhoneBtn).toHaveTextContent('✓ 已复制 18631497373');
+  });
+
+  it('supports backward-compatible M4 shelf & CaseStudyDrawer when an extended profile provides them', async () => {
+    const user = userEvent.setup();
+    const extended: SiteProfile = {
+      ...siteProfile,
+      designAssets: undefined,
+      projects: [
+        {
+          slug: 'sample-drawer',
+          title: '抽屉测试项目',
+          year: 2025,
+          role: '设计负责人',
+          summary: '用于验证 CaseStudyDrawer 向后兼容。',
+          impactMetric: '转化率 +20%',
+          accent: 'cobalt',
+          tags: ['UX'],
+          caseStudy: {
+            problem: '测试背景',
+            actions: ['关键动作'],
+            outcome: '量化成果',
+          },
+        },
+      ],
+      shelf: [{ id: 'book-1', category: 'book', title: '《设计心理学》' }],
+    };
+
+    render(<App profile={extended} />);
+
+    expect(screen.getByTestId('section-shelf')).toBeInTheDocument();
+    expect(screen.getByTestId('connect-eyebrow')).toHaveTextContent('04 · CONNECT WITHOUT FRICTION');
+
+    await user.click(screen.getByTestId('project-drawer-cta-sample-drawer'));
+    expect(screen.getByTestId('case-study-drawer')).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByTestId('case-study-drawer')).not.toBeInTheDocument();
+  });
+});

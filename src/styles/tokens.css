@@ -1,0 +1,80 @@
+:root {
+  /* === A. 色彩系统（Warm Paper × Ink Navy × Studio Accents） === */
+  --bg-paper: #F8F6F1;
+  --bg-surface: #FFFFFF;
+  --bg-tint: #EFECE4;
+  --bg-bubble: #F2F0E9;
+  --bg-desk: #141928;
+
+  --ink-primary: #141928;
+  --ink-secondary: #4E5568;
+  --ink-muted: #5F6678;
+  --ink-subtle: #848A9C;
+  --border-hairline: rgba(20, 25, 40, 0.09);
+  --border-strong: rgba(20, 25, 40, 0.16);
+
+  --accent-cobalt: #2D5BFF;
+  --accent-coral: #F25F5C;
+  --accent-emerald: #10B981;
+  --accent-amber: #F59E0B;
+
+  /* === B. 字体栈（衬线 + 无衬线 + 等宽 + 克制手写） === */
+  --font-serif: 'Newsreader', 'Noto Serif SC', Georgia, 'Songti SC', serif;
+  --font-sans: 'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-handwriting: 'Caveat', cursive;
+
+  /* === C. 字阶（Desktop 1440px 基准） === */
+  --fs-h1: 31px;
+  --lh-h1: 1.32;
+  --ls-h1: -0.02em;
+  --fs-h2: 32px;
+  --lh-h2: 1.20;
+  --ls-h2: -0.02em;
+  --fs-h3: 19px;
+  --lh-h3: 1.30;
+  --ls-h3: -0.015em;
+  --fs-body: 15.5px;
+  --lh-body: 1.80;
+  --fs-mono: 12px;
+  --ls-mono: 0.06em;
+
+  /* === D. 栅格与圆角阶梯 === */
+  --container-max: 1200px;
+  --gutter: 48px;
+  --nav-height: 76px;
+  --section-py: 60px;
+
+  --radius-window: 24px;
+  --radius-card: 20px;
+  --radius-inset: 14px;
+  --radius-btn: 12px;
+  --radius-badge: 8px;
+  --radius-chip: 6px;
+  --radius-pill: 999px;
+
+  /* === E. 克制微动效曲线 === */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 240ms;
+  --dur-base: 300ms;
+
+  /* === F. 阴影阶梯 === */
+  --shadow-soft: 0 1px 2px rgba(20, 25, 40, 0.04), 0 8px 24px rgba(20, 25, 40, 0.04);
+  --shadow-lift: 0 4px 12px rgba(20, 25, 40, 0.07), 0 18px 36px rgba(20, 25, 40, 0.08);
+  --shadow-desk: 0 20px 48px rgba(20, 25, 40, 0.18), 0 4px 12px rgba(20, 25, 40, 0.1);
+}
+
+@media (max-width: 767px) {
+  :root {
+    --fs-h1: 21.5px;
+    --lh-h1: 1.34;
+    --fs-h2: 24px;
+    --fs-h3: 17px;
+    --fs-body: 14px;
+    --lh-body: 1.75;
+    --fs-mono: 11px;
+    --gutter: 18px;
+    --nav-height: 58px;
+    --section-py: 36px;
+  }
+}

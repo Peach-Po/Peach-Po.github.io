@@ -1,0 +1,31 @@
+.main {
+  width: 100%;
+  min-width: 0;
+}
+
+/* M3 StoryTimeline × M4 DeskShelf balanced 46% / 54% two-column layout */
+.splitSection {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--section-py) var(--gutter);
+  border-top: 1px solid var(--border-hairline);
+}
+
+.splitGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.singleCol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 960px) {
+  .splitGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}

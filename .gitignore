@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+.vite/
+
+# OS & Editor
+.DS_Store
+*.swp
+*.swo
+
+# Logs & Env
+*.log
+.env
+.env.*

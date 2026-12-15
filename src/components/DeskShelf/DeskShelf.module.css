@@ -1,0 +1,241 @@
+.section {
+  min-width: 0;
+  scroll-margin-top: calc(var(--nav-height) + 16px);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-weight: 600;
+  letter-spacing: var(--ls-mono);
+  color: var(--accent-cobalt);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.heading {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
+  letter-spacing: var(--ls-h2);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  background-color: var(--bg-tint);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-hairline);
+}
+
+.tabBtn {
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.tabBtnActive {
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: 0 1px 3px rgba(20, 25, 40, 0.08);
+}
+
+/* Editorial Borderless Magazine List (1px hairline dividers) */
+.shelfList {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.shelfRow {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: baseline;
+  padding: 15px 4px;
+  border-bottom: 1px solid var(--border-hairline);
+  transition: background-color var(--dur-fast) var(--ease-editorial);
+}
+
+.shelfRow:hover {
+  background-color: rgba(255, 255, 255, 0.62);
+}
+
+.rowDate {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.rowMain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.rowTitle {
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.rowNote {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+
+.rowRight {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.catChip {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  background-color: var(--bg-tint);
+  padding: 2px 8px;
+  border-radius: var(--radius-chip);
+}
+
+.readTime {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+/* Interactive Desk Items Strip (synced with M1 LivingDeskWindow hotspots) */
+.deskStripCard {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-soft);
+}
+
+.deskStripHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.deskStripLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-primary);
+  text-transform: uppercase;
+}
+
+.deskStripHint {
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+.deskStripGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.deskStripBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 12px 8px;
+  border-radius: 14px;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  transition:
+    transform var(--dur-fast) var(--ease-editorial),
+    border-color var(--dur-fast) var(--ease-editorial),
+    background-color var(--dur-fast) var(--ease-editorial);
+}
+
+.deskStripBtn:hover {
+  transform: translateY(-2px);
+  border-color: var(--ink-primary);
+  background-color: #ffffff;
+}
+
+.deskStripBtnCollected {
+  border-color: rgba(16, 185, 129, 0.55);
+  background-color: rgba(16, 185, 129, 0.08);
+}
+
+.deskStripEmoji {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.deskStripName {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.deskStripStatus {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #067a54;
+}
+
+.deskStripNote {
+  padding: 11px 14px;
+  border-radius: 12px;
+  background-color: var(--bg-paper);
+  border-left: 3px solid var(--accent-coral);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 767px) {
+  .shelfRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 13px 0;
+  }
+
+  .rowRight {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .deskStripGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

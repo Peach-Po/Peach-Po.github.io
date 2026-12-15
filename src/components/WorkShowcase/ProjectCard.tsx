@@ -1,0 +1,190 @@
+import { useRef } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import type { GalleryModalPayload, ProjectItem, ViewMode } from '../../types/profile';
+import { getValidSecondaryGallery, resolveProjectAction } from '../../data/selectors';
+import { Folder3DPreview } from './Folder3DPreview';
+import styles from './WorkShowcase.module.css';
+
+interface ProjectCardProps {
+  project: ProjectItem;
+  index: number;
+  mode: ViewMode;
+  highlighted: boolean;
+  onOpenProject: (project: ProjectItem, triggerEl: HTMLElement | null) => void;
+  onOpenGallery: (payload: GalleryModalPayload, triggerEl: HTMLElement | null) => void;
+}
+
+export function ProjectCard({
+  project,
+  index,
+  mode,
+  highlighted,
+  onOpenProject,
+  onOpenGallery,
+}: ProjectCardProps) {
+  const indexLabel = String(index + 1).padStart(2, '0');
+  const periodLabel = project.displayPeriod || String(project.year);
+  const action = resolveProjectAction(project);
+  const secondaryGallery = getValidSecondaryGallery(project);
+  const galleryCtaRef = useRef<HTMLButtonElement | null>(null);
+
+  const handleDrawerOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (action.kind === 'drawer') {
+      onOpenProject(project, event.currentTarget);
+    }
+  };
+
+  const handleGalleryOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (action.kind === 'gallery') {
+      onOpenGallery(
+        {
+          title: project.title,
+          sheets: action.sheets,
+        },
+        galleryCtaRef.current ?? event.currentTarget,
+      );
+    }
+  };
+
+  const handleSecondaryGalleryOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
+    if (!secondaryGallery) return;
+    onOpenGallery(
+      {
+        title: secondaryGallery.modalTitle,
+        subtitle: secondaryGallery.modalSubtitle,
+        sheets: secondaryGallery.sheets,
+      },
+      event.currentTarget,
+    );
+  };
+
+  return (
+    <article
+      id={`project-${project.slug}`}
+      data-testid={`project-card-${project.slug}`}
+      data-project-action={action.kind}
+      data-flagship={project.isFlagship ? 'true' : undefined}
+      className={`${styles.card} ${project.isFlagship ? styles.cardFlagship : ''} ${
+        highlighted ? styles.cardHighlighted : ''
+      }`}
+    >
+      <div className={styles.cardTopMeta}>
+        <span className={styles.cardIndexYear}>
+          {indexLabel} / {periodLabel}
+        </span>
+
+        {project.isFlagship ? (
+          <span className={styles.flagshipBadge} data-testid="project-flagship-badge">
+            <span className={styles.flagshipStar} aria-hidden="true">
+              ★
+            </span>
+            <span>当前项目</span>
+          </span>
+        ) : (
+          <span className={styles.roleBadge}>{project.role}</span>
+        )}
+      </div>
+
+      {mode === 'story' ? (
+        action.kind === 'direct' ? (
+          <a
+            href={action.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={-1}
+            aria-hidden="true"
+            className={styles.previewDirectLink}
+            data-testid={`project-preview-link-${project.slug}`}
+          >
+            <Folder3DPreview project={project} indexLabel={indexLabel} />
+          </a>
+        ) : action.kind === 'gallery' ? (
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-hidden="true"
+            className={styles.previewGalleryBtn}
+            data-testid={`project-preview-gallery-${project.slug}`}
+            onClick={handleGalleryOpen}
+          >
+            <Folder3DPreview project={project} indexLabel={indexLabel} />
+          </button>
+        ) : (
+          <Folder3DPreview project={project} indexLabel={indexLabel} />
+        )
+      ) : null}
+
+      <div className={styles.cardBody}>
+        <h3 className={styles.cardTitle}>{project.title}</h3>
+        <p className={styles.cardSummary}>{project.summary}</p>
+        <div className={styles.metricPill}>{project.impactMetric}</div>
+      </div>
+
+      <div className={styles.cardFooter}>
+        <div className={styles.tags}>
+          {project.tags.slice(0, 3).map((tag) => (
+            <span key={tag} className={styles.tag}>
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        <div className={styles.ctaGroup}>
+          {secondaryGallery ? (
+            <>
+              <button
+                type="button"
+                className={styles.secondaryCta}
+                data-testid={`project-brand-cta-${project.slug}`}
+                aria-label={`打开 ${project.title} ${secondaryGallery.ctaLabel} 预览`}
+                onClick={handleSecondaryGalleryOpen}
+              >
+                <span>{secondaryGallery.ctaLabel}</span>
+              </button>
+              {action.kind !== 'static' ? (
+                <span className={styles.ctaDivider} aria-hidden="true" />
+              ) : null}
+            </>
+          ) : null}
+
+          {action.kind === 'direct' ? (
+            <a
+              href={action.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={action.ariaLabel}
+              className={styles.openCta}
+              data-testid={`project-direct-cta-${project.slug}`}
+            >
+              <span>{action.ctaLabel}</span>
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          ) : action.kind === 'gallery' ? (
+            <button
+              ref={galleryCtaRef}
+              type="button"
+              className={styles.openCta}
+              onClick={handleGalleryOpen}
+              aria-label={action.ariaLabel}
+              data-testid={`project-gallery-cta-${project.slug}`}
+            >
+              <span>{action.ctaLabel}</span>
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </button>
+          ) : action.kind === 'drawer' ? (
+            <button
+              type="button"
+              className={styles.openCta}
+              onClick={handleDrawerOpen}
+              aria-label={action.ariaLabel}
+              data-testid={`project-drawer-cta-${project.slug}`}
+            >
+              <span>{action.ctaLabel}</span>
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+      </div>
+    </article>
+  );
+}

@@ -1,0 +1,195 @@
+import { ArrowUpRight } from 'lucide-react';
+import type { AccentToken, ExperienceItem, ViewMode } from '../../types/profile';
+import styles from './StoryTimeline.module.css';
+
+interface StoryTimelineProps {
+  experiences: ExperienceItem[];
+  mode: ViewMode;
+  isFullWidth?: boolean;
+}
+
+function getTapbackClass(accent: AccentToken): string {
+  switch (accent) {
+    case 'emerald':
+      return styles.tapEmerald ?? '';
+    case 'cobalt':
+      return styles.tapCobalt ?? '';
+    case 'coral':
+      return styles.tapCoral ?? '';
+    case 'amber':
+      return styles.tapAmber ?? '';
+  }
+}
+
+export function StoryTimeline({
+  experiences,
+  mode,
+  isFullWidth = false,
+}: StoryTimelineProps) {
+  if (experiences.length === 0) return null;
+
+  return (
+    <section
+      id="story"
+      className={`${styles.section} ${isFullWidth ? styles.sectionFull : ''}`}
+      data-testid="section-story"
+    >
+      <div className={styles.header}>
+        <div>
+          <div className={styles.eyebrow}>02 · STORYLINE</div>
+          <h2 className={styles.heading}>
+            {mode === 'brief'
+              ? '核心履历简表'
+              : isFullWidth
+                ? '关键经历节点'
+                : '人生动态流'}
+          </h2>
+        </div>
+        <span className={styles.modePill}>
+          {mode === 'brief' ? 'BRIEF RESUME' : 'EXPERIENCE'}
+        </span>
+      </div>
+
+      {mode === 'brief' ? (
+        <div
+          className={styles.resumeTableWrap}
+          role="table"
+          aria-label="精简履历表"
+          data-testid="brief-resume-table"
+        >
+          {experiences.map((exp) => (
+            <div key={exp.id} className={styles.resumeRow} role="row">
+              <div className={styles.resumePeriod} role="cell">
+                {exp.period}
+              </div>
+              <div className={styles.resumeMain} role="cell">
+                <div className={styles.resumeOrgRole}>
+                  {exp.url ? (
+                    <a
+                      href={exp.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.orgLink}
+                    >
+                      <span>{exp.organization}</span>
+                      <ArrowUpRight size={13} aria-hidden="true" />
+                    </a>
+                  ) : (
+                    exp.organization
+                  )}{' '}
+                  <span className={styles.resumeRoleSub}>· {exp.role}</span>
+                </div>
+                <p className={styles.resumeSummary}>{exp.summary}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : isFullWidth ? (
+        <div className={styles.fullWidthList} role="feed" aria-label="关键经历节点">
+          {experiences.map((exp) => {
+            const hasAside = Boolean(exp.storyAside && exp.storyAside.trim().length > 0);
+            return (
+              <article
+                key={exp.id}
+                className={styles.fullRowCard}
+                data-testid={`story-bubble-${exp.id}`}
+              >
+                <div className={styles.fullRowLeft}>
+                  <span className={styles.fullPeriod}>{exp.period}</span>
+                  <h3 className={styles.fullOrg}>
+                    {exp.url ? (
+                      <a
+                        href={exp.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.orgLink}
+                      >
+                        <span>{exp.organization}</span>
+                        <ArrowUpRight size={13} aria-hidden="true" />
+                      </a>
+                    ) : (
+                      exp.organization
+                    )}
+                  </h3>
+                  <div className={styles.fullRole}>{exp.role}</div>
+                </div>
+
+                <div className={styles.fullRowRight}>
+                  <p className={styles.fullSummary}>{exp.summary}</p>
+                  {hasAside ? (
+                    <blockquote
+                      className={styles.storyAsideBox}
+                      data-testid={`story-aside-${exp.id}`}
+                    >
+                      “{exp.storyAside}”
+                    </blockquote>
+                  ) : null}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div className={styles.feed} role="feed" aria-label="对话式经历时间线">
+          {experiences.map((exp) => {
+            const hasAside = Boolean(exp.storyAside && exp.storyAside.trim().length > 0);
+            return (
+              <article key={exp.id} className={styles.storyItem}>
+                <div className={styles.timestampRow}>
+                  <span className={styles.period}>{exp.period}</span>
+                  <span className={styles.orgLine}>
+                    {exp.url ? (
+                      <a
+                        href={exp.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.orgLink}
+                      >
+                        <span>{exp.organization}</span>
+                        <ArrowUpRight size={12} aria-hidden="true" />
+                      </a>
+                    ) : (
+                      exp.organization
+                    )}
+                  </span>
+                  <span className={styles.roleText}>· {exp.role}</span>
+                </div>
+
+                <div className={styles.bubbleWrap}>
+                  <div
+                    className={styles.bubble}
+                    data-testid={`story-bubble-${exp.id}`}
+                  >
+                    {hasAside ? (
+                      <>
+                        <p
+                          className={styles.bubbleQuote}
+                          data-testid={`story-aside-${exp.id}`}
+                        >
+                          “{exp.storyAside}”
+                        </p>
+                        <p className={styles.bubbleSub}>{exp.summary}</p>
+                      </>
+                    ) : (
+                      <p className={styles.bubbleQuote}>{exp.summary}</p>
+                    )}
+
+                    {exp.tapback ? (
+                      <span
+                        className={`${styles.tapback} ${getTapbackClass(exp.tapback.accent)}`}
+                        data-testid={`story-tapback-${exp.id}`}
+                        aria-hidden="true"
+                      >
+                        {exp.tapback.symbol}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}

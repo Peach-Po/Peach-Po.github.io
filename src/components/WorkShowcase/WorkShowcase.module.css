@@ -1,0 +1,895 @@
+.section {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--section-py) var(--gutter);
+  border-top: 1px solid var(--border-hairline);
+  scroll-margin-top: calc(var(--nav-height) + 12px);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 34px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-weight: 600;
+  letter-spacing: var(--ls-mono);
+  color: var(--accent-cobalt);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.heading {
+  font-family: var(--font-serif);
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
+  letter-spacing: var(--ls-h2);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.subcopy {
+  font-size: 14px;
+  color: var(--ink-secondary);
+  max-width: 420px;
+}
+
+/* Desktop 104px YearRuler + 2-column project grid — full-height stretched ruler (D-04) */
+.workLayout {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 28px;
+  align-items: stretch;
+}
+
+/* Precision Millimeter Year Ruler spanning full 2-row project grid height (VHC-07 & AR-02 & D-04) */
+.ruler {
+  width: 104px;
+  height: 100%;
+  padding: 12px 12px 12px 0;
+  border-right: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rulerTitle {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+.rulerTrack {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 0 8px 10px;
+  border-left: 1.5px solid rgba(20, 25, 40, 0.16);
+}
+
+.yearGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.yearHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: -10px;
+}
+
+.majorTick {
+  width: 15px;
+  height: 1.5px;
+  background-color: var(--ink-primary);
+  flex-shrink: 0;
+}
+
+.yearLabel {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: 0.04em;
+}
+
+.ticksAndDots {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-left: -10px;
+}
+
+.minorTickRow {
+  display: flex;
+  align-items: center;
+  height: 5px;
+}
+
+.minorTick {
+  width: 8px;
+  height: 1px;
+  background-color: rgba(20, 25, 40, 0.22);
+}
+
+.minorTickMid {
+  width: 11px;
+  height: 1px;
+  background-color: rgba(20, 25, 40, 0.36);
+}
+
+.rulerBridgeTicks {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-left: -10px;
+  padding: 2px 0;
+}
+
+.projectDotRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.leaderLine {
+  width: 18px;
+  height: 1.5px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.projectDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px #ffffff;
+  transition: transform var(--dur-fast) var(--ease-editorial);
+}
+
+.projectDotRow:hover .projectDot,
+.projectDotRowActive .projectDot {
+  transform: scale(1.3);
+}
+
+.projectDotIndex {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+/* Mobile horizontal year rail */
+.rulerMobileRail {
+  display: none;
+}
+
+/* 2-Column Project Cards Grid — equal row height across all 4 cards */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 24px;
+  min-width: 0;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-hairline);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+  min-width: 0;
+  text-align: left;
+  transition:
+    transform var(--dur-base) var(--ease-editorial),
+    box-shadow var(--dur-base) var(--ease-editorial),
+    border-color var(--dur-base) var(--ease-editorial);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lift);
+  border-color: var(--border-strong);
+}
+
+.cardFlagship {
+  border: 1.5px solid rgba(16, 185, 129, 0.48);
+  box-shadow:
+    0 0 0 4px rgba(16, 185, 129, 0.08),
+    var(--shadow-soft);
+}
+
+.cardFlagship:hover {
+  border-color: var(--accent-emerald);
+  box-shadow:
+    0 0 0 5px rgba(16, 185, 129, 0.14),
+    var(--shadow-lift);
+}
+
+.cardHighlighted {
+  border-color: var(--accent-cobalt);
+}
+
+.cardTopMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cardIndexYear {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.flagshipBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-desk);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.flagshipStar {
+  color: var(--accent-emerald);
+}
+
+.roleBadge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-secondary);
+  background-color: var(--bg-tint);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+}
+
+/* Dual-Layer Preview Stage (exact 176px height, 0 CLS): Default 3D Folder -> Hover/Focus-Within Real Cover */
+.folderStage {
+  position: relative;
+  height: 176px;
+  border-radius: 12px;
+  background-color: #faf8f4;
+  background-image: radial-gradient(rgba(20, 25, 40, 0.11) 1px, transparent 1px);
+  background-size: 14px 14px;
+  border: 1px solid var(--border-hairline);
+  overflow: hidden;
+}
+
+.folderLayer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 260ms var(--ease-editorial),
+    transform 320ms var(--ease-editorial);
+}
+
+.coverLayer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+  background-color: #111520;
+  transition:
+    opacity 260ms var(--ease-editorial),
+    transform 320ms var(--ease-editorial);
+}
+
+.coverHoverImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.card:hover .folderLayerSwitchable,
+.card:focus-within .folderLayerSwitchable {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.card:hover .coverLayer,
+.card:focus-within .coverLayer {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.previewDirectLink,
+.previewGalleryBtn {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.previewDirectLink:focus-visible,
+.previewGalleryBtn:focus-visible {
+  outline: 2px solid var(--accent-cobalt);
+  outline-offset: 2px;
+}
+
+.folder3d {
+  position: relative;
+  width: 212px;
+  height: 130px;
+  perspective: 680px;
+}
+
+.folderBack {
+  position: absolute;
+  inset: 14px 0 0 0;
+  border-radius: 12px;
+  box-shadow: 0 10px 22px rgba(20, 25, 40, 0.14);
+}
+
+.folderBack::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 0;
+  width: 74px;
+  height: 18px;
+  border-radius: 9px 9px 0 0;
+  background: inherit;
+}
+
+.folderSheet {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 4px;
+  height: 92px;
+  background-color: #ffffff;
+  border-radius: 9px;
+  border: 1px solid rgba(20, 25, 40, 0.1);
+  box-shadow: 0 4px 12px rgba(20, 25, 40, 0.08);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transform: rotate(-1.6deg) translateY(0);
+  transition: transform var(--dur-base) var(--ease-editorial);
+}
+
+.card:hover .folderSheet {
+  transform: rotate(-0.8deg) translateY(-7px);
+}
+
+.sheetTitle {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sheetLine {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sheetBars {
+  display: flex;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.sheetBarPrimary {
+  height: 5px;
+  width: 46%;
+  border-radius: 3px;
+  opacity: 0.72;
+}
+
+.sheetBarMuted {
+  height: 5px;
+  width: 28%;
+  border-radius: 3px;
+  background-color: rgba(20, 25, 40, 0.12);
+}
+
+.folderFront {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 82px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    0 8px 18px rgba(20, 25, 40, 0.14);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transform-origin: bottom center;
+  transform: rotateX(6deg) rotateZ(0deg);
+  transition: transform var(--dur-base) var(--ease-editorial);
+}
+
+.card:hover .folderFront {
+  transform: rotateX(14deg) rotateZ(-2deg);
+}
+
+.folderFrontTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.folderFrontFooter {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.84);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Accent themes for 3D Folders & Ruler Dots (UX Wave 4 palette) */
+.accentEmeraldBack {
+  background: linear-gradient(145deg, #0f683f, #168250);
+}
+.accentEmeraldFront {
+  background: linear-gradient(145deg, rgba(22, 130, 80, 0.94), rgba(14, 102, 62, 0.96));
+}
+
+.accentCobaltBack {
+  background: linear-gradient(145deg, #1d4ed8, #2563eb);
+}
+.accentCobaltFront {
+  background: linear-gradient(145deg, rgba(37, 99, 235, 0.94), rgba(29, 78, 216, 0.96));
+}
+
+.accentCoralBack {
+  background: linear-gradient(145deg, #c2410c, #ea580c);
+}
+.accentCoralFront {
+  background: linear-gradient(145deg, rgba(234, 88, 12, 0.94), rgba(194, 65, 12, 0.96));
+}
+
+.accentAmberBack {
+  background: linear-gradient(145deg, #b45309, #d97706);
+}
+.accentAmberFront {
+  background: linear-gradient(145deg, rgba(217, 119, 6, 0.94), rgba(180, 83, 9, 0.96));
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cardTitle {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+  letter-spacing: var(--ls-h3);
+  font-weight: 700;
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.cardSummary {
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+
+.metricPill {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: var(--radius-badge);
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.cardFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-secondary);
+  background-color: var(--bg-tint);
+  padding: 2px 8px;
+  border-radius: var(--radius-chip);
+}
+
+.ctaGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.ctaDivider {
+  width: 1px;
+  height: 12px;
+  background-color: var(--border-strong);
+  flex-shrink: 0;
+}
+
+.secondaryCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-editorial);
+}
+
+.secondaryCta:hover {
+  color: var(--accent-cobalt);
+}
+
+.secondaryCta:focus-visible {
+  outline: 2px solid var(--accent-cobalt);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.openCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-cobalt);
+  white-space: nowrap;
+}
+
+.openCta:focus-visible {
+  outline: 2px solid var(--accent-cobalt);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Case Study Drawer */
+.drawerBackdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(20, 25, 40, 0.48);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 80;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.drawerPanel {
+  width: min(560px, 92vw);
+  height: 100%;
+  background-color: var(--bg-paper);
+  border-left: 1px solid var(--border-hairline);
+  box-shadow: -16px 0 44px rgba(20, 25, 40, 0.22);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 28px 28px 36px;
+  gap: 22px;
+}
+
+.drawerHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.drawerClose {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-primary);
+  flex-shrink: 0;
+}
+
+.drawerClose:hover {
+  background-color: var(--bg-tint);
+}
+
+.drawerMeta {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.drawerTitle {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  line-height: 1.25;
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.drawerMetrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.drawerMetricChip {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #067a54;
+  background-color: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+}
+
+.drawerBlock {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.drawerBlockLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent-cobalt);
+  text-transform: uppercase;
+}
+
+.drawerText {
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--ink-secondary);
+}
+
+.drawerList {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.drawerListItem {
+  display: flex;
+  gap: 10px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--ink-secondary);
+}
+
+.drawerBullet {
+  color: var(--accent-coral);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.drawerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.drawerLinkPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: var(--radius-btn);
+  background-color: var(--bg-desk);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.drawerLinkSecondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: var(--radius-btn);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .workLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .ruler {
+    display: none;
+  }
+
+  .rulerMobileRail {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: 14px;
+  }
+
+  .mobileYearChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-paper);
+    border: 1px solid var(--border-hairline);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+}
+
+@media (max-width: 767px) {
+  .sectionHeader {
+    margin-bottom: 22px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .folderStage {
+    height: 156px;
+  }
+
+  .drawerBackdrop {
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .drawerPanel {
+    width: 100%;
+    height: auto;
+    max-height: 86vh;
+    border-left: 0;
+    border-top: 1px solid var(--border-hairline);
+    border-radius: 22px 22px 0 0;
+    padding: 22px 18px 28px;
+  }
+
+  .drawerTitle {
+    font-size: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .folderLayer,
+  .coverLayer,
+  .folderSheet,
+  .folderFront,
+  .projectDot {
+    transition-duration: 0ms !important;
+  }
+
+  .card:hover,
+  .card:hover .folderLayerSwitchable,
+  .card:focus-within .folderLayerSwitchable,
+  .coverLayer,
+  .card:hover .coverLayer,
+  .card:focus-within .coverLayer {
+    transform: none;
+  }
+}
+
+:global(html[data-reduced-motion='true']) .card,
+:global(html[data-reduced-motion='true']) .folderLayer,
+:global(html[data-reduced-motion='true']) .coverLayer,
+:global(html[data-reduced-motion='true']) .folderSheet,
+:global(html[data-reduced-motion='true']) .folderFront {
+  transition-duration: 0ms !important;
+}
+
+:global(html[data-reduced-motion='true']) .card:hover,
+:global(html[data-reduced-motion='true']) .card:hover .folderLayerSwitchable,
+:global(html[data-reduced-motion='true']) .card:focus-within .folderLayerSwitchable,
+:global(html[data-reduced-motion='true']) .coverLayer,
+:global(html[data-reduced-motion='true']) .card:hover .coverLayer,
+:global(html[data-reduced-motion='true']) .card:focus-within .coverLayer {
+  transform: none;
+}

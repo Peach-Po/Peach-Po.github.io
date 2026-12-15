@@ -1,0 +1,262 @@
+.footer {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--section-py) var(--gutter) 84px;
+  border-top: 1px solid var(--border-hairline);
+  scroll-margin-top: calc(var(--nav-height) + 12px);
+}
+
+.connectCard {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-window);
+  padding: 44px 42px;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-weight: 600;
+  letter-spacing: var(--ls-mono);
+  color: var(--accent-coral);
+  text-transform: uppercase;
+}
+
+.heading {
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  color: var(--ink-primary);
+  max-width: 720px;
+}
+
+.subcopy {
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  color: var(--ink-secondary);
+  max-width: 660px;
+}
+
+.channelsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.channelsSingle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.channelCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px;
+  border-radius: 16px;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  min-width: 0;
+}
+
+.channelLabel {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+.channelValue {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.channelActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.copyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: var(--radius-btn);
+  background-color: var(--bg-desk);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(20, 25, 40, 0.14);
+  transition:
+    background-color var(--dur-fast) var(--ease-editorial),
+    transform var(--dur-fast) var(--ease-editorial);
+}
+
+.copyBtn:hover {
+  transform: translateY(-2px);
+}
+
+.copyBtnCopied {
+  background-color: var(--accent-emerald);
+}
+
+.mailtoBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 15px;
+  border-radius: var(--radius-btn);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color var(--dur-fast) var(--ease-editorial);
+}
+
+.mailtoBtn:hover {
+  border-color: var(--ink-primary);
+}
+
+.socialsMatrix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.socialPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition:
+    color var(--dur-fast) var(--ease-editorial),
+    border-color var(--dur-fast) var(--ease-editorial);
+}
+
+.socialPill:hover {
+  color: var(--accent-cobalt);
+  border-color: rgba(45, 91, 255, 0.35);
+}
+
+.endorsements {
+  padding-top: 20px;
+  border-top: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.endorseTitle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+.endorseRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
+
+.endorseLink {
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
+.endorseLink:hover {
+  color: var(--accent-cobalt);
+}
+
+.endorseVenue {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.colophon {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 767px) {
+  .footer {
+    padding-bottom: 64px;
+  }
+
+  .connectCard {
+    padding: 26px 20px;
+    gap: 18px;
+  }
+
+  .channelsGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .channelCard {
+    padding: 18px 16px;
+  }
+
+  .channelValue {
+    font-size: 16px;
+  }
+
+  .channelActions {
+    gap: 8px;
+  }
+
+  .copyBtn,
+  .mailtoBtn {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 13px;
+    justify-content: center;
+    white-space: nowrap;
+  }
+}

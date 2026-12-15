@@ -1,0 +1,276 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { siteProfile as defaultProfile } from './data/profile';
+import { deriveSiteVisibility, resolveProjectAction } from './data/selectors';
+import { useCopyText } from './hooks/useCopyText';
+import { useDeskClock } from './hooks/useDeskClock';
+import { useDeskStamps } from './hooks/useDeskStamps';
+import { useViewMode } from './hooks/useViewMode';
+import type {
+  DesignAssetsTab,
+  GalleryModalPayload,
+  ProjectItem,
+  SiteProfile,
+} from './types/profile';
+import { TopNav } from './components/TopNav/TopNav';
+import { HeroDesk } from './components/HeroDesk';
+import { WorkShowcase } from './components/WorkShowcase';
+import { CaseStudyDrawer } from './components/WorkShowcase/CaseStudyDrawer';
+import { PortfolioGalleryModal } from './components/WorkShowcase/PortfolioGalleryModal';
+import { StoryTimeline } from './components/StoryTimeline';
+import { DeskShelf } from './components/DeskShelf';
+import { DesignAssetsSection } from './components/DesignAssets';
+import { DesignAssetsModal } from './components/DesignAssets/DesignAssetsModal';
+import { ConnectFooter } from './components/ConnectFooter';
+import { StampFloatingPill } from './components/StampFloatingPill';
+import styles from './App.module.css';
+
+interface AppProps {
+  profile?: SiteProfile;
+}
+
+export function App({ profile = defaultProfile }: AppProps) {
+  const { mode, reducedMotion, setMode } = useViewMode();
+
+  const visibility = useMemo(
+    () => deriveSiteVisibility(profile, mode),
+    [profile, mode],
+  );
+
+  const { status: copyStatus, copy: copyEmail } = useCopyText(profile.contact.email);
+  const { status: phoneCopyStatus, copy: copyPhone } = useCopyText(
+    profile.contact.phoneWechat ?? '',
+  );
+  const clockText = useDeskClock(profile.now.timezone, reducedMotion);
+
+  const deskStamps = useDeskStamps(
+    visibility.validDeskItems,
+    visibility.stampUnlockTarget,
+    visibility.hasEasterEgg,
+  );
+
+  const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
+  const [activeGallery, setActiveGallery] = useState<GalleryModalPayload | null>(null);
+  const [activeAssetsTab, setActiveAssetsTab] = useState<DesignAssetsTab | null>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
+  const lastGalleryTriggerRef = useRef<HTMLElement | null>(null);
+  const lastAssetsTriggerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    document.title = profile.meta.siteTitle;
+    document.documentElement.lang =
+      profile.meta.locale === 'en-US' ? 'en' : 'zh-CN';
+    const metaDesc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (metaDesc) {
+      metaDesc.content = profile.meta.siteDescription;
+    }
+  }, [profile.meta.locale, profile.meta.siteDescription, profile.meta.siteTitle]);
+
+  const handleOpenProject = useCallback(
+    (project: ProjectItem, triggerEl?: HTMLElement | null) => {
+      if (resolveProjectAction(project).kind !== 'drawer') return;
+      if (triggerEl) {
+        lastTriggerRef.current = triggerEl;
+      }
+      setActiveGallery(null);
+      setActiveAssetsTab(null);
+      setActiveProject(project);
+    },
+    [],
+  );
+
+  const handleCloseProject = useCallback(() => {
+    setActiveProject(null);
+    const trigger = lastTriggerRef.current;
+    if (trigger && typeof trigger.focus === 'function') {
+      window.setTimeout(() => trigger.focus(), 0);
+    }
+  }, []);
+
+  const handleOpenGallery = useCallback(
+    (payload: GalleryModalPayload, triggerEl?: HTMLElement | null) => {
+      if (payload.sheets.length === 0) return;
+      if (triggerEl) {
+        lastGalleryTriggerRef.current = triggerEl;
+      }
+      setActiveProject(null);
+      setActiveAssetsTab(null);
+      setActiveGallery(payload);
+    },
+    [],
+  );
+
+  const handleCloseGallery = useCallback(() => {
+    setActiveGallery(null);
+    const trigger = lastGalleryTriggerRef.current;
+    if (trigger && typeof trigger.focus === 'function') {
+      window.setTimeout(() => trigger.focus(), 0);
+    }
+  }, []);
+
+  const handleOpenAssetsModal = useCallback(
+    (tab: DesignAssetsTab, triggerEl?: HTMLElement | null) => {
+      if (!visibility.showDesignAssets) return;
+      if (triggerEl) {
+        lastAssetsTriggerRef.current = triggerEl;
+      }
+      setActiveProject(null);
+      setActiveGallery(null);
+      setActiveAssetsTab(tab);
+    },
+    [visibility.showDesignAssets],
+  );
+
+  const handleCloseAssetsModal = useCallback(() => {
+    setActiveAssetsTab(null);
+    const trigger = lastAssetsTriggerRef.current;
+    if (trigger && typeof trigger.focus === 'function') {
+      window.setTimeout(() => trigger.focus(), 0);
+    }
+  }, []);
+
+  const handleStampPillClick = useCallback(() => {
+    if (deskStamps.hasUnlockedEgg && visibility.hasEasterEgg) {
+      deskStamps.openEggModal();
+      return;
+    }
+    const target = document.getElementById('shelf') ?? document.getElementById('top');
+    if (target && typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    }
+  }, [deskStamps, reducedMotion, visibility.hasEasterEgg]);
+
+  return (
+    <>
+      <TopNav
+        brandMark={profile.identity.brandMark}
+        navAnchors={visibility.navAnchors}
+        mode={mode}
+        onModeChange={setMode}
+      />
+
+      <main className={styles.main} data-mode={mode}>
+        <HeroDesk
+          profile={profile}
+          visibility={visibility}
+          mode={mode}
+          clockText={clockText}
+          copyStatus={copyStatus}
+          phoneCopyStatus={phoneCopyStatus}
+          activeDeskItem={deskStamps.activeItem}
+          collectedCount={deskStamps.collectedCount}
+          targetCount={deskStamps.targetCount}
+          hasUnlockedEgg={deskStamps.hasUnlockedEgg}
+          isCollected={deskStamps.isCollected}
+          onCopyEmail={() => {
+            void copyEmail();
+          }}
+          onCopyPhone={() => {
+            void copyPhone();
+          }}
+          onSelectDeskItem={deskStamps.selectItem}
+          onClosePopover={deskStamps.closePopover}
+          onOpenProject={(proj) => handleOpenProject(proj)}
+          onStampBarClick={handleStampPillClick}
+        />
+
+        {visibility.showM2Work ? (
+          <WorkShowcase
+            projects={visibility.validProjects}
+            years={visibility.projectYears}
+            mode={mode}
+            reducedMotion={reducedMotion}
+            onOpenProject={handleOpenProject}
+            onOpenGallery={handleOpenGallery}
+          />
+        ) : null}
+
+        {visibility.showM3Story || visibility.showM4DeskShelf ? (
+          <div className={styles.splitSection}>
+            <div
+              className={
+                visibility.showM3Story && visibility.showM4DeskShelf
+                  ? styles.splitGrid
+                  : styles.singleCol
+              }
+            >
+              {visibility.showM3Story ? (
+                <StoryTimeline
+                  experiences={visibility.validExperiences}
+                  mode={mode}
+                  isFullWidth={!visibility.showM4DeskShelf}
+                />
+              ) : null}
+
+              {visibility.showM4DeskShelf ? (
+                <DeskShelf
+                  shelfItems={visibility.validShelfItems}
+                  notes={visibility.validNotes}
+                  deskItems={visibility.validDeskItems}
+                  mode={mode}
+                  activeDeskItem={deskStamps.activeItem}
+                  collectedCount={deskStamps.collectedCount}
+                  targetCount={deskStamps.targetCount}
+                  isCollected={deskStamps.isCollected}
+                  onSelectDeskItem={deskStamps.selectItem}
+                />
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+
+        {visibility.showDesignAssets && visibility.designAssets ? (
+          <DesignAssetsSection
+            assets={visibility.designAssets}
+            sectionNumber={visibility.assetsSectionNumber}
+            mode={mode}
+            onOpenModal={handleOpenAssetsModal}
+          />
+        ) : null}
+      </main>
+
+      <ConnectFooter
+        profile={profile}
+        visibility={visibility}
+        copyStatus={copyStatus}
+        phoneCopyStatus={phoneCopyStatus}
+        onCopyEmail={() => {
+          void copyEmail();
+        }}
+        onCopyPhone={() => {
+          void copyPhone();
+        }}
+      />
+
+      <StampFloatingPill
+        visible={visibility.showStampPill}
+        collectedCount={deskStamps.collectedCount}
+        targetCount={deskStamps.targetCount}
+        hasUnlockedEgg={deskStamps.hasUnlockedEgg}
+        isEggModalOpen={deskStamps.isEggModalOpen}
+        easterEgg={profile.desk?.easterEgg}
+        onPillClick={handleStampPillClick}
+        onCloseModal={deskStamps.closeEggModal}
+      />
+
+      <CaseStudyDrawer
+        project={activeProject}
+        onClose={handleCloseProject}
+      />
+
+      <PortfolioGalleryModal
+        gallery={activeGallery}
+        reducedMotion={reducedMotion}
+        onClose={handleCloseGallery}
+      />
+
+      <DesignAssetsModal
+        assets={visibility.designAssets}
+        activeTab={activeAssetsTab}
+        onTabChange={setActiveAssetsTab}
+        onClose={handleCloseAssetsModal}
+      />
+    </>
+  );
+}
+
+export default App;
