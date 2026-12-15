@@ -1,10 +1,15 @@
-import { Fragment, useCallback } from 'react';
+import { Fragment, useRef } from 'react';
 import { ArrowDown, Copy, Phone } from 'lucide-react';
 import type { RefObject } from 'react';
 import type { SiteProfile, SiteVisibility } from '../../types/profile';
 import type { CopyStatus } from '../../hooks/useCopyText';
 import { formatNowSegments } from '../../data/selectors';
-import { useMagneticHandlers, useSpotlightVars } from '../../hooks/useMotionInteractions';
+import { isSafeUrl } from '../../data/validators';
+import { useMagneticHandlers } from '../../hooks/useMotionInteractions';
+import {
+  useHeroCardTiltHandlers,
+  useHeroOpticalStage,
+} from '../../hooks/useHeroOpticalStage';
 import styles from './HeroDesk.module.css';
 
 interface HeroDarkroomProps {
@@ -31,22 +36,35 @@ export function HeroDarkroom({
   const { identity, now, contact, meta } = profile;
   const isEmailCopied = copyStatus === 'copied';
   const isPhoneCopied = phoneCopyStatus === 'copied';
+  const safeWechatQrUrl = isSafeUrl(contact.wechatQrUrl) ? contact.wechatQrUrl.trim() : undefined;
   const nowSegments = formatNowSegments(now);
   const flagship = visibility.flagshipProject;
 
-  const handleParallaxNormalized = useCallback(
-    (nx: number, ny: number) => {
-      const el = darkroomRef.current;
-      if (!el) return;
-      // Strictly bounded <= 3px horizontal / 5px vertical via CSS vars (zero React setState)
-      el.style.setProperty('--par-x', `${(nx * 6).toFixed(2)}px`);
-      el.style.setProperty('--par-y', `${(ny * 10).toFixed(2)}px`);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const reticleRef = useRef<HTMLDivElement | null>(null);
+  const reticleLabelRef = useRef<HTMLSpanElement | null>(null);
+  const mastheadRef = useRef<HTMLDivElement | null>(null);
+  const portraitRef = useRef<HTMLDivElement | null>(null);
+
+  useHeroOpticalStage(
+    {
+      stageRef: darkroomRef,
+      canvasRef,
+      reticleRef,
+      reticleLabelRef,
+      mastheadRef,
+      portraitRef,
     },
-    [darkroomRef],
+    reducedMotion,
   );
 
-  useSpotlightVars(darkroomRef, reducedMotion, handleParallaxNormalized);
-  const magneticPhone = useMagneticHandlers(reducedMotion, 3);
+  const zaiTilt = useHeroCardTiltHandlers(reducedMotion);
+  const tasteTilt = useHeroCardTiltHandlers(reducedMotion);
+  const codeTilt = useHeroCardTiltHandlers(reducedMotion);
+  const peelTilt = useHeroCardTiltHandlers(reducedMotion);
+
+  const magneticPhone = useMagneticHandlers(reducedMotion, 6);
+  const magneticEmail = useMagneticHandlers(reducedMotion, 6);
 
   const scrollToTarget = (targetId: string, fallbackId?: string) => {
     const el =
@@ -58,13 +76,38 @@ export function HeroDarkroom({
   };
 
   return (
-    <div ref={darkroomRef} className={styles.darkroomStage}>
-      {/* 60fps GPU-composited Darkroom Spotlight (pointer-events: none) */}
+    <div ref={darkroomRef} className={styles.darkroomStage} data-stage-mode="idle">
+      {/* 60fps Monochrome Optical Dust & Shutter Ripple Canvas (pointer-events: none; auto-sleeps offscreen/idle) */}
+      <canvas
+        ref={canvasRef}
+        className={styles.opticalCanvas}
+        data-testid="hero-optical-canvas"
+        data-raf-active="false"
+        aria-hidden="true"
+      />
+
+      {/* 60fps GPU-composited Ivory Halo Spotlight (pointer-events: none) */}
       <div
         className={styles.spotlightLayer}
         data-testid="hero-spotlight"
         aria-hidden="true"
       />
+
+      {/* Inertial Optical Viewfinder Reticle (fine-pointer desktop only; preserves native cursor) */}
+      <div
+        ref={reticleRef}
+        className={styles.cursorReticle}
+        data-testid="hero-cursor-reticle"
+        data-cursor-mode="idle"
+        aria-hidden="true"
+      >
+        <span className={styles.reticleTickTop} />
+        <span className={styles.reticleTickRight} />
+        <span className={styles.reticleTickBottom} />
+        <span className={styles.reticleTickLeft} />
+        <span className={styles.reticleDot} />
+        <span ref={reticleLabelRef} className={styles.reticleLabel} />
+      </div>
 
       {/* Editorial Issue Eyebrow + Giant Bold Serif Masthead */}
       <div className={styles.mastheadWrap}>
@@ -85,7 +128,13 @@ export function HeroDarkroom({
           </span>
         </div>
 
-        <div className={styles.masthead} data-testid="hero-masthead" aria-label="PORTFOLIO">
+        <div
+          ref={mastheadRef}
+          className={styles.masthead}
+          data-testid="hero-masthead"
+          data-sheen-active="false"
+          aria-label="PORTFOLIO"
+        >
           PORTFOLIO
         </div>
       </div>
@@ -98,7 +147,12 @@ export function HeroDarkroom({
             type="button"
             className={styles.sliceZaiBtn}
             data-testid="hero-slice-zai"
+            data-hero-card="dark"
+            data-cursor-label="VIEW ↗"
             onClick={() => scrollToTarget('project-medical-model-derivative', 'work')}
+            onPointerEnter={zaiTilt.onPointerEnter}
+            onPointerMove={zaiTilt.onPointerMove}
+            onPointerLeave={zaiTilt.onPointerLeave}
             aria-label="跳转至 01 医疗模型衍生品代表作"
           >
             <div className={styles.sliceZaiVisual}>
@@ -153,38 +207,71 @@ export function HeroDarkroom({
 
             <div className={styles.darkActionsRow}>
               {visibility.hasPhoneWechat && contact.phoneWechat ? (
-                <button
-                  type="button"
-                  className={`${styles.phonePrimaryBtn} ${isPhoneCopied ? styles.btnCopiedDark : ''}`}
-                  data-testid="copy-phone-hero"
-                  onClick={onCopyPhone}
-                  onPointerMove={magneticPhone.onPointerMove}
-                  onPointerLeave={magneticPhone.onPointerLeave}
-                >
-                  {isPhoneCopied ? null : <Phone size={15} aria-hidden="true" />}
-                  <span>
-                    {isPhoneCopied
-                      ? `✓ 已复制 ${contact.phoneWechat}`
-                      : phoneCopyStatus === 'fallback'
-                        ? contact.phoneWechat
-                        : '复制电话 / 微信'}
-                  </span>
-                </button>
+                <div className={styles.phoneHoverWrap}>
+                  {safeWechatQrUrl ? (
+                    <div
+                      className={styles.wechatQrPopover}
+                      data-testid="wechat-qr-popover-hero"
+                      role="tooltip"
+                    >
+                      <div className={styles.wechatQrFrame}>
+                        <img
+                          src={safeWechatQrUrl}
+                          alt={`${identity.name} 微信二维码`}
+                          width={168}
+                          height={168}
+                          loading="lazy"
+                          decoding="async"
+                          className={styles.wechatQrImg}
+                        />
+                      </div>
+                      <div className={styles.wechatQrCaption}>
+                        微信扫码添加 · {identity.name}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  <button
+                    type="button"
+                    className={`${styles.phonePrimaryBtn} ${isPhoneCopied ? styles.btnCopiedDark : ''}`}
+                    data-testid="copy-phone-hero"
+                    data-hero-cta="true"
+                    onClick={onCopyPhone}
+                    onPointerMove={magneticPhone.onPointerMove}
+                    onPointerLeave={magneticPhone.onPointerLeave}
+                  >
+                    <span className={styles.ctaInner}>
+                      {isPhoneCopied ? null : <Phone size={15} aria-hidden="true" />}
+                      <span>
+                        {isPhoneCopied
+                          ? `✓ 已复制 ${contact.phoneWechat}`
+                          : phoneCopyStatus === 'fallback'
+                            ? contact.phoneWechat
+                            : '复制电话 / 微信'}
+                      </span>
+                    </span>
+                  </button>
+                </div>
               ) : null}
 
               <button
                 type="button"
                 className={`${styles.emailSecondaryBtn} ${isEmailCopied ? styles.btnCopiedDark : ''}`}
                 data-testid="copy-email-hero"
+                data-hero-cta="true"
                 onClick={onCopyEmail}
+                onPointerMove={magneticEmail.onPointerMove}
+                onPointerLeave={magneticEmail.onPointerLeave}
               >
-                {isEmailCopied ? null : <Copy size={15} aria-hidden="true" />}
-                <span>
-                  {isEmailCopied
-                    ? '✓ 已复制邮箱'
-                    : copyStatus === 'fallback'
-                      ? contact.email
-                      : '复制邮箱'}
+                <span className={styles.ctaInner}>
+                  {isEmailCopied ? null : <Copy size={15} aria-hidden="true" />}
+                  <span>
+                    {isEmailCopied
+                      ? '✓ 已复制邮箱'
+                      : copyStatus === 'fallback'
+                        ? contact.email
+                        : '复制邮箱'}
+                  </span>
                 </span>
               </button>
             </div>
@@ -192,7 +279,7 @@ export function HeroDarkroom({
         </div>
 
         {/* Center Track: Pure Portrait Sanctuary (ZERO text or card overlays) */}
-        <div className={styles.portraitFrame} data-testid="hero-portrait-frame">
+        <div ref={portraitRef} className={styles.portraitFrame} data-testid="hero-portrait-frame">
           <img
             src="/assets/cookie-portrait-flash.webp"
             alt="李乐璇 Cookie 黑白直闪人像"
@@ -213,7 +300,12 @@ export function HeroDarkroom({
               type="button"
               className={styles.sliceTasteBtn}
               data-testid="hero-slice-taste"
+              data-hero-card="light"
+              data-cursor-label="VIEW ↗"
               onClick={() => scrollToTarget('assets', 'work')}
+              onPointerEnter={tasteTilt.onPointerEnter}
+              onPointerMove={tasteTilt.onPointerMove}
+              onPointerLeave={tasteTilt.onPointerLeave}
               aria-label="跳转至 03 沉淀的设计资产"
             >
               <div className={styles.tasteSwatches} aria-hidden="true">
@@ -229,7 +321,12 @@ export function HeroDarkroom({
               type="button"
               className={styles.sliceCodeBtn}
               data-testid="hero-slice-vibecoding"
+              data-hero-card="dark"
+              data-cursor-label="VIEW ↗"
               onClick={() => scrollToTarget('story', 'work')}
+              onPointerEnter={codeTilt.onPointerEnter}
+              onPointerMove={codeTilt.onPointerMove}
+              onPointerLeave={codeTilt.onPointerLeave}
               aria-label="跳转至 02 关键经历节点"
             >
               <div className={styles.codeHeader}>
@@ -253,7 +350,12 @@ export function HeroDarkroom({
             type="button"
             className={styles.pagePeelBtn}
             data-testid="hero-page-peel"
+            data-hero-card="light"
+            data-cursor-label="OPEN ↓"
             onClick={() => scrollToTarget('work')}
+            onPointerEnter={peelTilt.onPointerEnter}
+            onPointerMove={peelTilt.onPointerMove}
+            onPointerLeave={peelTilt.onPointerLeave}
             aria-label="翻开内页查看精选代表作"
           >
             <span className={styles.peelCorner} aria-hidden="true" />

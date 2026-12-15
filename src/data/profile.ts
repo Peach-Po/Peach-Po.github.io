@@ -312,6 +312,8 @@ export const siteProfile: SiteProfile = {
       galleryCtaLabel: '优化方案',
       galleryModalTitle: '百川商业化 · 官网首页优化方案',
       galleryModalSubtitle: '百川智能开放平台首页完整设计稿（1080×5277 竖向长图）',
+      galleryRelatedGalleryId: 'baichuan-commercialization:secondary',
+      galleryRelatedGalleryLabel: '预览设计语言',
       gallerySheets: [
         {
           id: 'baichuan-redesign-01',
@@ -607,8 +609,8 @@ export const siteProfile: SiteProfile = {
         '根据「陪伴 AI（AI 家庭医生 / AI 随访医助 / AI 健管医生）」展开，负责从临床场景产品设计、医疗 Bot 搭建与调优、底层业务平台演进，到多渠道交付运营与质量保障的完整闭环。',
       highlights: [
         '根据「陪伴 AI（AI 家庭医生 / AI 随访医助 / AI 健管医生）」展开，负责从临床场景产品设计、医疗 Bot 搭建与调优、底层业务平台演进，到多渠道交付运营与质量保障的完整闭环。',
-        '负责大模型 ToB 商业化平台、内部效率产品。',
-        '负责百小医 PC 端家庭医生。',
+        '负责百小医 PC 端 AI 家庭医生的体验设计，覆盖诊前咨询、就医准备、诊后解读、用药提醒和家庭健康档案管理。',
+        '负责大模型 ToB 商业化平台及内部效率产品设计，涵盖知识库、体验中心、Agent 平台和工具链平台。',
         '主导从 0 到 1 的交互架构与视觉体验落地。',
       ],
       storyAside: '全栈设计师，让我全面了解需求，即可设计出超预期的效果',
@@ -668,6 +670,7 @@ export const siteProfile: SiteProfile = {
     email: 'lilexuan0809@gmail.com',
     phoneWechat: '18631497373',
     phoneWechatLabel: '电话 / 微信',
+    wechatQrUrl: '/assets/wechat-qr.webp',
     inviteHeading: '期待与您探讨 AI 产品体验与设计合作。',
     inviteSubcopy:
       '深耕 AI产品、AI 陪伴与 ToB 数字化平台体验设计，欢迎随时通过邮件或微信直接联系。',

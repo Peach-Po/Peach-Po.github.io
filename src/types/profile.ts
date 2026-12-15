@@ -73,6 +73,10 @@ export interface LightboxGalleryEntry {
   repoUrl?: string;
   /** 仓库入口按钮文案，默认 'GitHub' */
   repoLabel?: string;
+  /** 可选：关联展厅 ID（用于在 Lightbox 顶栏原地切换至同项目另一展厅） */
+  relatedGalleryId?: string;
+  /** 可选：关联展厅切换按钮文案（如 "预览设计语言"） */
+  relatedGalleryLabel?: string;
 }
 
 export interface GalleryModalPayload {
@@ -172,6 +176,10 @@ export interface ProjectItem {
   galleryModalTitle?: string;
   /** 可选：gallery 主画册弹窗副标题 */
   galleryModalSubtitle?: string;
+  /** 可选：gallery 主画册顶栏原地切换至关联展厅的 ID */
+  galleryRelatedGalleryId?: string;
+  /** 可选：gallery 主画册顶栏关联展厅切换按钮文案 */
+  galleryRelatedGalleryLabel?: string;
   /** Wave 4.2：直达项目附带的次级高清画册入口（如百小医 PC 右下角「品牌设计」） */
   secondaryGallery?: SecondaryGalleryConfig;
 }

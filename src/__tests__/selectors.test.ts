@@ -343,6 +343,12 @@ describe('selectors: Wave 4 ordering, gallery routing, now deduplication & zero-
     expect(registry[3]?.sheets).toHaveLength(1);
     expect(registry[3]?.externalUrl).toBeUndefined();
     expect(registry[3]?.repoUrl).toBeUndefined();
+    expect(registry[3]?.relatedGalleryId).toBe('baichuan-commercialization:secondary');
+    expect(registry[3]?.relatedGalleryLabel).toBe('预览设计语言');
+    expect(registry[0]?.relatedGalleryId).toBeUndefined();
+    expect(registry[1]?.relatedGalleryId).toBeUndefined();
+    expect(registry[2]?.relatedGalleryId).toBeUndefined();
+    expect(registry[4]?.relatedGalleryId).toBeUndefined();
     expect(registry[4]?.sheets).toHaveLength(8);
     expect(registry[4]?.externalUrl).toBeUndefined();
     expect(registry[4]?.repoUrl).toBeUndefined();

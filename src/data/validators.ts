@@ -171,6 +171,9 @@ export function validateProfile(profile: SiteProfile): ProfileValidationResult {
   ) {
     errors.push(`contact.phoneWechat is invalid: ${profile.contact.phoneWechat}`);
   }
+  if (profile.contact.wechatQrUrl !== undefined && !isSafeUrl(profile.contact.wechatQrUrl)) {
+    errors.push(`contact.wechatQrUrl is unsafe: ${profile.contact.wechatQrUrl}`);
+  }
   if (profile.projects.length === 0) {
     errors.push('projects must contain at least one project');
   }

@@ -25,7 +25,17 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(screen.getByTestId('reading-progress-bar')).toBeInTheDocument();
     expect(screen.getByTestId('mode-switcher-thumb')).toHaveAttribute('data-mode', 'story');
     expect(screen.getByTestId('hero-spotlight')).toBeInTheDocument();
+    expect(screen.getByTestId('hero-optical-canvas')).toBeInTheDocument();
+    expect(screen.getByTestId('hero-cursor-reticle')).toBeInTheDocument();
     expect(screen.getByTestId('footer-spotlight')).toBeInTheDocument();
+    const footerQrImg = within(screen.getByTestId('wechat-qr-popover-footer')).getByRole('img', {
+      hidden: true,
+    });
+    expect(footerQrImg).toHaveAttribute('src', '/assets/wechat-qr.webp');
+    expect(footerQrImg).toHaveAttribute('width', '168');
+    expect(footerQrImg).toHaveAttribute('height', '168');
+    expect(screen.getByTestId('wechat-qr-popover-footer')).toHaveTextContent('微信扫码添加 · 李乐璇');
+    expect(screen.getByTestId('wechat-qr-popover-hero')).toHaveTextContent('微信扫码添加 · 李乐璇');
 
     // Wave 10: English name removed from identity & footer updated
     const leftCol = screen.getByTestId('hero-left-col');
@@ -109,8 +119,12 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(baichuanItems[0]).toHaveTextContent(
       '根据「陪伴 AI（AI 家庭医生 / AI 随访医助 / AI 健管医生）」展开，负责从临床场景产品设计、医疗 Bot 搭建与调优、底层业务平台演进，到多渠道交付运营与质量保障的完整闭环。',
     );
-    expect(baichuanItems[1]).toHaveTextContent('负责大模型 ToB 商业化平台、内部效率产品。');
-    expect(baichuanItems[2]).toHaveTextContent('负责百小医 PC 端家庭医生。');
+    expect(baichuanItems[1]).toHaveTextContent(
+      '负责百小医 PC 端 AI 家庭医生的体验设计，覆盖诊前咨询、就医准备、诊后解读、用药提醒和家庭健康档案管理。',
+    );
+    expect(baichuanItems[2]).toHaveTextContent(
+      '负责大模型 ToB 商业化平台及内部效率产品设计，涵盖知识库、体验中心、Agent 平台和工具链平台。',
+    );
     expect(baichuanItems[3]).toHaveTextContent('主导从 0 到 1 的交互架构与视觉体验落地。');
     expect(within(screen.getByTestId('story-highlights-exp-huatu')).getAllByRole('listitem')).toHaveLength(3);
     expect(within(screen.getByTestId('story-highlights-exp-36kr')).getAllByRole('listitem')).toHaveLength(3);
@@ -534,6 +548,8 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(longModal).toHaveTextContent('百川商业化 · 官网首页优化方案');
     expect(longModal).toHaveTextContent('1P 完整长图');
     expect(screen.queryByTestId('lightbox-external-link')).not.toBeInTheDocument();
+    const relatedBtn = screen.getByTestId('lightbox-related-gallery');
+    expect(relatedBtn).toHaveTextContent('预览设计语言');
     const longImgs = Array.from(
       screen.getByTestId('gallery-sheet-baichuan-redesign-01').querySelectorAll('img'),
     );
@@ -546,6 +562,12 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(longImgs[1]).toHaveAttribute('loading', 'lazy');
     expect(longImgs.every((img) => img.getAttribute('width') === '1920')).toBe(true);
     expect(longImgs.reduce((sum, img) => sum + Number(img.getAttribute('height')), 0)).toBe(9381);
+
+    // Clicking 「预览设计语言」 switches in-place to 14P Design Language without closing modal
+    await user.click(relatedBtn);
+    expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('百川商业化 · 开放平台设计语言');
+    expect(screen.getByTestId('lightbox-progress')).toHaveTextContent('01 / 14');
+    expect(screen.queryByTestId('lightbox-related-gallery')).not.toBeInTheDocument();
 
     await user.click(screen.getByTestId('gallery-close'));
     await waitFor(() => {

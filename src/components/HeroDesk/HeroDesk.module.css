@@ -15,7 +15,18 @@
   padding-top: 20px;
 }
 
-/* 60fps Darkroom Spotlight Layer (pointer-events: none; driven by --spot-x / --spot-y) */
+/* 60fps Monochrome Optical Dust & Shutter Ripple Canvas */
+.opticalCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  display: block;
+}
+
+/* 60fps GPU-composited Ivory Halo Spotlight (pointer-events: none; driven by --spot-x / --spot-y) */
 .spotlightLayer {
   position: absolute;
   inset: 0;
@@ -24,11 +35,166 @@
   opacity: var(--spot-active, 0);
   transition: opacity 320ms var(--ease-editorial);
   background-image: radial-gradient(
-    520px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(244, 241, 234, 0.075) 0%,
-    rgba(244, 241, 234, 0.022) 38%,
+    540px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(244, 241, 234, 0.085) 0%,
+    rgba(244, 241, 234, 0.025) 40%,
     transparent 72%
   );
+}
+
+.darkroomStage[data-stage-mode='portrait'] .spotlightLayer {
+  background-image: radial-gradient(
+    620px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(248, 246, 241, 0.115) 0%,
+    rgba(244, 241, 234, 0.035) 42%,
+    transparent 74%
+  );
+}
+
+/* Inertial Optical Viewfinder Reticle (fine-pointer desktop only; preserves native cursor) */
+.cursorReticle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 241, 234, 0.42);
+  background: transparent;
+  pointer-events: none;
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  will-change: transform, width, height, opacity;
+  transition:
+    width 220ms var(--ease-editorial),
+    height 220ms var(--ease-editorial),
+    border-color 220ms var(--ease-editorial),
+    background-color 220ms var(--ease-editorial),
+    opacity 200ms var(--ease-editorial),
+    box-shadow 220ms var(--ease-editorial);
+}
+
+.cursorReticle[data-cursor-mode='default'] {
+  opacity: 1;
+  width: 34px;
+  height: 34px;
+  border-color: rgba(244, 241, 234, 0.42);
+  background: transparent;
+}
+
+.cursorReticle[data-cursor-mode='portrait'] {
+  opacity: 1;
+  width: 72px;
+  height: 72px;
+  border-color: rgba(244, 241, 234, 0.28);
+  background: rgba(244, 241, 234, 0.04);
+  box-shadow: 0 0 28px rgba(244, 241, 234, 0.08);
+}
+
+.cursorReticle[data-cursor-mode='card'] {
+  opacity: 1;
+  width: 68px;
+  height: 28px;
+  border-radius: 999px;
+  border-color: rgba(255, 255, 255, 0.9);
+  background: rgba(248, 246, 241, 0.94);
+  color: #09090b;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+.cursorReticle[data-cursor-mode='cta'] {
+  opacity: 1;
+  width: 48px;
+  height: 48px;
+  border-color: rgba(244, 241, 234, 0.72);
+  background: rgba(244, 241, 234, 0.06);
+}
+
+.cursorReticle[data-pressed='true'] {
+  width: 28px;
+  height: 28px;
+  border-color: rgba(255, 255, 255, 0.88);
+}
+
+.cursorReticle[data-cursor-mode='cta'][data-pressed='true'] {
+  width: 41px;
+  height: 41px;
+}
+
+.reticleTickTop,
+.reticleTickRight,
+.reticleTickBottom,
+.reticleTickLeft {
+  position: absolute;
+  background: rgba(244, 241, 234, 0.62);
+  transition: opacity 160ms var(--ease-editorial);
+}
+
+.reticleTickTop {
+  top: -4px;
+  left: 50%;
+  width: 1px;
+  height: 3px;
+  transform: translateX(-50%);
+}
+
+.reticleTickBottom {
+  bottom: -4px;
+  left: 50%;
+  width: 1px;
+  height: 3px;
+  transform: translateX(-50%);
+}
+
+.reticleTickLeft {
+  left: -4px;
+  top: 50%;
+  width: 3px;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.reticleTickRight {
+  right: -4px;
+  top: 50%;
+  width: 3px;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.reticleDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(244, 241, 234, 0.85);
+  transition: opacity 160ms var(--ease-editorial);
+}
+
+.reticleLabel {
+  display: none;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #09090b;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.cursorReticle[data-cursor-mode='card'] .reticleTickTop,
+.cursorReticle[data-cursor-mode='card'] .reticleTickRight,
+.cursorReticle[data-cursor-mode='card'] .reticleTickBottom,
+.cursorReticle[data-cursor-mode='card'] .reticleTickLeft,
+.cursorReticle[data-cursor-mode='card'] .reticleDot,
+.cursorReticle[data-cursor-mode='portrait'] .reticleDot {
+  opacity: 0;
+}
+
+.cursorReticle[data-cursor-mode='card'] .reticleLabel {
+  display: inline;
 }
 
 .mastheadWrap {
@@ -84,6 +250,20 @@
   padding-bottom: 6px;
 }
 
+@supports (-webkit-background-clip: text) {
+  .masthead[data-sheen-active='true'] {
+    background-image: radial-gradient(
+      360px circle at var(--mh-x, 50%) var(--mh-y, 50%),
+      #ffffff 0%,
+      #efeae0 44%,
+      rgba(239, 234, 224, 0.82) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
 /* Editorial Magazine Stage:
    1440px -> 48 | leftCol 374 | +10px box gap (+56px to silhouette) | portrait 576×590 centered | +64px gap | rightCol 320 | 48 */
 .sanctuaryGrid {
@@ -113,11 +293,12 @@
   min-width: 0;
 }
 
-/* Slice 1: ZAI Clinical Digital Twin (Full-Bleed + Decoupled -3.2deg Tilt) */
+/* Slice 1: ZAI Clinical Digital Twin (Full-Bleed + Decoupled -3.2deg Tilt + 3D Optical Sheen) */
 .sliceZaiBtn {
   --tilt: -3.2deg;
   --px: calc(var(--par-x, 0px) * -0.8);
   --py: calc(var(--par-y, 0px) * -0.8);
+  position: relative;
   width: 100%;
   max-width: 288px;
   padding: 0;
@@ -131,19 +312,40 @@
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  transform: translate3d(var(--px), var(--py), 0) rotate(var(--tilt));
+  transform: perspective(900px) translate3d(var(--px), var(--py), 0) rotateZ(var(--tilt))
+    rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg)) scale(var(--hover-scale, 1));
   transform-origin: center center;
   will-change: transform;
   transition:
     border-color var(--dur-fast) var(--ease-editorial),
     box-shadow var(--dur-fast) var(--ease-editorial),
-    transform 240ms var(--ease-editorial);
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sliceZaiBtn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  opacity: var(--card-sheen, 0);
+  transition: opacity 260ms var(--ease-editorial);
+  background: radial-gradient(
+    240px circle at var(--card-mx, 50%) var(--card-my, 50%),
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.05) 42%,
+    transparent 74%
+  );
 }
 
 .sliceZaiBtn:hover {
-  border-color: rgba(110, 231, 183, 0.55);
+  border-color: rgba(244, 241, 234, 0.52);
   box-shadow: 0 26px 54px rgba(0, 0, 0, 0.68);
-  transform: translate3d(var(--px), calc(var(--py) - 5px), 0) rotate(var(--tilt)) scale(1.018);
+  transition:
+    border-color var(--dur-fast) var(--ease-editorial),
+    box-shadow var(--dur-fast) var(--ease-editorial),
+    transform 90ms linear;
 }
 
 .sliceZaiVisual {
@@ -273,12 +475,91 @@
   padding-top: 4px;
 }
 
-/* Primary High-Contrast Solid Ivory Phone/WeChat CTA (Subtle <=3px magnetic nudge) */
+.phoneHoverWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.wechatQrPopover {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 0;
+  z-index: 30;
+  width: 204px;
+  max-width: calc(100vw - 32px);
+  padding: 12px 12px 10px;
+  border-radius: 14px;
+  background: #101116;
+  border: 1px solid rgba(248, 246, 241, 0.22);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 10px, 0) scale(0.94);
+  transform-origin: bottom left;
+  transition:
+    opacity 200ms var(--ease-editorial),
+    visibility 200ms var(--ease-editorial),
+    transform 280ms cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+
+.wechatQrPopover::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 44px;
+  width: 10px;
+  height: 10px;
+  background: #101116;
+  border-right: 1px solid rgba(248, 246, 241, 0.22);
+  border-bottom: 1px solid rgba(248, 246, 241, 0.22);
+  transform: translateY(-5px) rotate(45deg);
+}
+
+.phoneHoverWrap:hover .wechatQrPopover,
+.phoneHoverWrap:focus-within .wechatQrPopover {
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.wechatQrFrame {
+  width: 180px;
+  height: 180px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wechatQrImg {
+  width: 168px;
+  height: 168px;
+  display: block;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.wechatQrCaption {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: rgba(248, 246, 241, 0.86);
+  white-space: nowrap;
+}
+
+/* Primary High-Contrast Solid Ivory Phone/WeChat CTA (Enhanced <=6px layered magnetic pull) */
 .phonePrimaryBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
   padding: 11px 18px;
   border-radius: 10px;
   background-color: #f8f6f1;
@@ -288,26 +569,28 @@
   white-space: nowrap;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
   transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  will-change: transform;
   transition:
     background-color var(--dur-fast) var(--ease-editorial),
-    transform var(--dur-base) var(--ease-tactile);
+    transform 380ms cubic-bezier(0.34, 1.35, 0.64, 1);
 }
 
 .phonePrimaryBtn:hover {
   background-color: #ffffff;
-  transform: translate3d(var(--mag-x, 0px), calc(var(--mag-y, 0px) - 1px), 0);
+  transition:
+    background-color var(--dur-fast) var(--ease-editorial),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .phonePrimaryBtn:active {
   transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.97);
 }
 
-/* Secondary Outlined Darkroom Email CTA */
+/* Secondary Outlined Email CTA (Enhanced <=6px layered magnetic pull) */
 .emailSecondaryBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
   padding: 11px 16px;
   border-radius: 10px;
   background-color: rgba(255, 255, 255, 0.04);
@@ -316,20 +599,34 @@
   font-size: 13.5px;
   font-weight: 600;
   white-space: nowrap;
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  will-change: transform;
   transition:
     background-color var(--dur-fast) var(--ease-editorial),
     border-color var(--dur-fast) var(--ease-editorial),
-    transform var(--dur-micro) var(--ease-editorial);
+    transform 380ms cubic-bezier(0.34, 1.35, 0.64, 1);
 }
 
 .emailSecondaryBtn:hover {
   background-color: rgba(255, 255, 255, 0.1);
-  border-color: rgba(244, 241, 234, 0.52);
-  transform: translateY(-1px);
+  border-color: rgba(244, 241, 234, 0.56);
+  transition:
+    background-color var(--dur-fast) var(--ease-editorial),
+    border-color var(--dur-fast) var(--ease-editorial),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .emailSecondaryBtn:active {
-  transform: scale(0.97);
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0) scale(0.97);
+}
+
+.ctaInner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transform: translate3d(calc(var(--mag-x, 0px) * 0.33), calc(var(--mag-y, 0px) * 0.33), 0);
+  transition: transform 200ms var(--ease-editorial);
 }
 
 .btnCopiedDark {
@@ -406,11 +703,12 @@
   gap: 24px;
 }
 
-/* Slice 2: Taste Lock Swatch Card (+2.8deg Decoupled Tilt) */
+/* Slice 2: Taste Lock Swatch Card (+2.8deg Decoupled Tilt + 3D Optical Sheen) */
 .sliceTasteBtn {
   --tilt: 2.8deg;
   --px: calc(var(--par-x, 0px) * 0.9);
   --py: calc(var(--par-y, 0px) * -0.7);
+  position: relative;
   width: 100%;
   max-width: 268px;
   padding: 13px 14px 12px;
@@ -424,17 +722,41 @@
   gap: 8px;
   text-align: left;
   cursor: pointer;
-  transform: translate3d(var(--px), var(--py), 0) rotate(var(--tilt));
+  overflow: hidden;
+  transform: perspective(900px) translate3d(var(--px), var(--py), 0) rotateZ(var(--tilt))
+    rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg)) scale(var(--hover-scale, 1));
   transform-origin: center center;
   will-change: transform;
   transition:
     box-shadow var(--dur-fast) var(--ease-editorial),
-    transform 240ms var(--ease-editorial);
+    border-color var(--dur-fast) var(--ease-editorial),
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sliceTasteBtn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  opacity: var(--card-sheen, 0);
+  transition: opacity 260ms var(--ease-editorial);
+  background: radial-gradient(
+    240px circle at var(--card-mx, 50%) var(--card-my, 50%),
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.16) 44%,
+    transparent 74%
+  );
 }
 
 .sliceTasteBtn:hover {
+  border-color: rgba(255, 255, 255, 0.78);
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.62);
-  transform: translate3d(var(--px), calc(var(--py) - 5px), 0) rotate(var(--tilt)) scale(1.018);
+  transition:
+    box-shadow var(--dur-fast) var(--ease-editorial),
+    border-color var(--dur-fast) var(--ease-editorial),
+    transform 90ms linear;
 }
 
 .tasteSwatches {
@@ -473,11 +795,12 @@
   color: #4e5568;
 }
 
-/* Slice 3: vibe_coding() Code Card (-1.4deg Decoupled Tilt) */
+/* Slice 3: vibe_coding() Code Card (-1.4deg Decoupled Tilt + 3D Optical Sheen) */
 .sliceCodeBtn {
   --tilt: -1.4deg;
   --px: calc(var(--par-x, 0px) * 0.6);
   --py: calc(var(--par-y, 0px) * 0.7);
+  position: relative;
   width: 100%;
   max-width: 296px;
   padding: 13px 15px;
@@ -491,19 +814,41 @@
   text-align: left;
   font-family: var(--font-mono);
   cursor: pointer;
-  transform: translate3d(var(--px), var(--py), 0) rotate(var(--tilt));
+  overflow: hidden;
+  transform: perspective(900px) translate3d(var(--px), var(--py), 0) rotateZ(var(--tilt))
+    rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg)) scale(var(--hover-scale, 1));
   transform-origin: center center;
   will-change: transform;
   transition:
     border-color var(--dur-fast) var(--ease-editorial),
     box-shadow var(--dur-fast) var(--ease-editorial),
-    transform 240ms var(--ease-editorial);
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sliceCodeBtn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  opacity: var(--card-sheen, 0);
+  transition: opacity 260ms var(--ease-editorial);
+  background: radial-gradient(
+    240px circle at var(--card-mx, 50%) var(--card-my, 50%),
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.05) 42%,
+    transparent 74%
+  );
 }
 
 .sliceCodeBtn:hover {
-  border-color: rgba(110, 231, 183, 0.45);
+  border-color: rgba(244, 241, 234, 0.48);
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.64);
-  transform: translate3d(var(--px), calc(var(--py) - 5px), 0) rotate(var(--tilt)) scale(1.018);
+  transition:
+    border-color var(--dur-fast) var(--ease-editorial),
+    box-shadow var(--dur-fast) var(--ease-editorial),
+    transform 90ms linear;
 }
 
 .codeHeader {
@@ -555,7 +900,7 @@
   color: rgba(244, 241, 234, 0.62);
 }
 
-/* 3D Page Peel Card (+1.8deg Decoupled Tilt, anchors to #work) */
+/* 3D Page Peel Card (+1.8deg Decoupled Tilt + 3D Optical Sheen, anchors to #work) */
 .pagePeelBtn {
   --tilt: 1.8deg;
   --px: calc(var(--par-x, 0px) * 0.45);
@@ -567,6 +912,7 @@
   border-radius: 12px 2px 12px 12px;
   background: linear-gradient(135deg, #f8f6f1 0%, #f1ede4 100%);
   color: #141928;
+  border: 1px solid rgba(255, 255, 255, 0.28);
   box-shadow: 0 22px 50px rgba(0, 0, 0, 0.58);
   display: flex;
   flex-direction: column;
@@ -574,17 +920,40 @@
   text-align: left;
   cursor: pointer;
   overflow: hidden;
-  transform: translate3d(var(--px), var(--py), 0) rotate(var(--tilt));
+  transform: perspective(900px) translate3d(var(--px), var(--py), 0) rotateZ(var(--tilt))
+    rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg)) scale(var(--hover-scale, 1));
   transform-origin: center center;
   will-change: transform;
   transition:
-    transform 240ms var(--ease-editorial),
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color var(--dur-fast) var(--ease-editorial),
     box-shadow var(--dur-fast) var(--ease-editorial);
 }
 
+.pagePeelBtn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  opacity: var(--card-sheen, 0);
+  transition: opacity 260ms var(--ease-editorial);
+  background: radial-gradient(
+    240px circle at var(--card-mx, 50%) var(--card-my, 50%),
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.16) 44%,
+    transparent 74%
+  );
+}
+
 .pagePeelBtn:hover {
-  transform: translate3d(var(--px), calc(var(--py) - 5px), 0) rotate(var(--tilt)) scale(1.018);
+  border-color: rgba(255, 255, 255, 0.8);
   box-shadow: 0 28px 58px rgba(0, 0, 0, 0.7);
+  transition:
+    transform 90ms linear,
+    border-color var(--dur-fast) var(--ease-editorial),
+    box-shadow var(--dur-fast) var(--ease-editorial);
 }
 
 .peelCorner {
@@ -603,9 +972,9 @@
 }
 
 .pagePeelBtn:hover .peelCorner {
-  width: 62px;
-  height: 62px;
-  box-shadow: -6px 6px 14px rgba(0, 0, 0, 0.22);
+  width: 66px;
+  height: 66px;
+  box-shadow: -8px 8px 18px rgba(0, 0, 0, 0.28);
 }
 
 .peelEyebrow {
@@ -1316,6 +1685,10 @@
     gap: 10px;
   }
 
+  .darkActionsRow .phoneHoverWrap {
+    width: 100%;
+  }
+
   .phonePrimaryBtn,
   .emailSecondaryBtn {
     width: 100%;
@@ -1362,24 +1735,47 @@
   }
 }
 
-/* Reduced motion disables parallax & transitions while strictly preserving static collage card tilts */
+/* Touch/coarse pointer & reduced-motion degradation: zero reticle/canvas cost, preserve static card tilts */
+@media (pointer: coarse) {
+  .cursorReticle,
+  .opticalCanvas {
+    display: none !important;
+  }
+}
+
+/* Reduced motion disables parallax, 3D tilt, canvas & reticle while strictly preserving static collage card tilts */
 @media (prefers-reduced-motion: reduce) {
+  .cursorReticle,
+  .opticalCanvas {
+    display: none !important;
+  }
+
   .sliceZaiBtn,
   .sliceTasteBtn,
   .sliceCodeBtn,
   .pagePeelBtn {
     --px: 0px !important;
     --py: 0px !important;
+    --tilt-rx: 0deg !important;
+    --tilt-ry: 0deg !important;
+    --card-sheen: 0 !important;
+    --hover-scale: 1 !important;
     transition-duration: 0ms !important;
   }
 
   .phonePrimaryBtn,
   .emailSecondaryBtn,
+  .ctaInner,
   .briefPhonePrimary,
   .copyBtn {
     transition-duration: 0ms !important;
     transform: none !important;
   }
+}
+
+:global(html[data-reduced-motion='true']) .cursorReticle,
+:global(html[data-reduced-motion='true']) .opticalCanvas {
+  display: none !important;
 }
 
 :global(html[data-reduced-motion='true']) .sliceZaiBtn,
@@ -1388,5 +1784,9 @@
 :global(html[data-reduced-motion='true']) .pagePeelBtn {
   --px: 0px !important;
   --py: 0px !important;
+  --tilt-rx: 0deg !important;
+  --tilt-ry: 0deg !important;
+  --card-sheen: 0 !important;
+  --hover-scale: 1 !important;
   transition-duration: 0ms !important;
 }

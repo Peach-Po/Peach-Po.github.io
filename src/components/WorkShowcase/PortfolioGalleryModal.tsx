@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpRight, ChevronLeft, ChevronRight, ChevronUp, List, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, ChevronUp, List, X } from 'lucide-react';
 import type { LightboxGalleryEntry } from '../../types/profile';
 import { isSafeExternalUrl, isValidGallerySheet } from '../../data/validators';
 import styles from './PortfolioGalleryModal.module.css';
@@ -47,6 +47,13 @@ export function PortfolioGalleryModal({
     activeGallery && isSafeExternalUrl(activeGallery.repoUrl)
       ? activeGallery.repoUrl.trim()
       : undefined;
+  const relatedGallery = useMemo(
+    () =>
+      activeGallery?.relatedGalleryId
+        ? galleries.find((g) => g.id === activeGallery.relatedGalleryId) ?? null
+        : null,
+    [activeGallery, galleries],
+  );
 
   const [activeSheetId, setActiveSheetId] = useState<string>('');
   const [tocOpen, setTocOpen] = useState<boolean>(false);
@@ -132,6 +139,25 @@ export function PortfolioGalleryModal({
     }
     return clearTimers;
   }, [isOpen, clearTimers]);
+
+  const switchToGallery = useCallback(
+    (targetId: string) => {
+      if (isClosing || targetId === activeGalleryId) return;
+      const targetIndex = galleries.findIndex((g) => g.id === targetId);
+      if (targetIndex < 0) return;
+      closeTocImmediate();
+      setSlideDir(targetIndex < activeGalleryIndex ? 'prev' : 'next');
+      const scroller = scrollContainerRef.current;
+      if (scroller) {
+        if (typeof scroller.scrollTo === 'function') {
+          scroller.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+        }
+        scroller.scrollTop = 0;
+      }
+      onSelectGallery(targetId);
+    },
+    [isClosing, activeGalleryId, galleries, activeGalleryIndex, closeTocImmediate, onSelectGallery],
+  );
 
   const stepGallery = useCallback(
     (delta: -1 | 1) => {
@@ -389,6 +415,19 @@ export function PortfolioGalleryModal({
               </div>
 
               <div className={styles.metaGroup}>
+                {relatedGallery ? (
+                  <button
+                    type="button"
+                    className={styles.relatedGalleryBtn}
+                    data-testid="lightbox-related-gallery"
+                    onClick={() => switchToGallery(relatedGallery.id)}
+                    aria-label={`切换至 ${relatedGallery.title}`}
+                  >
+                    <span>{activeGallery.relatedGalleryLabel || '预览设计语言'}</span>
+                    <ArrowRight size={13} aria-hidden="true" />
+                  </button>
+                ) : null}
+
                 {safeRepoUrl ? (
                   <a
                     href={safeRepoUrl}

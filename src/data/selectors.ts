@@ -263,11 +263,22 @@ export function buildGalleryRegistry(orderedProjects: ProjectItem[]): LightboxGa
         sheets: primarySheets,
         externalUrl: safeExternal,
         externalCtaLabel: '体验',
+        relatedGalleryId: isNonEmptyString(project.galleryRelatedGalleryId)
+          ? project.galleryRelatedGalleryId.trim()
+          : undefined,
+        relatedGalleryLabel: isNonEmptyString(project.galleryRelatedGalleryLabel)
+          ? project.galleryRelatedGalleryLabel.trim()
+          : undefined,
       });
     }
   }
 
-  return entries;
+  const validIds = new Set(entries.map((entry) => entry.id));
+  return entries.map((entry) =>
+    entry.relatedGalleryId && !validIds.has(entry.relatedGalleryId)
+      ? { ...entry, relatedGalleryId: undefined, relatedGalleryLabel: undefined }
+      : entry,
+  );
 }
 
 /**

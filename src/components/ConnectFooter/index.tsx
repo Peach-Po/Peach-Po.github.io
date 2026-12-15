@@ -8,6 +8,7 @@ import {
   useScrollReveal,
   useSpotlightVars,
 } from '../../hooks/useMotionInteractions';
+import { isSafeUrl } from '../../data/validators';
 import styles from './ConnectFooter.module.css';
 
 interface ConnectFooterProps {
@@ -33,6 +34,7 @@ export function ConnectFooter({
   const isCopied = copyStatus === 'copied';
   const isPhoneCopied = phoneCopyStatus === 'copied';
   const hasPhone = visibility.hasPhoneWechat && Boolean(contact.phoneWechat);
+  const safeWechatQrUrl = isSafeUrl(contact.wechatQrUrl) ? contact.wechatQrUrl.trim() : undefined;
   const nowLine = formatNowSegments(now).join(' · ');
 
   const footerRef = useRef<HTMLElement | null>(null);
@@ -92,26 +94,51 @@ export function ConnectFooter({
             <p className={styles.subcopy}>{contact.inviteSubcopy}</p>
           </div>
 
-          {/* Right Column: Prominent Solid Ivory Phone/WeChat Primary CTA + Outlined Email Secondary CTA */}
+          {/* Right Column: Prominent Solid Ivory Phone/WeChat Primary CTA (+ Hover/Focus WeChat QR) + Outlined Email Secondary CTA */}
           <div className={styles.rightColumn}>
             {hasPhone && contact.phoneWechat ? (
-              <button
-                type="button"
-                className={`${styles.phonePrimaryBtn} ${isPhoneCopied ? styles.btnCopied : ''}`}
-                data-testid="copy-phone-footer"
-                onClick={onCopyPhone}
-                onPointerMove={magneticPhone.onPointerMove}
-                onPointerLeave={magneticPhone.onPointerLeave}
-              >
-                {isPhoneCopied ? null : <Phone size={16} aria-hidden="true" />}
-                <span>
-                  {isPhoneCopied
-                    ? `✓ 已复制 ${contact.phoneWechat}`
-                    : phoneCopyStatus === 'fallback'
-                      ? `请手动复制：${contact.phoneWechat}`
-                      : `一键复制电话 / 微信 · ${contact.phoneWechat}`}
-                </span>
-              </button>
+              <div className={styles.phoneHoverWrap}>
+                {safeWechatQrUrl ? (
+                  <div
+                    className={styles.wechatQrPopover}
+                    data-testid="wechat-qr-popover-footer"
+                    role="tooltip"
+                  >
+                    <div className={styles.wechatQrFrame}>
+                      <img
+                        src={safeWechatQrUrl}
+                        alt={`${identity.name} 微信二维码`}
+                        width={168}
+                        height={168}
+                        loading="lazy"
+                        decoding="async"
+                        className={styles.wechatQrImg}
+                      />
+                    </div>
+                    <div className={styles.wechatQrCaption}>
+                      微信扫码添加 · {identity.name}
+                    </div>
+                  </div>
+                ) : null}
+
+                <button
+                  type="button"
+                  className={`${styles.phonePrimaryBtn} ${isPhoneCopied ? styles.btnCopied : ''}`}
+                  data-testid="copy-phone-footer"
+                  onClick={onCopyPhone}
+                  onPointerMove={magneticPhone.onPointerMove}
+                  onPointerLeave={magneticPhone.onPointerLeave}
+                >
+                  {isPhoneCopied ? null : <Phone size={16} aria-hidden="true" />}
+                  <span>
+                    {isPhoneCopied
+                      ? `✓ 已复制 ${contact.phoneWechat}`
+                      : phoneCopyStatus === 'fallback'
+                        ? `请手动复制：${contact.phoneWechat}`
+                        : `一键复制电话 / 微信 · ${contact.phoneWechat}`}
+                  </span>
+                </button>
+              </div>
             ) : null}
 
             <button

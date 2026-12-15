@@ -309,6 +309,13 @@ describe('validators: Wave 4 content integrity, blacklist & security allowlist',
     const legacyImageHits = allStrings.filter((s) => /\/assets\/[^\s"'`]+\.(png|jpe?g)\b/i.test(s));
     expect(legacyImageHits).toEqual([]);
     expect(allStrings.some((s) => /coatedepoch2/i.test(s))).toBe(false);
+    expect(siteProfile.contact.wechatQrUrl).toBe('/assets/wechat-qr.webp');
+    const badQrRes = validateProfile({
+      ...siteProfile,
+      contact: { ...siteProfile.contact, wechatQrUrl: 'javascript:alert(1)' },
+    });
+    expect(badQrRes.valid).toBe(false);
+    expect(badQrRes.errors.some((e) => e.includes('contact.wechatQrUrl is unsafe'))).toBe(true);
 
     // 2. Every gallery sheet (and tile) strictly meets Retina bounds <= 1920w and <= 2400h per rendered image
     for (const project of siteProfile.projects) {
