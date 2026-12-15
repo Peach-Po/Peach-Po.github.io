@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ArrowDown, Copy, Phone } from 'lucide-react';
-import type { RefObject } from 'react';
+import type { CSSProperties, RefObject } from 'react';
 import type { SiteProfile, SiteVisibility } from '../../types/profile';
 import type { CopyStatus } from '../../hooks/useCopyText';
 import { formatNowSegments } from '../../data/selectors';
@@ -89,27 +89,37 @@ export function HeroDarkroom({
     }
   };
 
-  const sliceOffsetStyle = (factorX: number, factorY: number) =>
+  const sliceOffsetStyle = (factorX: number, factorY: number): CSSProperties | undefined =>
     reducedMotion
       ? undefined
-      : {
-          transform: `translate3d(${(parallax.x * factorX).toFixed(1)}px, ${(parallax.y * factorY).toFixed(1)}px, 0)`,
-        };
+      : ({
+          '--px': `${(parallax.x * factorX).toFixed(1)}px`,
+          '--py': `${(parallax.y * factorY).toFixed(1)}px`,
+        } as CSSProperties);
 
   return (
     <div ref={darkroomRef} className={styles.darkroomStage}>
-      {/* Editorial Issue Eyebrow + Giant Serif Masthead */}
+      {/* Editorial Issue Eyebrow + Giant Bold Serif Masthead */}
       <div className={styles.mastheadWrap}>
         <div className={styles.eyebrowStrip} data-testid="hero-eyebrow-strip">
-          <span>NO. 01 · DARKROOM FLASH EDITION</span>
-          <span className={styles.eyebrowCenter}>
-            10 YEARS OF DESIGN EXPERIENCE · AI ARCHIVE
+          <span className={styles.eyebrowLeft}>
+            NO. 01<span className={styles.eyebrowEdition}> · DARKROOM FLASH EDITION</span>
           </span>
-          <span>BEIJING · {meta.updatedAt}</span>
+          <span className={styles.eyebrowDotMobile} aria-hidden="true">
+            ·
+          </span>
+          <span className={styles.eyebrowCenter}>10Y DESIGN · AI ARCHIVE</span>
+          <span className={styles.eyebrowDotMobile} aria-hidden="true">
+            ·
+          </span>
+          <span className={styles.eyebrowRight}>
+            <span className={styles.eyebrowCity}>BEIJING · </span>
+            {meta.updatedAt}
+          </span>
         </div>
 
-        <div className={styles.masthead} data-testid="hero-masthead" aria-label="Portfolio">
-          Portfolio
+        <div className={styles.masthead} data-testid="hero-masthead" aria-label="PORTFOLIO">
+          PORTFOLIO
         </div>
       </div>
 
@@ -148,11 +158,6 @@ export function HeroDarkroom({
             </div>
 
             <div className={styles.identityLine}>
-              {identity.monogram ? (
-                <span className={styles.darkMonogram} data-testid="hero-monogram" aria-hidden="true">
-                  {identity.monogram}
-                </span>
-              ) : null}
               <span className={styles.darkOwnerName}>{identity.name}</span>
               <span className={styles.darkOwnerTitle}>{identity.title}</span>
             </div>
@@ -280,6 +285,7 @@ export function HeroDarkroom({
             type="button"
             className={styles.pagePeelBtn}
             data-testid="hero-page-peel"
+            style={sliceOffsetStyle(0.45, 0.45)}
             onClick={() => scrollToTarget('work')}
             aria-label="翻开内页查看精选代表作"
           >

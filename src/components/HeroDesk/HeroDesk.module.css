@@ -4,7 +4,7 @@
 }
 
 /* ==========================================================================
-   Wave 8 Plan A: Darkroom Flash Magazine Cover (Story Mode)
+   Wave 8.2 Plan A: Darkroom Flash Magazine Cover (Story Mode)
    ========================================================================== */
 .darkroomStage {
   position: relative;
@@ -12,7 +12,7 @@
   background-color: var(--bg-darkroom);
   color: var(--ink-ivory);
   overflow: hidden;
-  padding-top: 12px;
+  padding-top: 20px;
 }
 
 .mastheadWrap {
@@ -20,7 +20,7 @@
   z-index: 2;
   max-width: 1440px;
   margin: 0 auto;
-  padding: 0 54px;
+  padding: 0 48px;
 }
 
 .eyebrowStrip {
@@ -30,84 +30,110 @@
   gap: 16px;
   font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.14em;
-  color: rgba(244, 241, 234, 0.48);
+  color: rgba(244, 241, 234, 0.42);
   text-transform: uppercase;
-  padding-bottom: 6px;
+  padding-bottom: 12px;
+}
+
+.eyebrowLeft,
+.eyebrowRight {
+  white-space: nowrap;
+}
+
+.eyebrowDotMobile {
+  display: none;
 }
 
 .eyebrowCenter {
   text-align: center;
-  color: rgba(244, 241, 234, 0.58);
+  color: rgba(244, 241, 234, 0.5);
+  white-space: nowrap;
 }
 
 .masthead {
   font-family: var(--font-masthead);
-  font-size: clamp(144px, 11.8vw, 172px);
-  font-weight: 500;
-  line-height: 0.9;
-  letter-spacing: -0.025em;
+  font-size: clamp(118px, 10.4vw, 150px);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: 0.11em;
+  padding-left: 0.11em;
+  text-transform: uppercase;
   color: var(--ink-ivory);
   text-align: center;
+  white-space: nowrap;
   user-select: none;
-  padding: 2px 0 8px;
+  padding-top: 4px;
+  padding-bottom: 6px;
 }
 
-/* Strict 3-Track Non-Overlap Sanctuary Grid:
-   1440px -> 54 | 368 | 36 | 524 (portrait sanctuary) | 36 | 368 | 54 */
+/* Editorial Magazine Stage:
+   1440px -> 48 | leftCol 374 | +10px box gap (+56px to silhouette) | portrait 576×590 centered | +64px gap | rightCol 320 | 48 */
 .sanctuaryGrid {
   position: relative;
   z-index: 2;
   max-width: 1440px;
   margin: 0 auto;
-  padding: 8px 54px 0;
-  display: grid;
-  grid-template-columns: minmax(0, 368px) minmax(0, 1fr) minmax(0, 368px);
-  column-gap: 36px;
-  align-items: end;
+  padding: 0 48px;
+  min-height: 590px;
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
 }
 
 /* Left Track */
 .leftCol {
+  position: relative;
+  z-index: 2;
+  width: 374px;
+  max-width: 374px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 28px;
-  padding-bottom: 34px;
-  height: 100%;
+  padding: 52px 0 36px;
   min-width: 0;
 }
 
-/* Slice 1: ZAI Clinical Digital Twin */
+/* Slice 1: ZAI Clinical Digital Twin (Full-Bleed + Decoupled -3.2deg Tilt) */
 .sliceZaiBtn {
+  --tilt: -3.2deg;
+  --px: 0px;
+  --py: 0px;
   width: 100%;
-  max-width: 308px;
-  padding: 10px 10px 9px;
+  max-width: 288px;
+  padding: 0;
   border-radius: 12px;
-  background: rgba(14, 22, 22, 0.92);
+  background: rgba(14, 22, 22, 0.96);
   border: 1px solid rgba(110, 231, 183, 0.24);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.52);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.56);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 0;
   text-align: left;
   cursor: pointer;
+  overflow: hidden;
+  transform: translate3d(var(--px), var(--py), 0) rotate(var(--tilt));
+  transform-origin: center center;
+  will-change: transform;
   transition:
     border-color var(--dur-fast) var(--ease-editorial),
     box-shadow var(--dur-fast) var(--ease-editorial),
-    transform 220ms var(--ease-editorial);
+    transform 240ms var(--ease-editorial);
 }
 
 .sliceZaiBtn:hover {
   border-color: rgba(110, 231, 183, 0.55);
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 26px 54px rgba(0, 0, 0, 0.68);
+  transform: translate3d(var(--px), calc(var(--py) - 4px), 0) rotate(calc(var(--tilt) * 0.8));
 }
 
 .sliceZaiVisual {
   width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 7px;
+  height: 126px;
+  border-radius: 0;
   overflow: hidden;
   background: #0a1414;
 }
@@ -125,7 +151,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 2px;
+  padding: 9px 12px;
 }
 
 .sliceZaiTitle {
@@ -175,27 +201,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
-}
-
-.darkMonogram {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  background: rgba(244, 241, 234, 0.1);
-  border: 1px solid rgba(244, 241, 234, 0.2);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--ink-ivory);
-  align-self: center;
+  gap: 9px;
 }
 
 .darkOwnerName {
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 700;
   color: #ffffff;
   letter-spacing: -0.015em;
@@ -212,15 +222,13 @@
   font-size: 14.5px;
   line-height: 1.68;
   font-weight: 400;
-  color: rgba(244, 241, 234, 0.86);
+  color: rgba(244, 241, 234, 0.84);
   letter-spacing: 0.005em;
 }
 
 .darkHeadlineHighlight {
   color: #ffffff;
-  font-weight: 600;
-  border-bottom: 1px solid rgba(242, 237, 228, 0.45);
-  padding-bottom: 1px;
+  font-weight: 500;
 }
 
 .darkIndustryTags {
@@ -305,55 +313,63 @@
   color: #ffffff !important;
 }
 
-/* Center Track: Pure Portrait Sanctuary */
+/* Center Stage: Enlarged Portrait Sanctuary (576×590 @1440px, 500×512 @1280px, ZERO overlays) */
 .portraitFrame {
-  align-self: end;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 576px;
+  height: 590px;
+  z-index: 1;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  min-width: 0;
   overflow: hidden;
   pointer-events: none;
 }
 
 .portraitImg {
   width: 100%;
-  max-width: 472px;
-  max-height: 492px;
-  height: auto;
+  height: 100%;
   object-fit: contain;
+  object-position: center bottom;
   display: block;
   mix-blend-mode: lighten;
-  /* Soft 4-edge mask feathering seamlessly into #08080A darkroom */
+  /* Soft 14% outer-edge feathering seamlessly into #08080A darkroom */
   -webkit-mask-image: linear-gradient(
       to bottom,
       transparent 0%,
-      #000 7%,
-      #000 88%,
+      #000 12%,
+      #000 86%,
       transparent 100%
     ),
-    linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(
       to bottom,
       transparent 0%,
-      #000 7%,
-      #000 88%,
+      #000 12%,
+      #000 86%,
       transparent 100%
     ),
-    linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
   mask-composite: intersect;
 }
 
 /* Right Track: Slices 2 & 3 + 3D Page Peel */
 .rightCol {
+  position: relative;
+  z-index: 2;
+  width: 320px;
+  max-width: 320px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: flex-end;
   gap: 24px;
-  padding-bottom: 34px;
-  height: 100%;
+  padding: 46px 0 34px;
   min-width: 0;
 }
 
@@ -362,31 +378,38 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 14px;
+  gap: 24px;
 }
 
-/* Slice 2: Taste Lock Swatch Card */
+/* Slice 2: Taste Lock Swatch Card (+2.8deg Decoupled Tilt) */
 .sliceTasteBtn {
+  --tilt: 2.8deg;
+  --px: 0px;
+  --py: 0px;
   width: 100%;
-  max-width: 288px;
+  max-width: 268px;
   padding: 13px 14px 12px;
   border-radius: 12px;
   background-color: #f8f6f1;
   color: #141928;
   border: 1px solid rgba(255, 255, 255, 0.25);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
   display: flex;
   flex-direction: column;
   gap: 8px;
   text-align: left;
   cursor: pointer;
+  transform: translate3d(var(--px), var(--py), 0) rotate(var(--tilt));
+  transform-origin: center center;
+  will-change: transform;
   transition:
     box-shadow var(--dur-fast) var(--ease-editorial),
-    transform 220ms var(--ease-editorial);
+    transform 240ms var(--ease-editorial);
 }
 
 .sliceTasteBtn:hover {
-  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.58);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.62);
+  transform: translate3d(var(--px), calc(var(--py) - 4px), 0) rotate(calc(var(--tilt) * 0.8));
 }
 
 .tasteSwatches {
@@ -425,28 +448,37 @@
   color: #4e5568;
 }
 
-/* Slice 3: vibe_coding() Code Card */
+/* Slice 3: vibe_coding() Code Card (-1.4deg Decoupled Tilt) */
 .sliceCodeBtn {
+  --tilt: -1.4deg;
+  --px: 0px;
+  --py: 0px;
   width: 100%;
-  max-width: 306px;
+  max-width: 296px;
   padding: 13px 15px;
   border-radius: 12px;
   background: rgba(18, 20, 26, 0.94);
   border: 1px solid rgba(244, 241, 234, 0.14);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.52);
   display: flex;
   flex-direction: column;
   gap: 6px;
   text-align: left;
   font-family: var(--font-mono);
   cursor: pointer;
+  transform: translate3d(var(--px), var(--py), 0) rotate(var(--tilt));
+  transform-origin: center center;
+  will-change: transform;
   transition:
     border-color var(--dur-fast) var(--ease-editorial),
-    transform 220ms var(--ease-editorial);
+    box-shadow var(--dur-fast) var(--ease-editorial),
+    transform 240ms var(--ease-editorial);
 }
 
 .sliceCodeBtn:hover {
   border-color: rgba(110, 231, 183, 0.45);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.64);
+  transform: translate3d(var(--px), calc(var(--py) - 4px), 0) rotate(calc(var(--tilt) * 0.8));
 }
 
 .codeHeader {
@@ -498,30 +530,36 @@
   color: rgba(244, 241, 234, 0.62);
 }
 
-/* 3D Page Peel Card (anchors to #work) */
+/* 3D Page Peel Card (+1.8deg Decoupled Tilt, anchors to #work) */
 .pagePeelBtn {
+  --tilt: 1.8deg;
+  --px: 0px;
+  --py: 0px;
   position: relative;
   width: 100%;
-  max-width: 296px;
+  max-width: 282px;
   padding: 18px 20px 16px;
   border-radius: 12px 2px 12px 12px;
   background: linear-gradient(135deg, #f8f6f1 0%, #f1ede4 100%);
   color: #141928;
-  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.56);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.58);
   display: flex;
   flex-direction: column;
   gap: 6px;
   text-align: left;
   cursor: pointer;
   overflow: hidden;
+  transform: translate3d(var(--px), var(--py), 0) rotate(var(--tilt));
+  transform-origin: center center;
+  will-change: transform;
   transition:
-    transform var(--dur-fast) var(--ease-editorial),
+    transform 240ms var(--ease-editorial),
     box-shadow var(--dur-fast) var(--ease-editorial);
 }
 
 .pagePeelBtn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.68);
+  transform: translate3d(var(--px), calc(var(--py) - 4px), 0) rotate(calc(var(--tilt) * 0.78));
+  box-shadow: 0 28px 58px rgba(0, 0, 0, 0.7);
 }
 
 .peelCorner {
@@ -898,37 +936,113 @@
 }
 
 /* ==========================================================================
-   Responsive Breakpoints (1280px >= 24px sanctuary; Mobile 390px pure vertical)
+   Responsive Breakpoints (1280px >= 44px clearance; Mobile 390px pure vertical)
    ========================================================================== */
 @media (max-width: 1360px) {
+  .darkroomStage {
+    padding-top: 16px;
+  }
+
   .mastheadWrap {
-    padding: 0 32px;
+    padding: 0 36px;
+  }
+
+  .eyebrowStrip {
+    padding-bottom: 10px;
   }
 
   .masthead {
-    font-size: clamp(128px, 11vw, 152px);
+    font-size: clamp(118px, 10vw, 130px);
   }
 
   .sanctuaryGrid {
-    padding: 4px 32px 0;
-    grid-template-columns: minmax(0, 316px) minmax(0, 1fr) minmax(0, 316px);
-    column-gap: 24px;
+    padding: 0 36px;
+    min-height: 512px;
   }
 
-  .portraitImg {
-    max-width: 448px;
-    max-height: 444px;
+  .portraitFrame {
+    width: 500px;
+    height: 512px;
+  }
+
+  .leftCol {
+    width: 344px;
+    max-width: 344px;
+    padding: 40px 0 30px;
+    gap: 20px;
+  }
+
+  .rightCol {
+    width: 286px;
+    max-width: 286px;
+    padding: 36px 0 28px;
+    gap: 18px;
+  }
+
+  .rightSlicesStack {
+    gap: 18px;
+  }
+
+  .sliceZaiBtn {
+    max-width: 262px;
+  }
+
+  .sliceZaiVisual {
+    height: 114px;
+  }
+
+  .sliceTasteBtn {
+    max-width: 248px;
+  }
+
+  .sliceCodeBtn {
+    max-width: 272px;
+  }
+
+  .pagePeelBtn {
+    max-width: 258px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .masthead {
+    font-size: clamp(90px, 9.2vw, 114px);
+  }
+
+  .sanctuaryGrid {
+    min-height: 446px;
+  }
+
+  .portraitFrame {
+    width: 416px;
+    height: 426px;
+  }
+
+  .leftCol {
+    width: 296px;
+    max-width: 296px;
+    padding: 30px 0 24px;
+  }
+
+  .rightCol {
+    width: 256px;
+    max-width: 256px;
+    padding: 28px 0 24px;
   }
 
   .sliceZaiBtn,
   .sliceTasteBtn,
   .sliceCodeBtn,
   .pagePeelBtn {
-    max-width: 288px;
+    max-width: 242px;
   }
 }
 
 @media (max-width: 1023px) {
+  .darkroomStage {
+    padding-top: 10px;
+  }
+
   .mastheadWrap {
     padding: 0 18px;
   }
@@ -936,65 +1050,107 @@
   .eyebrowStrip {
     font-size: 9.5px;
     letter-spacing: 0.08em;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: center;
-    gap: 6px 12px;
+    gap: 6px;
+    padding-bottom: 6px;
+    white-space: nowrap;
+  }
+
+  .eyebrowEdition,
+  .eyebrowCity {
+    display: none;
+  }
+
+  .eyebrowDotMobile {
+    display: inline;
   }
 
   .masthead {
-    font-size: 64px;
+    font-size: clamp(38px, 10.5vw, 44px);
+    letter-spacing: 0.09em;
+    padding-left: 0.09em;
     line-height: 0.96;
-    padding: 6px 0 8px;
+    padding-top: 4px;
+    padding-bottom: 6px;
   }
 
   .sanctuaryGrid {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 18px;
-    padding: 4px 18px 24px;
+    min-height: 0;
+    gap: 16px;
+    padding: 2px 18px 22px;
   }
 
-  /* Pure non-overlapping vertical order on Mobile: Portrait -> Compact Slices -> Declaration & CTA */
+  /* Pure non-overlapping vertical order on Mobile: Portrait -> Compact Tilted Slices -> Declaration & CTA */
   .portraitFrame {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
     order: 1;
     width: 100%;
+    height: auto;
     align-self: center;
   }
 
   .portraitImg {
-    max-width: 268px;
-    max-height: 268px;
+    width: 318px;
+    max-width: 100%;
+    height: 320px;
   }
 
   .rightCol {
     order: 2;
+    width: 100%;
+    max-width: none;
     align-items: stretch;
-    padding-bottom: 0;
-    gap: 8px;
+    padding: 0;
+    gap: 10px;
   }
 
   .rightSlicesStack {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
-    gap: 8px;
+    gap: 10px;
   }
 
-  .sliceTasteBtn,
-  .sliceCodeBtn {
+  .sliceTasteBtn {
+    --tilt: -1.2deg;
     max-width: none;
-    padding: 8px 10px;
-    gap: 3px;
+    padding: 9px 10px;
+    gap: 5px;
+  }
+
+  .sliceCodeBtn {
+    --tilt: 1.2deg;
+    max-width: none;
+    padding: 9px 10px;
+    gap: 4px;
   }
 
   .tasteSwatches {
+    height: 22px;
+    gap: 4px;
+  }
+
+  .codeTag {
     display: none;
   }
 
-  .codeCmd,
-  .codeStat {
+  .codeCmd {
+    font-size: 10.5px;
+  }
+
+  .codeCursor {
     display: none;
+  }
+
+  .codeStat {
+    font-size: 9.5px;
   }
 
   .tasteTitle,
@@ -1002,18 +1158,19 @@
     font-size: 10px;
   }
 
-  .tasteSub,
-  .codeTag {
+  .tasteSub {
     font-size: 9.5px;
   }
 
   .pagePeelBtn {
+    --tilt: 0deg;
     max-width: none;
-    padding: 9px 14px;
+    padding: 10px 14px;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    border-radius: 10px;
   }
 
   .peelCorner,
@@ -1039,16 +1196,19 @@
 
   .leftCol {
     order: 3;
-    padding-bottom: 0;
-    gap: 10px;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    gap: 12px;
   }
 
   .sliceZaiBtn {
+    --tilt: -1.1deg;
     max-width: none;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: 7px 11px;
+    padding: 8px 12px;
     gap: 8px;
   }
 
@@ -1127,11 +1287,17 @@
   }
 }
 
+/* Reduced motion disables parallax & transitions while strictly preserving static collage card tilts */
 @media (prefers-reduced-motion: reduce) {
   .sliceZaiBtn,
   .sliceTasteBtn,
   .sliceCodeBtn,
-  .pagePeelBtn,
+  .pagePeelBtn {
+    --px: 0px !important;
+    --py: 0px !important;
+    transition-duration: 0ms !important;
+  }
+
   .phonePrimaryBtn,
   .emailSecondaryBtn,
   .briefPhonePrimary,
@@ -1145,6 +1311,7 @@
 :global(html[data-reduced-motion='true']) .sliceTasteBtn,
 :global(html[data-reduced-motion='true']) .sliceCodeBtn,
 :global(html[data-reduced-motion='true']) .pagePeelBtn {
+  --px: 0px !important;
+  --py: 0px !important;
   transition-duration: 0ms !important;
-  transform: none !important;
 }

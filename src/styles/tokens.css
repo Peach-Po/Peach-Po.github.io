@@ -28,7 +28,7 @@
   --border-editorial: #E5DFD3;
 
   /* === B. 字体栈（衬线 + 无衬线 + 等宽 + 克制手写） === */
-  --font-masthead: 'Bodoni Moda', 'Didot', 'Bodoni MT', 'Newsreader', 'Songti SC', Georgia, serif;
+  --font-masthead: 'Didot', 'Bodoni 72', 'Bodoni Moda', 'Songti SC', Georgia, serif;
   --font-serif: 'Newsreader', 'Noto Serif SC', Georgia, 'Songti SC', serif;
   --font-sans: 'Plus Jakarta Sans', 'PingFang SC', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;

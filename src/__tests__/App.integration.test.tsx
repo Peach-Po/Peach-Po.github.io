@@ -13,7 +13,7 @@ const EXPECTED_URLS = {
 };
 
 describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer hover covers, zero-shell & PortfolioGalleryModal', () => {
-  it('renders Wave 8 Plan A Darkroom Cover (Portfolio masthead, 10 YEARS OF DESIGN EXPERIENCE, 随着 headline, clean copy, adaptive TopNav & M5 darkroom back cover)', async () => {
+  it('renders Wave 8.2 Plan A Darkroom Cover (PORTFOLIO uppercase masthead, 10Y DESIGN · AI ARCHIVE eyebrow, 随着 headline, no CL monogram, adaptive TopNav & M5 darkroom back cover)', async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -33,11 +33,11 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
       '#contact',
     ]);
 
-    // Wave 8 Masthead, Eyebrow & Portrait
-    expect(screen.getByTestId('hero-masthead')).toHaveTextContent('Portfolio');
-    expect(screen.getByTestId('hero-eyebrow-strip')).toHaveTextContent(
-      '10 YEARS OF DESIGN EXPERIENCE · AI ARCHIVE',
-    );
+    // Wave 8.2 Masthead (uppercase PORTFOLIO), Short Eyebrow & Portrait
+    expect(screen.getByTestId('hero-masthead')).toHaveTextContent('PORTFOLIO');
+    const eyebrow = screen.getByTestId('hero-eyebrow-strip');
+    expect(eyebrow).toHaveTextContent('10Y DESIGN · AI ARCHIVE');
+    expect(eyebrow.textContent ?? '').not.toContain('OF DESIGN EXPERIENCE');
     const portrait = screen.getByTestId('hero-portrait-img');
     expect(portrait).toHaveAttribute('src', '/assets/cookie-portrait-flash.png');
     expect(portrait).toHaveAttribute('width', '812');
@@ -52,8 +52,8 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(screen.getByTestId('editorial-intro')).toHaveTextContent('产品体验设计');
     expect(screen.getByTestId('footer-torn-edge')).toBeInTheDocument();
 
-    // Monogram, 随着 H1, zero fake avatar, zero removed CTA, zero mailto, zero forbidden acronym
-    expect(screen.getByTestId('hero-monogram')).toHaveTextContent('CL');
+    // No [CL] monogram box in darkroom cover, 随着 H1, zero fake avatar, zero removed CTA, zero mailto, zero forbidden acronym
+    expect(screen.queryByTestId('hero-monogram')).not.toBeInTheDocument();
     expect(document.querySelectorAll('img[src*="avatar"]')).toHaveLength(0);
     expect(screen.getByTestId('hero-headline')).toHaveTextContent(
       '随着工具不断变化，模型越来越强，理解用户、审美交互与综合决策，仍是设计师的核心专业优势。',
@@ -79,9 +79,18 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(screen.queryByTestId('stamp-floating-pill')).not.toBeInTheDocument();
     expect(document.querySelectorAll('[data-testid^="social-link-"]')).toHaveLength(0);
 
-    // M3 4 real experiences; ONLY Baichuan renders story-aside; 36kr uses 官网 not 管网
+    // M3 4 real experiences; Baichuan has 4 structured highlight lines + story-aside; 36kr uses 官网 not 管网
     const storySection = screen.getByTestId('section-story');
     expect(storySection.querySelector('ul')).toBeNull();
+    const baichuanHighlights = screen.getByTestId('story-highlights-exp-baichuan');
+    const baichuanItems = within(baichuanHighlights).getAllByRole('listitem');
+    expect(baichuanItems).toHaveLength(4);
+    expect(baichuanItems[0]).toHaveTextContent(
+      '根据「陪伴 AI（AI 家庭医生 / AI 随访医助 / AI 健管医生）」展开，负责从临床场景产品设计、医疗 Bot 搭建与调优、底层业务平台演进，到多渠道交付运营与质量保障的完整闭环。',
+    );
+    expect(baichuanItems[1]).toHaveTextContent('负责大模型 ToB 商业化平台、内部效率产品。');
+    expect(baichuanItems[2]).toHaveTextContent('负责百小医 PC 端家庭医生。');
+    expect(baichuanItems[3]).toHaveTextContent('主导从 0 到 1 的交互架构与视觉体验落地。');
     expect(screen.getByTestId('story-aside-exp-baichuan')).toHaveTextContent('全栈设计师');
     expect(screen.queryByTestId('story-aside-exp-huatu')).not.toBeInTheDocument();
     expect(screen.queryByTestId('story-aside-exp-36kr')).not.toBeInTheDocument();
@@ -102,6 +111,9 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(screen.getByTestId('hero-headline')).toHaveTextContent(
       '随着工具不断变化，模型越来越强，理解用户、审美交互与综合决策，仍是设计师的核心专业优势。',
     );
+    expect(
+      within(screen.getByTestId('story-highlights-exp-baichuan')).getAllByRole('listitem'),
+    ).toHaveLength(4);
     expect(document.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
   });
 

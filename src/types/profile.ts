@@ -159,6 +159,8 @@ export interface ExperienceItem {
   organization: string;
   role: string;
   summary: string;
+  /** 可选结构化分行工作内容清单（存在时优先按序号分行展示） */
+  highlights?: string[];
   url?: string;
   storyAside?: string;
   tapback?: {

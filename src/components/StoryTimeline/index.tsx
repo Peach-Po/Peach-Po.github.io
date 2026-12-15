@@ -21,6 +21,51 @@ function getTapbackClass(accent: AccentToken): string {
   }
 }
 
+function renderExperienceBody(
+  exp: ExperienceItem,
+  variant: 'story' | 'brief' | 'bubble',
+) {
+  const validHighlights = (exp.highlights ?? []).filter((item) => item.trim().length > 0);
+  if (validHighlights.length > 0) {
+    const listClass =
+      variant === 'brief'
+        ? styles.briefHighlightList
+        : variant === 'bubble'
+          ? styles.bubbleHighlightList
+          : styles.highlightList;
+    return (
+      <div
+        role="list"
+        className={listClass}
+        data-testid={`story-highlights-${exp.id}`}
+      >
+        {validHighlights.map((item, idx) => (
+          <div key={idx} role="listitem" className={styles.highlightRow}>
+            <span className={styles.highlightNum} aria-hidden="true">
+              {String(idx + 1).padStart(2, '0')}
+            </span>
+            <span
+              className={
+                variant === 'brief' ? styles.briefHighlightText : styles.highlightText
+              }
+            >
+              {item}
+            </span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (variant === 'brief') {
+    return <p className={styles.resumeSummary}>{exp.summary}</p>;
+  }
+  if (variant === 'bubble') {
+    return <p className={styles.bubbleSub}>{exp.summary}</p>;
+  }
+  return <p className={styles.fullSummary}>{exp.summary}</p>;
+}
+
 export function StoryTimeline({
   experiences,
   mode,
@@ -79,7 +124,7 @@ export function StoryTimeline({
                   )}{' '}
                   <span className={styles.resumeRoleSub}>· {exp.role}</span>
                 </div>
-                <p className={styles.resumeSummary}>{exp.summary}</p>
+                {renderExperienceBody(exp, 'brief')}
               </div>
             </div>
           ))}
@@ -115,7 +160,7 @@ export function StoryTimeline({
                 </div>
 
                 <div className={styles.fullRowRight}>
-                  <p className={styles.fullSummary}>{exp.summary}</p>
+                  {renderExperienceBody(exp, 'story')}
                   {hasAside ? (
                     <blockquote
                       className={styles.storyAsideBox}
@@ -168,7 +213,7 @@ export function StoryTimeline({
                         >
                           “{exp.storyAside}”
                         </p>
-                        <p className={styles.bubbleSub}>{exp.summary}</p>
+                        {renderExperienceBody(exp, 'bubble')}
                       </>
                     ) : (
                       <p className={styles.bubbleQuote}>{exp.summary}</p>
