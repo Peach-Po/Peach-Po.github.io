@@ -15,180 +15,45 @@
   padding-top: 20px;
 }
 
-/* 60fps Monochrome Optical Dust & Shutter Ripple Canvas (sits above transparent portrait bg, below UI tracks) */
+/* 60fps Monochrome Optical Dust & Shutter Ripple Canvas */
 .opticalCanvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 2;
+  z-index: 1;
   display: block;
 }
 
-/* 60fps GPU-composited Ivory Halo Spotlight (screen-blended at z-index 2 so zero dark portrait box ever appears) */
+/* 60fps GPU-composited Ivory Halo Spotlight (pointer-events: none; driven by --spot-x / --spot-y) */
 .spotlightLayer {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 2;
-  mix-blend-mode: screen;
+  z-index: 1;
   opacity: var(--spot-active, 0);
   transition: opacity 320ms var(--ease-editorial);
   background-image: radial-gradient(
-    520px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(244, 241, 234, 0.08) 0%,
-    rgba(244, 241, 234, 0.024) 42%,
+    540px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(244, 241, 234, 0.085) 0%,
+    rgba(244, 241, 234, 0.025) 40%,
     transparent 72%
   );
 }
 
 .darkroomStage[data-stage-mode='portrait'] .spotlightLayer {
   background-image: radial-gradient(
-    560px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    rgba(248, 246, 241, 0.095) 0%,
-    rgba(244, 241, 234, 0.028) 44%,
+    620px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(248, 246, 241, 0.115) 0%,
+    rgba(244, 241, 234, 0.035) 42%,
     transparent 74%
   );
 }
 
-/* Sculpted Dual-Layer Editorial Cursor (5px warm pearl core + inertial 24px/42px glass ring / frosted micro-pill) */
-.cursorCore {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #f8f6f1;
-  box-shadow: 0 0 8px rgba(248, 246, 241, 0.45);
-  pointer-events: none;
-  z-index: 16;
-  opacity: 0;
-  will-change: transform, opacity, width, height;
-  transition:
-    opacity 160ms var(--ease-editorial),
-    width 180ms var(--ease-editorial),
-    height 180ms var(--ease-editorial);
-}
-
-.cursorCore[data-cursor-mode='default'] {
-  opacity: 1;
-  width: 5px;
-  height: 5px;
-}
-
-.cursorCore[data-cursor-mode='portrait'] {
-  opacity: 0.72;
-  width: 4px;
-  height: 4px;
-}
-
-.cursorCore[data-cursor-mode='card'],
-.cursorCore[data-cursor-mode='cta'] {
-  opacity: 0;
-}
-
-.cursorReticle {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 1px solid rgba(248, 246, 241, 0.46);
-  background: rgba(248, 246, 241, 0.02);
-  box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.08);
-  pointer-events: none;
-  z-index: 15;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  will-change: transform, width, height, opacity;
-  transition:
-    width 220ms var(--ease-editorial),
-    height 220ms var(--ease-editorial),
-    padding 220ms var(--ease-editorial),
-    border-color 220ms var(--ease-editorial),
-    background-color 220ms var(--ease-editorial),
-    opacity 200ms var(--ease-editorial),
-    box-shadow 220ms var(--ease-editorial);
-}
-
-.cursorReticle[data-cursor-mode='default'] {
-  opacity: 1;
-  width: 24px;
-  height: 24px;
-  border-color: rgba(248, 246, 241, 0.46);
-  background: rgba(248, 246, 241, 0.02);
-  box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.08);
-}
-
-.cursorReticle[data-cursor-mode='portrait'] {
-  opacity: 1;
-  width: 42px;
-  height: 42px;
-  border-color: rgba(246, 239, 224, 0.44);
-  background: rgba(248, 246, 241, 0.035);
-  box-shadow:
-    0 0 18px rgba(246, 239, 224, 0.14),
-    inset 0 0 10px rgba(255, 255, 255, 0.07);
-}
-
-.cursorReticle[data-cursor-mode='card'] {
-  opacity: 1;
-  width: auto;
-  min-width: 66px;
-  height: 25px;
-  padding: 0 11px;
-  border-radius: 999px;
-  border-color: rgba(255, 255, 255, 0.94);
-  background: rgba(248, 246, 241, 0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #09090b;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.36);
-}
-
-.cursorReticle[data-cursor-mode='cta'] {
-  opacity: 1;
-  width: 32px;
-  height: 32px;
-  border-color: rgba(248, 246, 241, 0.78);
-  background: rgba(248, 246, 241, 0.05);
-  box-shadow: 0 0 14px rgba(248, 246, 241, 0.14);
-}
-
-.cursorReticle[data-pressed='true'] {
-  width: 20px;
-  height: 20px;
-  border-color: rgba(255, 255, 255, 0.9);
-}
-
-.cursorReticle[data-cursor-mode='cta'][data-pressed='true'] {
-  width: 26px;
-  height: 26px;
-}
-
-.reticleLabel {
-  display: none;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: #09090b;
-  white-space: nowrap;
-  line-height: 1;
-}
-
-.cursorReticle[data-cursor-mode='card'] .reticleLabel {
-  display: inline;
-}
-
 .mastheadWrap {
   position: relative;
-  z-index: 3;
+  z-index: 2;
   max-width: 1440px;
   margin: 0 auto;
   padding: 0 48px;
@@ -253,10 +118,11 @@
   }
 }
 
-/* Editorial Magazine Stage (no z-index here so portraitFrame z-index:1 blends cleanly under spotlightLayer z-index:2):
+/* Editorial Magazine Stage:
    1440px -> 48 | leftCol 374 | +10px box gap (+56px to silhouette) | portrait 576×590 centered | +64px gap | rightCol 320 | 48 */
 .sanctuaryGrid {
   position: relative;
+  z-index: 2;
   max-width: 1440px;
   margin: 0 auto;
   padding: 0 48px;
@@ -269,7 +135,7 @@
 /* Left Track */
 .leftCol {
   position: relative;
-  z-index: 3;
+  z-index: 2;
   width: 374px;
   max-width: 374px;
   flex-shrink: 0;
@@ -632,7 +498,6 @@
   width: 576px;
   height: 590px;
   z-index: 1;
-  mix-blend-mode: lighten;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -646,31 +511,32 @@
   object-fit: contain;
   object-position: center bottom;
   display: block;
-  /* Lossless CSS edge feather + lighten blend (preserves crisp original WebP, zero dark box seam) */
+  mix-blend-mode: lighten;
+  /* Soft 14% outer-edge feathering seamlessly into #08080A darkroom */
   -webkit-mask-image: linear-gradient(
       to bottom,
       transparent 0%,
-      #000 10%,
-      #000 84%,
+      #000 12%,
+      #000 86%,
       transparent 100%
     ),
-    radial-gradient(ellipse 50% 56% at 50% 58%, #000 62%, transparent 98%);
+    linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(
       to bottom,
       transparent 0%,
-      #000 10%,
-      #000 84%,
+      #000 12%,
+      #000 86%,
       transparent 100%
     ),
-    radial-gradient(ellipse 50% 56% at 50% 58%, #000 62%, transparent 98%);
+    linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
   mask-composite: intersect;
 }
 
-/* Right Track: Slices 2 & 3 + NEXT Showcase Card */
+/* Right Track: Slices 2 & 3 + 3D Page Peel */
 .rightCol {
   position: relative;
-  z-index: 3;
+  z-index: 2;
   width: 320px;
   max-width: 320px;
   flex-shrink: 0;
@@ -1729,19 +1595,15 @@
   }
 }
 
-/* Touch/coarse pointer & reduced-motion degradation: zero reticle/canvas cost, preserve static card tilts */
+/* Touch/coarse pointer & reduced-motion degradation: zero canvas cost, preserve static card tilts */
 @media (pointer: coarse) {
-  .cursorCore,
-  .cursorReticle,
   .opticalCanvas {
     display: none !important;
   }
 }
 
-/* Reduced motion disables parallax, 3D tilt, canvas & reticle while strictly preserving static collage card tilts */
+/* Reduced motion disables parallax, 3D tilt & canvas while strictly preserving static collage card tilts */
 @media (prefers-reduced-motion: reduce) {
-  .cursorCore,
-  .cursorReticle,
   .opticalCanvas {
     display: none !important;
   }
@@ -1769,8 +1631,6 @@
   }
 }
 
-:global(html[data-reduced-motion='true']) .cursorCore,
-:global(html[data-reduced-motion='true']) .cursorReticle,
 :global(html[data-reduced-motion='true']) .opticalCanvas {
   display: none !important;
 }

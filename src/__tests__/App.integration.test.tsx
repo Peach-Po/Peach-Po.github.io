@@ -26,9 +26,8 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(screen.getByTestId('mode-switcher-thumb')).toHaveAttribute('data-mode', 'story');
     expect(screen.getByTestId('hero-spotlight')).toBeInTheDocument();
     expect(screen.getByTestId('hero-optical-canvas')).toBeInTheDocument();
-    expect(screen.getByTestId('hero-cursor-core')).toBeInTheDocument();
-    expect(screen.getByTestId('hero-cursor-reticle')).toBeInTheDocument();
-    expect(screen.getByTestId('hero-cursor-reticle').querySelector('[class*="Tick"]')).toBeNull();
+    expect(screen.queryByTestId('hero-cursor-core')).toBeNull();
+    expect(screen.queryByTestId('hero-cursor-reticle')).toBeNull();
     expect(
       screen.getByTestId('hero-page-peel').querySelector('[class*="peelCorner"]'),
     ).not.toBeNull();

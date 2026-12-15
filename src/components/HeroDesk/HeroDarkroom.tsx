@@ -41,9 +41,6 @@ export function HeroDarkroom({
   const flagship = visibility.flagshipProject;
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const coreRef = useRef<HTMLDivElement | null>(null);
-  const reticleRef = useRef<HTMLDivElement | null>(null);
-  const reticleLabelRef = useRef<HTMLSpanElement | null>(null);
   const mastheadRef = useRef<HTMLDivElement | null>(null);
   const portraitRef = useRef<HTMLDivElement | null>(null);
 
@@ -51,9 +48,6 @@ export function HeroDarkroom({
     {
       stageRef: darkroomRef,
       canvasRef,
-      coreRef,
-      reticleRef,
-      reticleLabelRef,
       mastheadRef,
       portraitRef,
     },
@@ -95,24 +89,6 @@ export function HeroDarkroom({
         aria-hidden="true"
       />
 
-      {/* Sculpted Dual-Layer Editorial Cursor (5px pearl core + inertial 24px/42px optical glass ring / micro-pill) */}
-      <div
-        ref={coreRef}
-        className={styles.cursorCore}
-        data-testid="hero-cursor-core"
-        data-cursor-mode="idle"
-        aria-hidden="true"
-      />
-      <div
-        ref={reticleRef}
-        className={styles.cursorReticle}
-        data-testid="hero-cursor-reticle"
-        data-cursor-mode="idle"
-        aria-hidden="true"
-      >
-        <span ref={reticleLabelRef} className={styles.reticleLabel} />
-      </div>
-
       {/* Editorial Issue Eyebrow + Giant Bold Serif Masthead */}
       <div className={styles.mastheadWrap}>
         <div className={styles.eyebrowStrip} data-testid="hero-eyebrow-strip">
@@ -152,7 +128,6 @@ export function HeroDarkroom({
             className={styles.sliceZaiBtn}
             data-testid="hero-slice-zai"
             data-hero-card="dark"
-            data-cursor-label="VIEW ↗"
             onClick={() => scrollToTarget('project-medical-model-derivative', 'work')}
             onPointerEnter={zaiTilt.onPointerEnter}
             onPointerMove={zaiTilt.onPointerMove}
@@ -305,7 +280,6 @@ export function HeroDarkroom({
               className={styles.sliceTasteBtn}
               data-testid="hero-slice-taste"
               data-hero-card="light"
-              data-cursor-label="VIEW ↗"
               onClick={() => scrollToTarget('assets', 'work')}
               onPointerEnter={tasteTilt.onPointerEnter}
               onPointerMove={tasteTilt.onPointerMove}
@@ -326,7 +300,6 @@ export function HeroDarkroom({
               className={styles.sliceCodeBtn}
               data-testid="hero-slice-vibecoding"
               data-hero-card="dark"
-              data-cursor-label="VIEW ↗"
               onClick={() => scrollToTarget('story', 'work')}
               onPointerEnter={codeTilt.onPointerEnter}
               onPointerMove={codeTilt.onPointerMove}
@@ -355,7 +328,6 @@ export function HeroDarkroom({
             className={styles.pagePeelBtn}
             data-testid="hero-page-peel"
             data-hero-card="light"
-            data-cursor-label="OPEN ↓"
             onClick={() => scrollToTarget('work')}
             onPointerEnter={peelTilt.onPointerEnter}
             onPointerMove={peelTilt.onPointerMove}

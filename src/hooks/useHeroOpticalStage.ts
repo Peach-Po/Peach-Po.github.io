@@ -22,9 +22,6 @@ interface ShutterRipple {
 export interface HeroOpticalStageRefs {
   stageRef: RefObject<HTMLDivElement>;
   canvasRef: RefObject<HTMLCanvasElement>;
-  coreRef: RefObject<HTMLDivElement>;
-  reticleRef: RefObject<HTMLDivElement>;
-  reticleLabelRef: RefObject<HTMLSpanElement>;
   mastheadRef: RefObject<HTMLDivElement>;
   portraitRef: RefObject<HTMLDivElement>;
 }
@@ -69,9 +66,9 @@ function seedParticles(w: number, h: number): OpticalParticle[] {
 }
 
 /**
- * Unified 60fps Monochrome Optical Stage engine (Wave 12 VHC-W12-01..05).
- * Drives inertial reticle, contextual morphing, masthead silver sheen,
- * monochrome optical dust canvas, and dual-ring shutter ripples via single rAF.
+ * Unified 60fps Monochrome Optical Stage engine (Wave 12 / 12.2).
+ * Drives ambient ivory spotlight, masthead silver sheen, monochrome optical dust canvas,
+ * bounded parallax, and dual-ring shutter ripples via single rAF (preserves native pointer).
  * Auto-sleeps (cancels rAF) when offscreen, hidden, or idle > 2200ms (zero idle CPU).
  */
 export function useHeroOpticalStage(
@@ -81,21 +78,16 @@ export function useHeroOpticalStage(
   useEffect(() => {
     const stageEl = refs.stageRef.current;
     const canvasEl = refs.canvasRef.current;
-    const coreEl = refs.coreRef.current;
-    const reticleEl = refs.reticleRef.current;
-    const reticleLabelEl = refs.reticleLabelRef.current;
     const mastheadEl = refs.mastheadRef.current;
     const portraitEl = refs.portraitRef.current;
 
-    if (!stageEl || !canvasEl || !reticleEl) return undefined;
+    if (!stageEl || !canvasEl) return undefined;
 
     if (reducedMotion || !isFinePointer()) {
       stageEl.style.setProperty('--spot-active', '0');
       stageEl.style.setProperty('--par-x', '0px');
       stageEl.style.setProperty('--par-y', '0px');
       stageEl.setAttribute('data-stage-mode', 'idle');
-      reticleEl.setAttribute('data-cursor-mode', 'idle');
-      coreEl?.setAttribute('data-cursor-mode', 'idle');
       canvasEl.setAttribute('data-raf-active', 'false');
       if (mastheadEl) {
         mastheadEl.setAttribute('data-sheen-active', 'false');
@@ -121,24 +113,15 @@ export function useHeroOpticalStage(
 
     let tx = 0;
     let ty = 0;
-    let cx = 0;
-    let cy = 0;
     let rx = 0;
     let ry = 0;
-    let hasInitCursor = false;
+    let hasInitPointer = false;
     let currentMode = 'idle';
-    let currentLabel = '';
 
-    const setReticleMode = (mode: string, label = '') => {
+    const setStageMode = (mode: string) => {
       if (currentMode !== mode) {
         currentMode = mode;
-        reticleEl.setAttribute('data-cursor-mode', mode);
-        coreEl?.setAttribute('data-cursor-mode', mode);
         stageEl.setAttribute('data-stage-mode', mode);
-      }
-      if (reticleLabelEl && currentLabel !== label) {
-        currentLabel = label;
-        reticleLabelEl.textContent = label;
       }
     };
 
@@ -292,21 +275,10 @@ export function useHeroOpticalStage(
         return;
       }
 
-      const cdx = tx - cx;
-      const cdy = ty - cy;
-      const coreSettled = Math.abs(cdx) < 0.15 && Math.abs(cdy) < 0.15;
-      if (coreSettled) {
-        cx = tx;
-        cy = ty;
-      } else {
-        cx += cdx * 0.56;
-        cy += cdy * 0.56;
-      }
-
       const dx = tx - rx;
       const dy = ty - ry;
-      const reticleSettled = Math.abs(dx) < 0.15 && Math.abs(dy) < 0.15;
-      if (reticleSettled) {
+      const spotSettled = Math.abs(dx) < 0.15 && Math.abs(dy) < 0.15;
+      if (spotSettled) {
         rx = tx;
         ry = ty;
       } else {
@@ -314,11 +286,7 @@ export function useHeroOpticalStage(
         ry += dy * 0.16;
       }
 
-      if (hasInitCursor) {
-        if (coreEl) {
-          coreEl.style.transform = `translate3d(${cx.toFixed(2)}px, ${cy.toFixed(2)}px, 0) translate(-50%, -50%)`;
-        }
-        reticleEl.style.transform = `translate3d(${rx.toFixed(2)}px, ${ry.toFixed(2)}px, 0) translate(-50%, -50%)`;
+      if (hasInitPointer) {
         stageEl.style.setProperty('--spot-x', `${Math.round(rx)}px`);
         stageEl.style.setProperty('--spot-y', `${Math.round(ry)}px`);
       }
@@ -326,7 +294,7 @@ export function useHeroOpticalStage(
       drawCanvas(now);
 
       const idleElapsed = now - lastActivity;
-      if (idleElapsed > IDLE_SLEEP_MS && coreSettled && reticleSettled && ripples.length === 0) {
+      if (idleElapsed > IDLE_SLEEP_MS && spotSettled && ripples.length === 0) {
         stopLoop();
         return;
       }
@@ -359,25 +327,15 @@ export function useHeroOpticalStage(
       const localX = event.clientX - stageRect.left;
       const localY = event.clientY - stageRect.top;
 
-      // Determine contextual cursor mode without blocking pointer events
+      // Determine contextual stage mode without overriding native cursor
       const targetEl = event.target instanceof Element ? event.target : null;
       const ctaEl = targetEl?.closest<HTMLElement>('[data-hero-cta]');
       const cardEl = targetEl?.closest<HTMLElement>('[data-hero-card]');
 
-      let nextTx = localX;
-      let nextTy = localY;
-
       if (ctaEl) {
-        const ctaRect = ctaEl.getBoundingClientRect();
-        const cx = ctaRect.left + ctaRect.width / 2 - stageRect.left;
-        const cy = ctaRect.top + ctaRect.height / 2 - stageRect.top;
-        // Softly attract reticle toward CTA center
-        nextTx = localX + (cx - localX) * 0.22;
-        nextTy = localY + (cy - localY) * 0.22;
-        setReticleMode('cta', '');
+        setStageMode('cta');
       } else if (cardEl) {
-        const label = cardEl.getAttribute('data-cursor-label') || 'VIEW ↗';
-        setReticleMode('card', label);
+        setStageMode('card');
       } else if (
         portraitRect &&
         event.clientX >= portraitRect.left + portraitRect.width * 0.1 &&
@@ -385,19 +343,17 @@ export function useHeroOpticalStage(
         event.clientY >= portraitRect.top + portraitRect.height * 0.05 &&
         event.clientY <= portraitRect.bottom
       ) {
-        setReticleMode('portrait', '');
+        setStageMode('portrait');
       } else {
-        setReticleMode('default', '');
+        setStageMode('default');
       }
 
-      tx = nextTx;
-      ty = nextTy;
-      if (!hasInitCursor) {
-        cx = tx;
-        cy = ty;
+      tx = localX;
+      ty = localY;
+      if (!hasInitPointer) {
         rx = tx;
         ry = ty;
-        hasInitCursor = true;
+        hasInitPointer = true;
       }
 
       // Strictly bounded parallax (|par-x| <= 4px, |par-y| <= 5px) -> zero portrait intrusion
@@ -425,7 +381,6 @@ export function useHeroOpticalStage(
       if (!stageRect) syncGeometry();
       if (!stageRect) return;
       lastActivity = performance.now();
-      reticleEl.setAttribute('data-pressed', 'true');
       const localX = event.clientX - stageRect.left;
       const localY = event.clientY - stageRect.top;
       ripples.push({ x: localX, y: localY, startTime: performance.now() });
@@ -433,15 +388,10 @@ export function useHeroOpticalStage(
       ensureLoop();
     };
 
-    const handlePointerUp = () => {
-      reticleEl.removeAttribute('data-pressed');
-    };
-
     const handlePointerLeave = () => {
       isPointerInside = false;
       invalidateRects();
-      reticleEl.removeAttribute('data-pressed');
-      setReticleMode('idle', '');
+      setStageMode('idle');
       stageEl.style.setProperty('--spot-active', '0');
       stageEl.style.setProperty('--par-x', '0px');
       stageEl.style.setProperty('--par-y', '0px');
@@ -467,7 +417,6 @@ export function useHeroOpticalStage(
     stageEl.addEventListener('pointerenter', handlePointerEnter, { passive: true });
     stageEl.addEventListener('pointermove', handlePointerMove, { passive: true });
     stageEl.addEventListener('pointerdown', handlePointerDown, { passive: true });
-    window.addEventListener('pointerup', handlePointerUp, { passive: true });
     stageEl.addEventListener('pointerleave', handlePointerLeave, { passive: true });
     window.addEventListener('resize', invalidateRects, { passive: true });
     window.addEventListener('scroll', invalidateRects, { passive: true });
@@ -506,7 +455,6 @@ export function useHeroOpticalStage(
       stageEl.removeEventListener('pointerenter', handlePointerEnter);
       stageEl.removeEventListener('pointermove', handlePointerMove);
       stageEl.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('pointerup', handlePointerUp);
       stageEl.removeEventListener('pointerleave', handlePointerLeave);
       window.removeEventListener('resize', invalidateRects);
       window.removeEventListener('scroll', invalidateRects);
@@ -514,7 +462,7 @@ export function useHeroOpticalStage(
       io?.disconnect();
       ro?.disconnect();
     };
-  }, [refs.stageRef, refs.canvasRef, refs.coreRef, refs.reticleRef, refs.reticleLabelRef, refs.mastheadRef, refs.portraitRef, reducedMotion]);
+  }, [refs.stageRef, refs.canvasRef, refs.mastheadRef, refs.portraitRef, reducedMotion]);
 }
 
 /**
