@@ -5,6 +5,7 @@ import {
   collectTextStrings,
   isSafeExternalUrl,
   isSafeUrl,
+  isValidObjectPosition,
   isValidPhoneWechat,
   scanForbiddenPlaceholders,
   validateProfile,
@@ -43,6 +44,11 @@ const WAVE4_DEMO_BLACKLIST = [
   'Axion',
   '/Users/',
   'wave5-intake',
+  'wave7-intake',
+  '01-overview.png',
+  '02-archive-import.png',
+  '03-motion-design.png',
+  '04-risk-and-cost.png',
 ];
 
 describe('validators: Wave 4 content integrity, blacklist & security allowlist', () => {
@@ -239,5 +245,53 @@ describe('validators: Wave 4 content integrity, blacklist & security allowlist',
     const hits = scanForbiddenPlaceholders(dirty);
     expect(hits.length).toBeGreaterThanOrEqual(2);
     expect(validateProfile(dirty).valid).toBe(false);
+  });
+
+  it('validates coverObjectPosition allowlist, cover dimensions and duplicate sheet ids (SEC-W7-01)', () => {
+    expect(isValidObjectPosition('top center')).toBe(true);
+    expect(isValidObjectPosition('50% 0%')).toBe(true);
+    expect(isValidObjectPosition('center')).toBe(true);
+    expect(isValidObjectPosition('left bottom')).toBe(true);
+
+    expect(isValidObjectPosition('')).toBe(false);
+    expect(isValidObjectPosition('top; background: url(evil)')).toBe(false);
+    expect(isValidObjectPosition('url(javascript:alert(1))')).toBe(false);
+    expect(isValidObjectPosition('expression(alert(1))')).toBe(false);
+
+    const p3 = siteProfile.projects[2]!;
+    const badPos = {
+      ...siteProfile,
+      projects: [
+        ...siteProfile.projects.slice(0, 2),
+        {
+          ...p3,
+          coverObjectPosition: 'top; opacity: 0',
+          coverNaturalWidth: -10,
+        },
+        siteProfile.projects[3]!,
+      ],
+    };
+    const posRes = validateProfile(badPos);
+    expect(posRes.valid).toBe(false);
+    expect(posRes.errors.some((e) => e.includes('invalid coverObjectPosition'))).toBe(true);
+    expect(posRes.errors.some((e) => e.includes('invalid coverNaturalWidth'))).toBe(true);
+
+    const p1 = siteProfile.projects[0]!;
+    const dupSheet = {
+      ...siteProfile,
+      projects: [
+        {
+          ...p1,
+          secondaryGallery: {
+            ...p1.secondaryGallery!,
+            sheets: [p1.secondaryGallery!.sheets[0]!, p1.secondaryGallery!.sheets[0]!],
+          },
+        },
+        ...siteProfile.projects.slice(1),
+      ],
+    };
+    const dupRes = validateProfile(dupSheet);
+    expect(dupRes.valid).toBe(false);
+    expect(dupRes.errors.some((e) => e.includes('duplicate secondaryGallery sheet id'))).toBe(true);
   });
 });

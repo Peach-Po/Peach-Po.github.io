@@ -7,7 +7,6 @@ import { useDeskStamps } from './hooks/useDeskStamps';
 import { useViewMode } from './hooks/useViewMode';
 import type {
   DesignAssetsTab,
-  GalleryModalPayload,
   ProjectItem,
   SiteProfile,
 } from './types/profile';
@@ -49,7 +48,7 @@ export function App({ profile = defaultProfile }: AppProps) {
   );
 
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
-  const [activeGallery, setActiveGallery] = useState<GalleryModalPayload | null>(null);
+  const [activeGalleryId, setActiveGalleryId] = useState<string | null>(null);
   const [activeAssetsTab, setActiveAssetsTab] = useState<DesignAssetsTab | null>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const lastGalleryTriggerRef = useRef<HTMLElement | null>(null);
@@ -71,7 +70,7 @@ export function App({ profile = defaultProfile }: AppProps) {
       if (triggerEl) {
         lastTriggerRef.current = triggerEl;
       }
-      setActiveGallery(null);
+      setActiveGalleryId(null);
       setActiveAssetsTab(null);
       setActiveProject(project);
     },
@@ -87,23 +86,24 @@ export function App({ profile = defaultProfile }: AppProps) {
   }, []);
 
   const handleOpenGallery = useCallback(
-    (payload: GalleryModalPayload, triggerEl?: HTMLElement | null) => {
-      if (payload.sheets.length === 0) return;
+    (galleryId: string, triggerEl?: HTMLElement | null) => {
+      const exists = visibility.galleryRegistry.some((g) => g.id === galleryId);
+      if (!exists) return;
       if (triggerEl) {
         lastGalleryTriggerRef.current = triggerEl;
       }
       setActiveProject(null);
       setActiveAssetsTab(null);
-      setActiveGallery(payload);
+      setActiveGalleryId(galleryId);
     },
-    [],
+    [visibility.galleryRegistry],
   );
 
   const handleCloseGallery = useCallback(() => {
-    setActiveGallery(null);
+    setActiveGalleryId(null);
     const trigger = lastGalleryTriggerRef.current;
-    if (trigger && typeof trigger.focus === 'function') {
-      window.setTimeout(() => trigger.focus(), 0);
+    if (trigger && trigger.isConnected && typeof trigger.focus === 'function') {
+      trigger.focus();
     }
   }, []);
 
@@ -114,7 +114,7 @@ export function App({ profile = defaultProfile }: AppProps) {
         lastAssetsTriggerRef.current = triggerEl;
       }
       setActiveProject(null);
-      setActiveGallery(null);
+      setActiveGalleryId(null);
       setActiveAssetsTab(tab);
     },
     [visibility.showDesignAssets],
@@ -258,8 +258,12 @@ export function App({ profile = defaultProfile }: AppProps) {
       />
 
       <PortfolioGalleryModal
-        gallery={activeGallery}
+        galleries={visibility.galleryRegistry}
+        activeGalleryId={activeGalleryId}
+        brandMark={profile.identity.monogram || 'CL'}
+        authorName={profile.identity.name}
         reducedMotion={reducedMotion}
+        onSelectGallery={setActiveGalleryId}
         onClose={handleCloseGallery}
       />
 

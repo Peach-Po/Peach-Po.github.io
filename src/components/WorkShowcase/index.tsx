@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { GalleryModalPayload, ProjectItem, ViewMode } from '../../types/profile';
+import type { ProjectItem, ViewMode } from '../../types/profile';
 import { ProjectCard } from './ProjectCard';
 import { YearRuler } from './YearRuler';
 import styles from './WorkShowcase.module.css';
@@ -10,7 +10,7 @@ interface WorkShowcaseProps {
   mode: ViewMode;
   reducedMotion: boolean;
   onOpenProject: (project: ProjectItem, triggerEl: HTMLElement | null) => void;
-  onOpenGallery: (payload: GalleryModalPayload, triggerEl: HTMLElement | null) => void;
+  onOpenGallery: (galleryId: string, triggerEl: HTMLElement | null) => void;
 }
 
 export function WorkShowcase({

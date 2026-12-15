@@ -1,13 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUp, X } from 'lucide-react';
-import type { GalleryModalPayload } from '../../types/profile';
-import { isValidGallerySheet } from '../../data/validators';
+import { ArrowUpRight, ChevronLeft, ChevronRight, ChevronUp, List, X } from 'lucide-react';
+import type { LightboxGalleryEntry } from '../../types/profile';
+import { isSafeExternalUrl, isValidGallerySheet } from '../../data/validators';
 import styles from './PortfolioGalleryModal.module.css';
 
-interface PortfolioGalleryModalProps {
-  gallery: GalleryModalPayload | null;
+export interface PortfolioGalleryModalProps {
+  galleries: LightboxGalleryEntry[];
+  activeGalleryId: string | null;
+  brandMark?: string;
+  authorName?: string;
   reducedMotion: boolean;
+  onSelectGallery: (galleryId: string) => void;
   onClose: () => void;
 }
 
@@ -15,44 +19,106 @@ const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function PortfolioGalleryModal({
-  gallery,
+  galleries,
+  activeGalleryId,
+  brandMark = 'CL',
+  authorName,
   reducedMotion,
+  onSelectGallery,
   onClose,
 }: PortfolioGalleryModalProps) {
-  const sheets = useMemo(
-    () => (gallery ? gallery.sheets.filter(isValidGallerySheet) : []),
-    [gallery],
+  const activeGalleryIndex = useMemo(
+    () => (activeGalleryId ? galleries.findIndex((g) => g.id === activeGalleryId) : -1),
+    [galleries, activeGalleryId],
   );
-  const isOpen = Boolean(gallery && sheets.length > 0);
+  const activeGallery = activeGalleryIndex >= 0 ? galleries[activeGalleryIndex] ?? null : null;
+
+  const sheets = useMemo(
+    () => (activeGallery ? activeGallery.sheets.filter(isValidGallerySheet) : []),
+    [activeGallery],
+  );
+  const isOpen = Boolean(activeGallery && sheets.length > 0);
+  const canSwitchGallery = galleries.length > 1;
+  const safeExternalUrl =
+    activeGallery && isSafeExternalUrl(activeGallery.externalUrl)
+      ? activeGallery.externalUrl.trim()
+      : undefined;
 
   const [activeSheetId, setActiveSheetId] = useState<string>('');
+  const [tocOpen, setTocOpen] = useState<boolean>(false);
+
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const sheetRefs = useRef<Record<string, HTMLElement | null>>({});
+  const programmaticScrollUntilRef = useRef<number>(0);
 
-  useEffect(() => {
-    if (isOpen && sheets[0]) {
-      setActiveSheetId(sheets[0].id);
-      if (scrollContainerRef.current) {
-        scrollContainerRef.current.scrollTop = 0;
+  const stepGallery = useCallback(
+    (delta: -1 | 1) => {
+      if (galleries.length <= 1 || activeGalleryIndex < 0) return;
+      const nextIndex = (activeGalleryIndex + delta + galleries.length) % galleries.length;
+      const nextEntry = galleries[nextIndex];
+      if (nextEntry) {
+        setTocOpen(false);
+        const scroller = scrollContainerRef.current;
+        if (scroller) {
+          if (typeof scroller.scrollTo === 'function') {
+            scroller.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+          }
+          scroller.scrollTop = 0;
+        }
+        onSelectGallery(nextEntry.id);
       }
-    }
-  }, [isOpen, sheets]);
+    },
+    [galleries, activeGalleryIndex, onSelectGallery],
+  );
 
-  // Body scroll lock, initial focus, Escape close & lightweight Focus Trap
+  // Reset scroll (cancelling any in-flight smooth scroll), active sheet & TOC whenever gallery changes
+  useEffect(() => {
+    if (!isOpen || !sheets[0]) return;
+    setActiveSheetId(sheets[0].id);
+    setTocOpen(false);
+    sheetRefs.current = {};
+    const scroller = scrollContainerRef.current;
+    if (scroller) {
+      if (typeof scroller.scrollTo === 'function') {
+        scroller.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      }
+      scroller.scrollTop = 0;
+    }
+  }, [isOpen, activeGalleryId, sheets]);
+
+  // Body scroll lock & initial focus when Lightbox opens
   useEffect(() => {
     if (!isOpen) return undefined;
-
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     closeBtnRef.current?.focus();
 
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isOpen]);
+
+  // Keyboard navigation strictly isolated to open state (never intercepts TopNav when closed)
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
+        setTocOpen(false);
         onClose();
         return;
+      }
+
+      if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && canSwitchGallery) {
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && activeTag !== 'SELECT') {
+          event.preventDefault();
+          stepGallery(event.key === 'ArrowRight' ? 1 : -1);
+          return;
+        }
       }
 
       if (event.key === 'Tab' && dialogRef.current) {
@@ -77,12 +143,11 @@ export function PortfolioGalleryModal({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, canSwitchGallery, stepGallery, onClose]);
 
-  // Observe visible sheet in scroll container to highlight active chapter pill
+  // Observe visible sheet in scroll container to sync real-time progress
   useEffect(() => {
     if (!isOpen || typeof IntersectionObserver !== 'function') return undefined;
     const root = scrollContainerRef.current;
@@ -90,6 +155,7 @@ export function PortfolioGalleryModal({
 
     const observer = new IntersectionObserver(
       (entries) => {
+        if (Date.now() < programmaticScrollUntilRef.current) return;
         for (const entry of entries) {
           if (entry.isIntersecting) {
             const id = entry.target.getAttribute('data-sheet-id');
@@ -101,7 +167,7 @@ export function PortfolioGalleryModal({
       },
       {
         root,
-        rootMargin: '-20% 0px -65% 0px',
+        rootMargin: '-18% 0px -65% 0px',
         threshold: 0.01,
       },
     );
@@ -112,22 +178,41 @@ export function PortfolioGalleryModal({
     }
 
     return () => observer.disconnect();
-  }, [isOpen, sheets]);
+  }, [isOpen, activeGalleryId, sheets]);
 
-  if (!isOpen || !gallery || typeof document === 'undefined') {
+  if (!isOpen || !activeGallery || typeof document === 'undefined') {
     return null;
   }
 
+  const activeSheetIndex = Math.max(
+    0,
+    sheets.findIndex((s) => s.id === activeSheetId),
+  );
+  const currentSheet = sheets[activeSheetIndex] ?? sheets[0];
+  const currentNum = String(activeSheetIndex + 1).padStart(2, '0');
   const totalCount = String(sheets.length).padStart(2, '0');
+
   const lastRange = sheets[sheets.length - 1]?.pageRange ?? '';
   const pageCountMatch = lastRange.match(/P(\d+)\s*$/i);
   const totalPages = pageCountMatch ? Number(pageCountMatch[1]) : null;
-  const badgeText = gallery.subtitle
-    ? gallery.subtitle
-    : `${totalPages ? `${totalPages} 页 · ` : ''}${sheets.length} 卷高清`;
+  const countBadgeText = totalPages
+    ? `${totalPages} 页 · ${sheets.length} 卷高清`
+    : `${sheets.length} 页全链路图卷`;
+  const subtitleText = activeGallery.subtitle
+    ? authorName
+      ? `${authorName} · ${activeGallery.subtitle}`
+      : activeGallery.subtitle
+    : authorName
+      ? `${authorName} · ${countBadgeText}`
+      : countBadgeText;
+
+  const firstSheet = sheets[0];
+  const dimsSummary = firstSheet ? `${sheets.length}P · ${firstSheet.width}×${firstSheet.height}` : `${sheets.length}P`;
 
   const handleJumpToSheet = (sheetId: string) => {
+    programmaticScrollUntilRef.current = Date.now() + 550;
     setActiveSheetId(sheetId);
+    setTocOpen(false);
     const el = sheetRefs.current[sheetId];
     if (el && typeof el.scrollIntoView === 'function') {
       el.scrollIntoView({
@@ -139,8 +224,10 @@ export function PortfolioGalleryModal({
 
   const handleBackToTop = () => {
     if (sheets[0]) {
+      programmaticScrollUntilRef.current = Date.now() + 550;
       setActiveSheetId(sheets[0].id);
     }
+    setTocOpen(false);
     const scroller = scrollContainerRef.current;
     if (scroller && typeof scroller.scrollTo === 'function') {
       scroller.scrollTo({
@@ -154,7 +241,14 @@ export function PortfolioGalleryModal({
 
   const handleBackdropClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget) {
+      setTocOpen(false);
       onClose();
+    }
+  };
+
+  const handleCanvasClick = () => {
+    if (tocOpen) {
+      setTocOpen(false);
     }
   };
 
@@ -169,90 +263,68 @@ export function PortfolioGalleryModal({
       onClick={handleBackdropClick}
     >
       <div
+        key={activeGallery.id}
         ref={scrollContainerRef}
+        data-testid="lightbox-backdrop"
         className={styles.scrollContainer}
         onClick={handleBackdropClick}
       >
-        {/* Sticky Chapter Navigation Bar */}
-        <header className={styles.header}>
-          <div className={styles.headerTopRow}>
-            <div className={styles.titleGroup}>
-              <h2 id="portfolio-gallery-title" className={styles.title}>
-                {gallery.title}
-              </h2>
-              <span className={styles.badge}>{badgeText}</span>
-            </div>
+        <div className={styles.stageWrap} onClick={handleBackdropClick}>
+          <div className={styles.stageColumn}>
+            {/* Lightweight Floating Header aligned strictly with canvas */}
+            <header data-testid="lightbox-header" className={styles.floatingHeader}>
+              <div className={styles.identityGroup}>
+                <span className={styles.monogram} aria-hidden="true">
+                  {brandMark}
+                </span>
+                <div className={styles.titleBlock}>
+                  <div className={styles.titleRow}>
+                    <h2 id="portfolio-gallery-title" className={styles.title}>
+                      {activeGallery.title}
+                    </h2>
+                    <span className={styles.countBadge}>{countBadgeText}</span>
+                  </div>
+                  <p className={styles.subtitle}>{subtitleText}</p>
+                </div>
+              </div>
 
+              <div className={styles.metaGroup}>
+                {canSwitchGallery ? (
+                  <div className={styles.galleryIndicator} aria-label={`当前第 ${activeGalleryIndex + 1} 个展厅，共 ${galleries.length} 个`}>
+                    <span className={styles.galleryDots} aria-hidden="true">
+                      {galleries.map((g, idx) => (
+                        <span
+                          key={g.id}
+                          className={`${styles.galleryDot} ${
+                            idx === activeGalleryIndex ? styles.galleryDotActive : ''
+                          }`}
+                        />
+                      ))}
+                    </span>
+                    <span className={styles.galleryCountText}>
+                      {activeGalleryIndex + 1}/{galleries.length} 展厅
+                    </span>
+                  </div>
+                ) : null}
+
+                <span data-testid="lightbox-progress" className={styles.progressPill}>
+                  <span className={styles.progressNum}>
+                    {currentNum} / {totalCount}
+                  </span>
+                  {currentSheet ? (
+                    <span className={styles.progressLabel}>· {currentSheet.label}</span>
+                  ) : null}
+                </span>
+              </div>
+            </header>
+
+            {/* Seamless Vertical High-Res Artwork Canvas (zero redundant sheetHeader bars) */}
             <div
-              role="navigation"
-              className={styles.navDesktop}
-              aria-label="作品集章节导航"
-              data-testid="gallery-nav"
+              data-testid="lightbox-canvas"
+              className={styles.canvas}
+              onClick={handleCanvasClick}
             >
-              {sheets.map((sheet) => {
-                const isActive = activeSheetId === sheet.id;
-                return (
-                  <button
-                    key={sheet.id}
-                    type="button"
-                    data-testid={`gallery-anchor-${sheet.id}`}
-                    aria-current={isActive ? 'true' : undefined}
-                    className={`${styles.anchorBtn} ${isActive ? styles.anchorBtnActive : ''}`}
-                    onClick={() => handleJumpToSheet(sheet.id)}
-                  >
-                    {sheet.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className={styles.closeGroup}>
-              <span className={styles.escBadge} aria-hidden="true">
-                ESC
-              </span>
-              <button
-                ref={closeBtnRef}
-                type="button"
-                className={styles.closeBtn}
-                data-testid="gallery-close"
-                aria-label="关闭画册预览"
-                onClick={onClose}
-              >
-                <span>关闭</span>
-                <X size={16} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          {/* Mobile 2nd Row: Independently Scrollable Chapter Strip (zero viewport overflow) */}
-          <div
-            className={styles.navMobileRow}
-            role="navigation"
-            aria-label="移动端作品集章节导航"
-          >
-            {sheets.map((sheet) => {
-              const isActive = activeSheetId === sheet.id;
-              return (
-                <button
-                  key={`${sheet.id}-mobile`}
-                  type="button"
-                  aria-current={isActive ? 'true' : undefined}
-                  className={`${styles.anchorBtn} ${isActive ? styles.anchorBtnActive : ''}`}
-                  onClick={() => handleJumpToSheet(sheet.id)}
-                >
-                  {sheet.label}
-                </button>
-              );
-            })}
-          </div>
-        </header>
-
-        {/* Centered High-Res Scroll Canvas */}
-        <div className={styles.canvasWrap} onClick={handleBackdropClick}>
-          <div className={styles.canvas}>
-            {sheets.map((sheet, index) => {
-              const sheetNum = String(index + 1).padStart(2, '0');
-              return (
+              {sheets.map((sheet, index) => (
                 <section
                   key={sheet.id}
                   ref={(el) => {
@@ -262,48 +334,166 @@ export function PortfolioGalleryModal({
                   data-testid={`gallery-sheet-${sheet.id}`}
                   className={styles.sheetSection}
                 >
-                  <div className={styles.sheetHeader}>
-                    <span className={styles.sheetMeta}>
-                      {sheetNum} / {totalCount} · {sheet.label}
-                    </span>
-                    <span className={styles.sheetDims}>
-                      {sheet.width} × {sheet.height}
-                    </span>
-                  </div>
-
-                  <div className={styles.sheetFrame}>
-                    <img
-                      src={sheet.src}
-                      alt={
-                        sheet.caption
-                          ? `${gallery.title} ${sheet.pageRange}：${sheet.caption}`
-                          : `${gallery.title} ${sheet.label}`
-                      }
-                      width={sheet.width}
-                      height={sheet.height}
-                      loading={index === 0 ? 'eager' : 'lazy'}
-                      decoding={index === 0 ? 'sync' : 'async'}
-                      className={styles.sheetImg}
-                    />
-                  </div>
+                  <img
+                    src={sheet.src}
+                    alt={
+                      sheet.caption
+                        ? `${activeGallery.title} ${sheet.pageRange}：${sheet.caption}`
+                        : `${activeGallery.title} ${sheet.label}`
+                    }
+                    width={sheet.width}
+                    height={sheet.height}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    decoding={index === 0 ? 'sync' : 'async'}
+                    className={styles.sheetImg}
+                  />
                 </section>
-              );
-            })}
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Floating Back-to-Top Action */}
-      <button
-        type="button"
-        className={styles.backTopBtn}
-        data-testid="gallery-back-top"
-        aria-label="返回顶部"
-        onClick={handleBackToTop}
+      {/* Independent Top-Right Circular Close Button */}
+      <div className={styles.closeCluster}>
+        <button
+          ref={closeBtnRef}
+          type="button"
+          className={styles.closeBtn}
+          data-testid="gallery-close"
+          aria-label="关闭作品预览"
+          onClick={() => {
+            setTocOpen(false);
+            onClose();
+          }}
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
+        <span className={styles.escHint} aria-hidden="true">
+          ESC
+        </span>
+      </div>
+
+      {/* Single-DOM Responsive Action Rail (Desktop right floating rail / Mobile bottom pill dock) */}
+      <div
+        data-testid="lightbox-mobile-dock"
+        className={styles.actionDock}
+        aria-label="预览操作工具栏"
       >
-        <ArrowUp size={15} aria-hidden="true" />
-        <span>返回顶部</span>
-      </button>
+        {canSwitchGallery ? (
+          <button
+            type="button"
+            className={`${styles.edgeArrowBtn} ${styles.edgeArrowPrev}`}
+            data-testid="lightbox-prev-gallery"
+            aria-label="切换至上一个作品展厅"
+            onClick={() => stepGallery(-1)}
+          >
+            <span className={styles.edgeArrowCircle}>
+              <ChevronLeft size={20} aria-hidden="true" />
+            </span>
+            <span className={styles.edgeArrowCaption}>上一作品</span>
+          </button>
+        ) : null}
+
+        <button
+          type="button"
+          className={`${styles.railItem} ${styles.railTocBtn} ${tocOpen ? styles.railTocBtnActive : ''}`}
+          data-testid="lightbox-toc-toggle"
+          aria-expanded={tocOpen}
+          aria-controls="lightbox-toc-panel"
+          aria-label="展开或收起作品章节目录"
+          onClick={() => setTocOpen((prev) => !prev)}
+        >
+          <span className={`${styles.railCircle} ${styles.railCircleCobalt}`}>
+            <List size={18} aria-hidden="true" />
+          </span>
+          <span className={styles.railLabel}>目录</span>
+          <span className={styles.mobileTocCount} aria-hidden="true">
+            {currentNum}/{totalCount}
+          </span>
+        </button>
+
+        {safeExternalUrl ? (
+          <a
+            href={safeExternalUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${styles.railItem} ${styles.railExternalLink}`}
+            data-testid="lightbox-external-link"
+            aria-label={`在新标签页体验 ${activeGallery.title}`}
+          >
+            <span className={`${styles.railCircle} ${styles.railCircleEmerald}`}>
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </span>
+            <span className={styles.railLabel}>
+              {activeGallery.externalCtaLabel || '体验'} ↗
+            </span>
+          </a>
+        ) : null}
+
+        <button
+          type="button"
+          className={`${styles.railItem} ${styles.railTopBtn}`}
+          data-testid="lightbox-back-to-top"
+          aria-label="返回作品顶部"
+          onClick={handleBackToTop}
+        >
+          <span className={`${styles.railCircle} ${styles.railCircleDark}`}>
+            <ChevronUp size={18} aria-hidden="true" />
+          </span>
+          <span className={styles.railLabel}>顶部</span>
+        </button>
+
+        {canSwitchGallery ? (
+          <button
+            type="button"
+            className={`${styles.edgeArrowBtn} ${styles.edgeArrowNext}`}
+            data-testid="lightbox-next-gallery"
+            aria-label="切换至下一个作品展厅"
+            onClick={() => stepGallery(1)}
+          >
+            <span className={styles.edgeArrowCircle}>
+              <ChevronRight size={20} aria-hidden="true" />
+            </span>
+            <span className={styles.edgeArrowCaption}>下一作品</span>
+          </button>
+        ) : null}
+      </div>
+
+      {/* Chapter TOC Popover (Desktop) / Bottom Sheet (Mobile) — uses role="navigation", NEVER <nav> */}
+      {tocOpen ? (
+        <div
+          id="lightbox-toc-panel"
+          role="navigation"
+          aria-label="作品章节目录"
+          data-testid="lightbox-toc-panel"
+          className={styles.tocPanel}
+        >
+          <div className={styles.tocHandle} aria-hidden="true" />
+          <div className={styles.tocHeader}>
+            <span className={styles.tocTitle}>作品章节目录</span>
+            <span className={styles.tocMeta}>{dimsSummary}</span>
+          </div>
+          <div className={styles.tocList}>
+            {sheets.map((sheet) => {
+              const isActive = currentSheet?.id === sheet.id;
+              return (
+                <button
+                  key={sheet.id}
+                  type="button"
+                  data-testid={`gallery-anchor-${sheet.id}`}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`${styles.tocItem} ${isActive ? styles.tocItemActive : ''}`}
+                  onClick={() => handleJumpToSheet(sheet.id)}
+                >
+                  <span className={styles.tocItemLabel}>{sheet.label}</span>
+                  <span className={styles.tocItemRange}>{sheet.pageRange}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 

@@ -115,8 +115,14 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
       const coverLayer = screen.getByTestId(`project-hover-cover-${slug}`);
       const img = coverLayer.querySelector('img');
       expect(img).toBeInTheDocument();
-      expect(img).toHaveAttribute('width', '1920');
-      expect(img).toHaveAttribute('height', '1200');
+      if (slug === 'baichuan-commercialization') {
+        expect(img).toHaveAttribute('width', '3404');
+        expect(img).toHaveAttribute('height', '1918');
+        expect(img?.style.objectPosition).toBe('top center');
+      } else {
+        expect(img).toHaveAttribute('width', '1920');
+        expect(img).toHaveAttribute('height', '1200');
+      }
     }
 
     // Wave 5.2: every M2 card has exactly 2 non-overlapping tags
@@ -153,7 +159,7 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(0);
   });
 
-  it('opens PortfolioGalleryModal directly from Project #4 in both Story and Brief modes (0 CaseStudyDrawer) and closes via Esc/button/backdrop', async () => {
+  it('opens Behance Lightbox from Project #4 in both Story and Brief modes (0 external link, 0 fake social) and closes via Esc/button/backdrop', async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -168,21 +174,32 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(screen.queryByTestId('case-study-drawer')).not.toBeInTheDocument();
     expect(document.querySelectorAll('nav')).toHaveLength(1);
 
-    // 8 sheets (P01-P39) and 8 chapter anchors
+    // #4 has no externalUrl -> lightbox-external-link MUST be hidden
+    expect(screen.queryByTestId('lightbox-external-link')).not.toBeInTheDocument();
+
+    // 8 sheets (P01-P39) in seamless canvas & 8 anchors in TOC popover
     expect(modal).toHaveTextContent('39 页 · 8 卷高清');
     for (let i = 1; i <= 8; i++) {
       const id = `sheet-0${i}`;
-      expect(screen.getByTestId(`gallery-anchor-${id}`)).toBeInTheDocument();
       const sheet = screen.getByTestId(`gallery-sheet-${id}`);
       const img = sheet.querySelector('img');
       expect(img).toHaveAttribute('width', '1920');
       expect(img).toHaveAttribute('loading', i === 1 ? 'eager' : 'lazy');
     }
 
-    // Close via Escape
+    // Open TOC popover -> 8 anchors, still single <nav>
+    await user.click(screen.getByTestId('lightbox-toc-toggle'));
+    expect(screen.getByTestId('lightbox-toc-panel')).toBeInTheDocument();
+    expect(document.querySelectorAll('nav')).toHaveLength(1);
+    for (let i = 1; i <= 8; i++) {
+      expect(screen.getByTestId(`gallery-anchor-sheet-0${i}`)).toBeInTheDocument();
+    }
+
+    // Close via Escape & synchronously restore focus to trigger
     await user.keyboard('{Escape}');
     expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
     expect(document.body.style.overflow).not.toBe('hidden');
+    expect(document.activeElement).toBe(galleryCta);
 
     // Re-open and close via close button
     await user.click(galleryCta);
@@ -190,7 +207,7 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     await user.click(screen.getByTestId('gallery-close'));
     expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
 
-    // Switch to Brief mode and verify Project #4 STILL opens PortfolioGalleryModal directly
+    // Switch to Brief mode and verify Project #4 STILL opens Behance Lightbox directly
     await user.click(screen.getByTestId('mode-btn-brief'));
     expect(document.documentElement.getAttribute('data-mode')).toBe('brief');
     expect(screen.getByTestId('brief-resume-table')).toBeInTheDocument();
@@ -202,15 +219,15 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(screen.queryByTestId('case-study-drawer')).not.toBeInTheDocument();
 
     // Close via backdrop click
-    await user.click(screen.getByTestId('portfolio-gallery-modal'));
+    await user.click(screen.getByTestId('lightbox-backdrop'));
     expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
   });
 
-  it('opens 8-sheet Baixiaoying Brand Guidelines modal from 百小医 PC 「品牌设计」 in both Story and Brief modes while preserving native direct link', async () => {
+  it('opens 8-sheet Baixiaoying Brand Guidelines Lightbox from 百小医 PC 「品牌设计」 with safe external link in both Story and Brief modes', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // Story mode: 百小医 PC has both native direct link AND 「品牌设计」 secondary button
+    // Story mode: 百小医 PC has both native direct link AND 「品牌设计」 highlighted button
     const directCta = screen.getByTestId('project-direct-cta-baixiaoyi-pc');
     expect(directCta.tagName).toBe('A');
     expect(directCta).toHaveAttribute('href', EXPECTED_URLS.baixiaoyi);
@@ -225,6 +242,15 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     const modal = screen.getByTestId('portfolio-gallery-modal');
     expect(modal).toHaveTextContent('百小应 · 品牌设计指南');
     expect(modal).toHaveTextContent('8 卷品牌规范');
+
+    const extLink = screen.getByTestId('lightbox-external-link');
+    expect(extLink.tagName).toBe('A');
+    expect(extLink).toHaveAttribute('href', EXPECTED_URLS.baixiaoyi);
+    expect(extLink).toHaveAttribute('target', '_blank');
+    expect(extLink.getAttribute('rel')).toContain('noopener');
+    expect(extLink.getAttribute('rel')).toContain('noreferrer');
+
+    await user.click(screen.getByTestId('lightbox-toc-toggle'));
     for (let i = 1; i <= 8; i++) {
       expect(screen.getByTestId(`gallery-anchor-brand-0${i}`)).toBeInTheDocument();
       const sheet = screen.getByTestId(`gallery-sheet-brand-0${i}`);
@@ -234,7 +260,7 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     await user.keyboard('{Escape}');
     expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
 
-    // Brief mode: 「品牌设计」 button also opens the 8-sheet brand modal cleanly
+    // Brief mode: 「品牌设计」 button also opens the 8-sheet brand Lightbox cleanly
     await user.click(screen.getByTestId('mode-btn-brief'));
     const briefBrandCta = screen.getByTestId('project-brand-cta-baixiaoyi-pc');
     await user.click(briefBrandCta);
@@ -243,11 +269,11 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
   });
 
-  it('opens 4-sheet AI Practice modal from 医疗模型衍生品 「AI 运用」 in both Story and Brief modes while preserving native direct link', async () => {
+  it('opens 9-page ZAI AI Practice Behance Lightbox, supports TOC jump, circular </> & ArrowRight/ArrowLeft switching, 0 fake social & closed-state keyboard isolation', async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    // Story mode: 医疗模型衍生品 has both native direct link AND 「AI 运用」 secondary button
+    // Story mode: 医疗模型衍生品 has both native direct link AND 「AI运用说明」 highlighted button
     const directCta = screen.getByTestId('project-direct-cta-medical-model-derivative');
     expect(directCta.tagName).toBe('A');
     expect(directCta).toHaveAttribute('href', EXPECTED_URLS.medical);
@@ -268,36 +294,80 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(document.body.style.overflow).toBe('hidden');
     expect(screen.queryByTestId('case-study-drawer')).not.toBeInTheDocument();
     expect(document.querySelectorAll('nav')).toHaveLength(1);
-    expect(modal).toHaveTextContent('医疗模型衍生品 · AI 运用复盘');
-    expect(modal).toHaveTextContent('ZAI 小再 · 临床数字孪生 AI 辅助设计复盘（01/04 – 04/04）');
+    expect(modal).toHaveTextContent('医疗模型衍生品 · AI 运用说明');
+    expect(modal).toHaveTextContent('小再 ZAI · 临床数字孪生 AI 辅助设计复盘（01/09 – 09/09）');
+    expect(screen.getByTestId('lightbox-progress')).toHaveTextContent('01 / 09');
 
-    const expectedSrcs = [
-      '/assets/ai-practice-zai/01-overview.png',
-      '/assets/ai-practice-zai/02-archive-import.png',
-      '/assets/ai-practice-zai/03-motion-design.png',
-      '/assets/ai-practice-zai/04-risk-and-cost.png',
-    ];
-    for (let i = 1; i <= 4; i++) {
-      const id = `ai-0${i}`;
-      expect(screen.getByTestId(`gallery-anchor-${id}`)).toBeInTheDocument();
+    // Safe external link on #1
+    const extLink = screen.getByTestId('lightbox-external-link');
+    expect(extLink).toHaveAttribute('href', EXPECTED_URLS.medical);
+
+    // Zero fake social keywords in text or aria-label
+    const fakeSocialTerms = ['点赞', '欣赏', '关注', '收藏', '保存', '分享', '共享', 'Adobe', 'Appreciation', 'Follow'];
+    const allLabels = Array.from(modal.querySelectorAll('[aria-label]'))
+      .map((el) => el.getAttribute('aria-label') ?? '')
+      .join(' ');
+    const modalSurface = `${modal.textContent ?? ''} ${allLabels}`;
+    for (const term of fakeSocialTerms) {
+      expect(modalSurface).not.toContain(term);
+    }
+
+    // All 9 ZAI sheets (1920x1080 JPG)
+    for (let i = 1; i <= 9; i++) {
+      const id = `zai-0${i}`;
       const sheet = screen.getByTestId(`gallery-sheet-${id}`);
       const img = sheet.querySelector('img');
-      expect(img).toHaveAttribute('src', expectedSrcs[i - 1]);
-      expect(img).toHaveAttribute('width', '2880');
-      expect(img).toHaveAttribute('height', '1620');
+      expect(img).toHaveAttribute('src', `/assets/ai-practice-zai/0${i}-zai-portfolio.jpg`);
+      expect(img).toHaveAttribute('width', '1920');
+      expect(img).toHaveAttribute('height', '1080');
       expect(img).toHaveAttribute('loading', i === 1 ? 'eager' : 'lazy');
     }
+
+    // Open TOC, click 05 动效设计 -> progress updates to 05 / 09 and TOC auto-closes
+    await user.click(screen.getByTestId('lightbox-toc-toggle'));
+    const anchor5 = screen.getByTestId('gallery-anchor-zai-05');
+    expect(anchor5).toHaveTextContent('05 动效设计');
+    await user.click(anchor5);
+    expect(screen.getByTestId('lightbox-progress')).toHaveTextContent('05 / 09');
+    expect(screen.queryByTestId('lightbox-toc-panel')).not.toBeInTheDocument();
+
+    // Back to top resets progress to 01 / 09
+    await user.click(screen.getByTestId('lightbox-back-to-top'));
+    expect(screen.getByTestId('lightbox-progress')).toHaveTextContent('01 / 09');
+
+    // Circular cross-gallery switching: #1 -> #2 -> #4 (0 external link) -> #1
+    await user.click(screen.getByTestId('lightbox-toc-toggle'));
+    expect(screen.getByTestId('lightbox-toc-panel')).toBeInTheDocument();
+    await user.click(screen.getByTestId('lightbox-next-gallery'));
+    expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('百小应 · 品牌设计指南');
+    expect(screen.queryByTestId('lightbox-toc-panel')).not.toBeInTheDocument();
+    expect(screen.getByTestId('lightbox-external-link')).toHaveAttribute('href', EXPECTED_URLS.baixiaoyi);
+
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('其他作品展示');
+    expect(screen.queryByTestId('lightbox-external-link')).not.toBeInTheDocument();
+
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('医疗模型衍生品 · AI 运用说明');
+
+    await user.keyboard('{ArrowLeft}');
+    expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('其他作品展示');
 
     await user.keyboard('{Escape}');
     expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
     expect(document.body.style.overflow).not.toBe('hidden');
+    expect(document.activeElement).toBe(aiCta);
 
-    // Brief mode: 「AI 运用」 button also opens the 4-sheet AI review modal cleanly
+    // Closed-state keyboard isolation: ArrowRight does not open Lightbox
+    await user.keyboard('{ArrowRight}');
+    expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
+
+    // Brief mode: 「AI运用说明」 opens 9-page Lightbox cleanly
     await user.click(screen.getByTestId('mode-btn-brief'));
     const briefAiCta = screen.getByTestId('project-brand-cta-medical-model-derivative');
     await user.click(briefAiCta);
     expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent(
-      '医疗模型衍生品 · AI 运用复盘',
+      '医疗模型衍生品 · AI 运用说明',
     );
     await user.click(screen.getByTestId('gallery-close'));
     expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();

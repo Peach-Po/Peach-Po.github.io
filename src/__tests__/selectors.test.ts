@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { siteProfile } from '../data/profile';
 import {
+  buildGalleryRegistry,
   deriveSiteVisibility,
   formatNowSegments,
   getOrderedProjects,
@@ -108,11 +109,21 @@ describe('selectors: Wave 4 ordering, gallery routing, now deduplication & zero-
     const p1Ai = getValidSecondaryGallery(p1!);
     expect(p1Ai).not.toBeNull();
     expect(p1Ai?.ctaLabel).toBe('AI运用说明');
-    expect(p1Ai?.modalTitle).toBe('医疗模型衍生品 · AI 运用复盘');
-    expect(p1Ai?.modalSubtitle).toBe('ZAI 小再 · 临床数字孪生 AI 辅助设计复盘（01/04 – 04/04）');
-    expect(p1Ai?.sheets).toHaveLength(4);
-    expect(p1Ai?.sheets.map((s) => s.id)).toEqual(['ai-01', 'ai-02', 'ai-03', 'ai-04']);
-    expect(p1Ai?.sheets.every((s) => s.width === 2880 && s.height === 1620)).toBe(true);
+    expect(p1Ai?.modalTitle).toBe('医疗模型衍生品 · AI 运用说明');
+    expect(p1Ai?.modalSubtitle).toBe('小再 ZAI · 临床数字孪生 AI 辅助设计复盘（01/09 – 09/09）');
+    expect(p1Ai?.sheets).toHaveLength(9);
+    expect(p1Ai?.sheets.map((s) => s.id)).toEqual([
+      'zai-01',
+      'zai-02',
+      'zai-03',
+      'zai-04',
+      'zai-05',
+      'zai-06',
+      'zai-07',
+      'zai-08',
+      'zai-09',
+    ]);
+    expect(p1Ai?.sheets.every((s) => s.width === 1920 && s.height === 1080)).toBe(true);
 
     const p2Brand = getValidSecondaryGallery(p2!);
     expect(p2Brand).not.toBeNull();
@@ -285,5 +296,35 @@ describe('selectors: Wave 4 ordering, gallery routing, now deduplication & zero-
     expect(visDeskOnly.hasDeskInteractivity).toBe(true);
     expect(visDeskOnly.showStampPill).toBe(true);
     expect(visDeskOnly.connectSectionNumber).toBe('04');
+  });
+
+  it('builds deterministic 3-gallery Behance Lightbox registry and strips unsafe externalUrl / coverObjectPosition (TC-W7-EDGE-04)', () => {
+    const ordered = getOrderedProjects(siteProfile.projects);
+    const registry = buildGalleryRegistry(ordered);
+
+    expect(registry.map((g) => g.id)).toEqual([
+      'medical-model-derivative:secondary',
+      'baixiaoyi-pc:secondary',
+      'portfolio-archive:primary',
+    ]);
+    expect(registry[0]?.sheets).toHaveLength(9);
+    expect(registry[0]?.externalUrl).toContain('xiaozai-digital-twin-demo');
+    expect(registry[1]?.sheets).toHaveLength(8);
+    expect(registry[1]?.externalUrl).toBe('https://yi.baichuan-ai.com/');
+    expect(registry[2]?.sheets).toHaveLength(8);
+    expect(registry[2]?.externalUrl).toBeUndefined();
+
+    // Malicious externalUrl & invalid coverObjectPosition must be safely stripped
+    const dirtyProjects: ProjectItem[] = ordered.map((p, idx) =>
+      idx === 0
+        ? { ...p, externalUrl: 'javascript:alert(1)', coverObjectPosition: 'top; url(x)' }
+        : p,
+    );
+    const cleanedOrdered = getOrderedProjects(dirtyProjects);
+    expect(cleanedOrdered[0]?.externalUrl).toBeUndefined();
+    expect(cleanedOrdered[0]?.coverObjectPosition).toBeUndefined();
+
+    const dirtyRegistry = buildGalleryRegistry(dirtyProjects);
+    expect(dirtyRegistry[0]?.externalUrl).toBeUndefined();
   });
 });

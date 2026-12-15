@@ -2,6 +2,7 @@ import type {
   CuratedToolItem,
   DesignAssetsConfig,
   GallerySheet,
+  LightboxGalleryEntry,
   NavAnchor,
   NowStatus,
   ProjectItem,
@@ -17,6 +18,7 @@ import {
   isSafeExternalUrl,
   isSafeUrl,
   isValidGallerySheet,
+  isValidObjectPosition,
 } from './validators';
 
 function sanitizeSheets(sheets: GallerySheet[] | undefined): GallerySheet[] {
@@ -175,6 +177,21 @@ export function getOrderedProjects(projects: ProjectItem[]): ProjectItem[] {
       externalUrl: isSafeExternalUrl(p.externalUrl) ? p.externalUrl.trim() : undefined,
       repoUrl: isSafeExternalUrl(p.repoUrl) ? p.repoUrl.trim() : undefined,
       coverImage: isSafeUrl(p.coverImage) ? p.coverImage.trim() : undefined,
+      coverObjectPosition: isValidObjectPosition(p.coverObjectPosition)
+        ? p.coverObjectPosition.trim()
+        : undefined,
+      coverNaturalWidth:
+        typeof p.coverNaturalWidth === 'number' &&
+        Number.isFinite(p.coverNaturalWidth) &&
+        p.coverNaturalWidth > 0
+          ? p.coverNaturalWidth
+          : undefined,
+      coverNaturalHeight:
+        typeof p.coverNaturalHeight === 'number' &&
+        Number.isFinite(p.coverNaturalHeight) &&
+        p.coverNaturalHeight > 0
+          ? p.coverNaturalHeight
+          : undefined,
       entryHighlights:
         cleanedHighlights && cleanedHighlights.length > 0 ? cleanedHighlights : undefined,
       gallerySheets: cleanedSheets.length > 0 ? cleanedSheets : undefined,
@@ -194,6 +211,48 @@ export function getOrderedProjects(projects: ProjectItem[]): ProjectItem[] {
     if (!a.isFlagship && b.isFlagship) return 1;
     return b.year - a.year;
   });
+}
+
+/**
+ * Builds the deterministic site-wide Behance Lightbox gallery registry
+ * in 01 -> 04 project display order for circular < / > navigation (Arch v5).
+ */
+export function buildGalleryRegistry(orderedProjects: ProjectItem[]): LightboxGalleryEntry[] {
+  const entries: LightboxGalleryEntry[] = [];
+
+  for (const project of orderedProjects) {
+    const safeExternal = isSafeExternalUrl(project.externalUrl)
+      ? project.externalUrl.trim()
+      : undefined;
+
+    const secondary = getValidSecondaryGallery(project);
+    if (secondary) {
+      entries.push({
+        id: `${project.slug}:secondary`,
+        projectSlug: project.slug,
+        title: secondary.modalTitle,
+        subtitle: secondary.modalSubtitle,
+        sheets: secondary.sheets,
+        externalUrl: safeExternal,
+        externalCtaLabel: '体验',
+      });
+    }
+
+    const primarySheets = getValidGallerySheets(project);
+    if (primarySheets.length > 0) {
+      entries.push({
+        id: `${project.slug}:primary`,
+        projectSlug: project.slug,
+        title: project.title,
+        subtitle: undefined,
+        sheets: primarySheets,
+        externalUrl: safeExternal,
+        externalCtaLabel: '体验',
+      });
+    }
+  }
+
+  return entries;
 }
 
 /**
@@ -315,6 +374,7 @@ export function deriveSiteVisibility(
     .filter((tag) => tag.length > 0);
 
   const validProjects = getOrderedProjects(profile.projects);
+  const galleryRegistry = buildGalleryRegistry(validProjects);
   const flagshipProject = validProjects.find((p) => p.isFlagship) ?? validProjects[0] ?? null;
   const projectYears = Array.from(new Set(validProjects.map((p) => p.year))).sort((a, b) => b - a);
 
@@ -479,5 +539,6 @@ export function deriveSiteVisibility(
     assetsSectionNumber,
     connectSectionNumber,
     navAnchors,
+    galleryRegistry,
   };
 }

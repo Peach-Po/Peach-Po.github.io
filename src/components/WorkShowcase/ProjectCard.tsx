@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import type { GalleryModalPayload, ProjectItem, ViewMode } from '../../types/profile';
+import type { ProjectItem, ViewMode } from '../../types/profile';
 import { getValidSecondaryGallery, resolveProjectAction } from '../../data/selectors';
 import { Folder3DPreview } from './Folder3DPreview';
 import styles from './WorkShowcase.module.css';
@@ -11,7 +11,7 @@ interface ProjectCardProps {
   mode: ViewMode;
   highlighted: boolean;
   onOpenProject: (project: ProjectItem, triggerEl: HTMLElement | null) => void;
-  onOpenGallery: (payload: GalleryModalPayload, triggerEl: HTMLElement | null) => void;
+  onOpenGallery: (galleryId: string, triggerEl: HTMLElement | null) => void;
 }
 
 export function ProjectCard({
@@ -37,10 +37,7 @@ export function ProjectCard({
   const handleGalleryOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (action.kind === 'gallery') {
       onOpenGallery(
-        {
-          title: project.title,
-          sheets: action.sheets,
-        },
+        `${project.slug}:primary`,
         galleryCtaRef.current ?? event.currentTarget,
       );
     }
@@ -48,14 +45,7 @@ export function ProjectCard({
 
   const handleSecondaryGalleryOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (!secondaryGallery) return;
-    onOpenGallery(
-      {
-        title: secondaryGallery.modalTitle,
-        subtitle: secondaryGallery.modalSubtitle,
-        sheets: secondaryGallery.sheets,
-      },
-      event.currentTarget,
-    );
+    onOpenGallery(`${project.slug}:secondary`, event.currentTarget);
   };
 
   return (

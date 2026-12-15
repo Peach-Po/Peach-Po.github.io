@@ -105,10 +105,16 @@ export function Folder3DPreview({ project, indexLabel }: Folder3DPreviewProps) {
           <img
             src={project.coverImage}
             alt={`${project.title} 真实界面预览`}
-            width={1920}
-            height={1200}
+            width={project.coverNaturalWidth ?? 1920}
+            height={project.coverNaturalHeight ?? 1200}
             loading="eager"
+            decoding="async"
             className={styles.coverHoverImg}
+            style={
+              project.coverObjectPosition
+                ? { objectPosition: project.coverObjectPosition }
+                : undefined
+            }
           />
         </div>
       ) : null}

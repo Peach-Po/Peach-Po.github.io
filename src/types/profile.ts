@@ -39,10 +39,30 @@ export interface SecondaryGalleryConfig {
   sheets: GallerySheet[];
 }
 
+/** 单个可接入 Behance Lightbox 的画廊注册项（全站 3 展厅统一契约） */
+export interface LightboxGalleryEntry {
+  /** 稳定唯一键，格式：<projectSlug>:secondary 或 <projectSlug>:primary */
+  id: string;
+  projectSlug: string;
+  /** 展厅主标题（如 "医疗模型衍生品 · AI 运用说明"） */
+  title: string;
+  /** 展厅副标题（可选，用于顶栏说明） */
+  subtitle?: string;
+  /** 校验通过的高清图卷集合（至少 1 张） */
+  sheets: GallerySheet[];
+  /** 经过 isSafeExternalUrl 清洗后的外部体验链接；无外链（如 #4）时必须为 undefined */
+  externalUrl?: string;
+  /** 右侧工具轨外链按钮短文案，默认 '体验' */
+  externalCtaLabel?: string;
+}
+
 export interface GalleryModalPayload {
+  id?: string;
   title: string;
   subtitle?: string;
   sheets: GallerySheet[];
+  externalUrl?: string;
+  externalCtaLabel?: string;
 }
 
 export type ResolvedProjectAction =
@@ -105,6 +125,12 @@ export interface ProjectItem {
   externalUrl?: string;
   repoUrl?: string;
   coverImage?: string;
+  /** 封面图裁剪对齐点，如 'top center'（安全白名单校验，默认 'center top'） */
+  coverObjectPosition?: string;
+  /** 封面图原始宽度（默认 1920），防止 16:9 新图写死 1920x1200 固有属性 */
+  coverNaturalWidth?: number;
+  /** 封面图原始高度（默认 1200） */
+  coverNaturalHeight?: number;
   folderPreviewLines?: string[];
   caseStudy?: ProjectCaseStudy;
   interactionMode?: ProjectInteractionMode;
@@ -371,4 +397,6 @@ export interface SiteVisibility {
   assetsSectionNumber: string;
   connectSectionNumber: string;
   navAnchors: NavAnchor[];
+  /** 按 01 -> 04 项目展示序生成的全站可预览画廊注册表，供 Lightbox 左右循环切展 */
+  galleryRegistry: LightboxGalleryEntry[];
 }

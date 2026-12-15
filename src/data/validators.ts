@@ -13,9 +13,19 @@ const FORBIDDEN_PATTERNS: RegExp[] = [
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_WECHAT_PATTERN = /^[\d+\-\s]{7,20}$/;
+const OBJECT_POSITION_PATTERN =
+  /^(top|bottom|left|right|center|\d{1,3}(?:\.\d+)?%)(?:\s+(top|bottom|left|right|center|\d{1,3}(?:\.\d+)?%))?$/i;
 
 export function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0;
+}
+
+/**
+ * Security allowlist for CSS object-position values (SEC-W7-01).
+ * Rejects semicolons, quotes, url(), expression(), or any injection payload.
+ */
+export function isValidObjectPosition(value: unknown): value is string {
+  return isNonEmptyString(value) && OBJECT_POSITION_PATTERN.test(value.trim());
 }
 
 /**
@@ -165,10 +175,15 @@ export function validateProfile(profile: SiteProfile): ProfileValidationResult {
       }
     }
     if (project.gallerySheets) {
+      const seenSheetIds = new Set<string>();
       for (const sheet of project.gallerySheets) {
         if (!isSafeUrl(sheet.src)) {
           errors.push(`project "${project.slug}" has unsafe gallery sheet src: ${sheet.src}`);
         }
+        if (seenSheetIds.has(sheet.id)) {
+          errors.push(`project "${project.slug}" has duplicate gallery sheet id: ${sheet.id}`);
+        }
+        seenSheetIds.add(sheet.id);
       }
     }
     if (project.secondaryGallery) {
@@ -186,16 +201,47 @@ export function validateProfile(profile: SiteProfile): ProfileValidationResult {
           `project "${project.slug}" secondaryGallery requires at least one valid sheet`,
         );
       }
+      const seenSecIds = new Set<string>();
       for (const sheet of project.secondaryGallery.sheets) {
         if (!isSafeUrl(sheet.src)) {
           errors.push(
             `project "${project.slug}" has unsafe secondaryGallery sheet src: ${sheet.src}`,
           );
         }
+        if (seenSecIds.has(sheet.id)) {
+          errors.push(
+            `project "${project.slug}" has duplicate secondaryGallery sheet id: ${sheet.id}`,
+          );
+        }
+        seenSecIds.add(sheet.id);
       }
     }
     if (project.coverImage !== undefined && !isSafeUrl(project.coverImage)) {
       errors.push(`project "${project.slug}" has unsafe coverImage: ${project.coverImage}`);
+    }
+    if (
+      project.coverObjectPosition !== undefined &&
+      !isValidObjectPosition(project.coverObjectPosition)
+    ) {
+      errors.push(
+        `project "${project.slug}" has invalid coverObjectPosition: ${project.coverObjectPosition}`,
+      );
+    }
+    if (
+      project.coverNaturalWidth !== undefined &&
+      (!Number.isFinite(project.coverNaturalWidth) || project.coverNaturalWidth <= 0)
+    ) {
+      errors.push(
+        `project "${project.slug}" has invalid coverNaturalWidth: ${project.coverNaturalWidth}`,
+      );
+    }
+    if (
+      project.coverNaturalHeight !== undefined &&
+      (!Number.isFinite(project.coverNaturalHeight) || project.coverNaturalHeight <= 0)
+    ) {
+      errors.push(
+        `project "${project.slug}" has invalid coverNaturalHeight: ${project.coverNaturalHeight}`,
+      );
     }
     if (project.entryHighlights) {
       for (const hl of project.entryHighlights) {
