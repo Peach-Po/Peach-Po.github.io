@@ -277,22 +277,23 @@
 }
 
 .darkOwnerName {
-  font-size: 21px;
+  font-size: 25px;
   font-weight: 700;
   color: #ffffff;
   letter-spacing: -0.015em;
+  line-height: 1.2;
 }
 
 .darkOwnerTitle {
-  font-size: 13px;
+  font-size: 14.5px;
   font-weight: 500;
   color: var(--ink-darkroom-muted);
 }
 
 .darkHeadline {
   font-family: var(--font-sans);
-  font-size: 14.5px;
-  line-height: 1.68;
+  font-size: 16px;
+  line-height: 1.65;
   font-weight: 400;
   color: rgba(244, 241, 234, 0.84);
   letter-spacing: 0.005em;
@@ -1526,12 +1527,16 @@
   }
 
   .darkOwnerName {
-    font-size: 18px;
+    font-size: 21px;
+  }
+
+  .darkOwnerTitle {
+    font-size: 13.5px;
   }
 
   .darkHeadline {
-    font-size: 13.5px;
-    line-height: 1.55;
+    font-size: 15px;
+    line-height: 1.6;
   }
 
   .darkIndustryTag {
