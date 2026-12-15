@@ -224,6 +224,37 @@
   flex-shrink: 0;
 }
 
+.repoPillLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 180ms var(--ease-editorial),
+    border-color 180ms var(--ease-editorial),
+    transform 180ms var(--ease-editorial);
+}
+
+.repoPillLink:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.45);
+  transform: translateY(-1px);
+}
+
+.repoIcon {
+  flex-shrink: 0;
+}
+
 .galleryIndicator {
   display: inline-flex;
   align-items: center;
@@ -614,7 +645,8 @@
 .closeBtn:focus-visible,
 .railItem:focus-visible,
 .edgeArrowBtn:focus-visible,
-.tocItem:focus-visible {
+.tocItem:focus-visible,
+.repoPillLink:focus-visible {
   outline: 2px solid #93c5fd;
   outline-offset: 2px;
 }
@@ -667,6 +699,16 @@
 
   .metaGroup {
     gap: 8px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .repoPillLink {
+    padding: 4px 10px;
+    font-size: 11px;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.28);
   }
 
   .galleryIndicator {

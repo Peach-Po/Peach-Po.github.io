@@ -63,6 +63,8 @@ export function getValidSecondaryGallery(project: ProjectItem): SecondaryGallery
     ctaLabel: sec.ctaLabel.trim(),
     modalTitle: sec.modalTitle.trim(),
     modalSubtitle: sec.modalSubtitle?.trim() || undefined,
+    repoUrl: isSafeExternalUrl(sec.repoUrl) ? sec.repoUrl.trim() : undefined,
+    repoLabel: isNonEmptyString(sec.repoLabel) ? sec.repoLabel.trim() : undefined,
     sheets,
   };
 }
@@ -242,6 +244,8 @@ export function buildGalleryRegistry(orderedProjects: ProjectItem[]): LightboxGa
         sheets: secondary.sheets,
         externalUrl: safeExternal,
         externalCtaLabel: '体验',
+        repoUrl: secondary.repoUrl,
+        repoLabel: secondary.repoLabel,
       });
     }
 

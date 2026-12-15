@@ -88,9 +88,10 @@ describe('validators: Wave 4 content integrity, blacklist & security allowlist',
 
   it('enforces strict http/https allowlist for isSafeExternalUrl (TC-W4-EDGE-01)', () => {
     expect(
-      isSafeExternalUrl(
-        'https://xiaozai-digital-twin-demo-1117.coatedepoch2.chatgpt.site/?v=35&preview=chart-motion#import',
-      ),
+      isSafeExternalUrl('https://peach-po.github.io/xiaozai-clinical-digital-twin-demo/#import'),
+    ).toBe(true);
+    expect(
+      isSafeExternalUrl('https://github.com/Peach-Po/xiaozai-clinical-digital-twin-demo'),
     ).toBe(true);
     expect(isSafeExternalUrl('https://yi.baichuan-ai.com/')).toBe(true);
     expect(isSafeExternalUrl('https://platform.baichuan-ai.com/homePage')).toBe(true);
@@ -307,6 +308,7 @@ describe('validators: Wave 4 content integrity, blacklist & security allowlist',
     const allStrings = [...collectTextStrings(siteProfile), indexHtmlText];
     const legacyImageHits = allStrings.filter((s) => /\/assets\/[^\s"'`]+\.(png|jpe?g)\b/i.test(s));
     expect(legacyImageHits).toEqual([]);
+    expect(allStrings.some((s) => /coatedepoch2/i.test(s))).toBe(false);
 
     // 2. Every gallery sheet (and tile) strictly meets Retina bounds <= 1920w and <= 2400h per rendered image
     for (const project of siteProfile.projects) {

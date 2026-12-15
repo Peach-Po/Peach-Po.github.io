@@ -66,7 +66,7 @@ export const siteProfile: SiteProfile = {
       interactionMode: 'direct',
       tags: ['医疗 AI', '动态可视化'],
       externalUrl:
-        'https://xiaozai-digital-twin-demo-1117.coatedepoch2.chatgpt.site/?v=35&preview=chart-motion#import',
+        'https://peach-po.github.io/xiaozai-clinical-digital-twin-demo/#import',
       coverImage: '/assets/flagship-xiaozai.webp',
       folderPreviewLines: [
         'ZAI // 2026.12',
@@ -78,6 +78,8 @@ export const siteProfile: SiteProfile = {
         ctaLabel: 'AI运用说明',
         modalTitle: '医疗模型衍生品 · AI 运用说明',
         modalSubtitle: '小再 ZAI · 临床数字孪生 AI 辅助设计复盘（01/09 – 09/09）',
+        repoUrl: 'https://github.com/Peach-Po/xiaozai-clinical-digital-twin-demo',
+        repoLabel: 'GitHub',
         sheets: [
           {
             id: 'zai-01',

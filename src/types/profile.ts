@@ -46,11 +46,15 @@ export interface SecondaryGalleryConfig {
   modalTitle: string;
   /** 预览器副标题/徽标（如 "6 卷品牌规范"） */
   modalSubtitle?: string;
+  /** 可选：关联开源仓库地址（如 GitHub URL，仅通过 isSafeExternalUrl 校验后展示） */
+  repoUrl?: string;
+  /** 可选：仓库入口短文案，默认 'GitHub' */
+  repoLabel?: string;
   /** 品牌或附加画册高清长图清单 */
   sheets: GallerySheet[];
 }
 
-/** 单个可接入 Behance Lightbox 的画廊注册项（全站 3 展厅统一契约） */
+/** 单个可接入 Behance Lightbox 的画廊注册项（全站 5 展厅统一契约） */
 export interface LightboxGalleryEntry {
   /** 稳定唯一键，格式：<projectSlug>:secondary 或 <projectSlug>:primary */
   id: string;
@@ -65,6 +69,10 @@ export interface LightboxGalleryEntry {
   externalUrl?: string;
   /** 右侧工具轨外链按钮短文案，默认 '体验' */
   externalCtaLabel?: string;
+  /** 经过 isSafeExternalUrl 清洗后的开源仓库地址（仅配置了 repoUrl 的展厅展示） */
+  repoUrl?: string;
+  /** 仓库入口按钮文案，默认 'GitHub' */
+  repoLabel?: string;
 }
 
 export interface GalleryModalPayload {

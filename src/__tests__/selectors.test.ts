@@ -327,15 +327,25 @@ describe('selectors: Wave 4 ordering, gallery routing, now deduplication & zero-
       'portfolio-archive:primary',
     ]);
     expect(registry[0]?.sheets).toHaveLength(9);
-    expect(registry[0]?.externalUrl).toContain('xiaozai-digital-twin-demo');
+    expect(registry[0]?.externalUrl).toBe(
+      'https://peach-po.github.io/xiaozai-clinical-digital-twin-demo/#import',
+    );
+    expect(registry[0]?.repoUrl).toBe(
+      'https://github.com/Peach-Po/xiaozai-clinical-digital-twin-demo',
+    );
+    expect(registry[0]?.repoLabel).toBe('GitHub');
     expect(registry[1]?.sheets).toHaveLength(8);
     expect(registry[1]?.externalUrl).toBe('https://yi.baichuan-ai.com/');
+    expect(registry[1]?.repoUrl).toBeUndefined();
     expect(registry[2]?.sheets).toHaveLength(14);
     expect(registry[2]?.externalUrl).toBeUndefined();
+    expect(registry[2]?.repoUrl).toBeUndefined();
     expect(registry[3]?.sheets).toHaveLength(1);
     expect(registry[3]?.externalUrl).toBeUndefined();
+    expect(registry[3]?.repoUrl).toBeUndefined();
     expect(registry[4]?.sheets).toHaveLength(8);
     expect(registry[4]?.externalUrl).toBeUndefined();
+    expect(registry[4]?.repoUrl).toBeUndefined();
 
     // Malicious externalUrl & invalid coverObjectPosition must be safely stripped
     const dirtyProjects: ProjectItem[] = ordered.map((p, idx) =>

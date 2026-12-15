@@ -6,8 +6,8 @@ import { siteProfile } from '../data/profile';
 import type { SiteProfile } from '../types/profile';
 
 const EXPECTED_URLS = {
-  medical:
-    'https://xiaozai-digital-twin-demo-1117.coatedepoch2.chatgpt.site/?v=35&preview=chart-motion#import',
+  medical: 'https://peach-po.github.io/xiaozai-clinical-digital-twin-demo/#import',
+  medicalRepo: 'https://github.com/Peach-Po/xiaozai-clinical-digital-twin-demo',
   baixiaoyi: 'https://yi.baichuan-ai.com/',
   commercial: 'https://platform.baichuan-ai.com/homePage',
 };
@@ -393,9 +393,16 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(modal).toHaveTextContent('小再 ZAI · 临床数字孪生 AI 辅助设计复盘（01/09 – 09/09）');
     expect(screen.getByTestId('lightbox-progress')).toHaveTextContent('01 / 09');
 
-    // Safe external link on #1
+    // Safe external link + GitHub repo link on #1 AI运用说明
     const extLink = screen.getByTestId('lightbox-external-link');
     expect(extLink).toHaveAttribute('href', EXPECTED_URLS.medical);
+    const repoLink = screen.getByTestId('lightbox-repo-link');
+    expect(repoLink.tagName).toBe('A');
+    expect(repoLink).toHaveAttribute('href', EXPECTED_URLS.medicalRepo);
+    expect(repoLink).toHaveAttribute('target', '_blank');
+    expect(repoLink.getAttribute('rel')).toContain('noopener');
+    expect(repoLink.getAttribute('rel')).toContain('noreferrer');
+    expect(repoLink).toHaveTextContent('GitHub');
 
     // Zero fake social keywords in text or aria-label
     const fakeSocialTerms = ['点赞', '欣赏', '关注', '收藏', '保存', '分享', '共享', 'Adobe', 'Appreciation', 'Follow'];
@@ -437,21 +444,26 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('百小应 · 品牌设计指南');
     expect(screen.queryByTestId('lightbox-toc-panel')).not.toBeInTheDocument();
     expect(screen.getByTestId('lightbox-external-link')).toHaveAttribute('href', EXPECTED_URLS.baixiaoyi);
+    expect(screen.queryByTestId('lightbox-repo-link')).not.toBeInTheDocument();
 
     await user.keyboard('{ArrowRight}');
     expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('百川商业化 · 开放平台设计语言');
     expect(screen.queryByTestId('lightbox-external-link')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('lightbox-repo-link')).not.toBeInTheDocument();
 
     await user.keyboard('{ArrowRight}');
     expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('百川商业化 · 官网首页优化方案');
     expect(screen.queryByTestId('lightbox-external-link')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('lightbox-repo-link')).not.toBeInTheDocument();
 
     await user.keyboard('{ArrowRight}');
     expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('其他作品展示');
     expect(screen.queryByTestId('lightbox-external-link')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('lightbox-repo-link')).not.toBeInTheDocument();
 
     await user.keyboard('{ArrowRight}');
     expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('医疗模型衍生品 · AI 运用说明');
+    expect(screen.getByTestId('lightbox-repo-link')).toHaveAttribute('href', EXPECTED_URLS.medicalRepo);
 
     await user.keyboard('{ArrowLeft}');
     expect(screen.getByTestId('portfolio-gallery-modal')).toHaveTextContent('其他作品展示');

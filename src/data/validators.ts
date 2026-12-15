@@ -219,6 +219,14 @@ export function validateProfile(profile: SiteProfile): ProfileValidationResult {
           `project "${project.slug}" secondaryGallery requires non-empty ctaLabel and modalTitle`,
         );
       }
+      if (
+        project.secondaryGallery.repoUrl !== undefined &&
+        !isSafeExternalUrl(project.secondaryGallery.repoUrl)
+      ) {
+        errors.push(
+          `project "${project.slug}" has unsafe secondaryGallery repoUrl: ${project.secondaryGallery.repoUrl}`,
+        );
+      }
       const validSecSheets = project.secondaryGallery.sheets.filter(isValidGallerySheet);
       if (validSecSheets.length === 0) {
         errors.push(
