@@ -119,6 +119,23 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
       expect(img).toHaveAttribute('height', '1200');
     }
 
+    // Wave 5.2: every M2 card has exactly 2 non-overlapping tags
+    const expectedTags: Record<string, string[]> = {
+      'medical-model-derivative': ['医疗 AI', '动态可视化'],
+      'baixiaoyi-pc': ['医疗产品', 'PC 应用'],
+      'baichuan-commercialization': ['商业化', 'B 端体验'],
+      'portfolio-archive': ['APP 改版', '设计规范'],
+    };
+    for (const slug of slugs) {
+      const card = screen.getByTestId(`project-card-${slug}`);
+      const tagsContainer = card.querySelector('[class*="tags"]');
+      expect(tagsContainer).not.toBeNull();
+      const renderedTags = Array.from(tagsContainer!.querySelectorAll('span')).map((s) =>
+        s.textContent?.trim(),
+      );
+      expect(renderedTags).toEqual(expectedTags[slug]);
+    }
+
     // #1-#3 direct CTAs are native safe <a> links and clicking opens 0 dialogs
     const cta1 = screen.getByTestId('project-direct-cta-medical-model-derivative');
     const cta2 = screen.getByTestId('project-direct-cta-baixiaoyi-pc');
@@ -201,6 +218,8 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     const brandCta = screen.getByTestId('project-brand-cta-baixiaoyi-pc');
     expect(brandCta.tagName).toBe('BUTTON');
     expect(brandCta).toHaveTextContent('品牌设计');
+    // Wave 5.2: direct link on the left, highlighted design CTA on the right
+    expect(directCta.compareDocumentPosition(brandCta) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     await user.click(brandCta);
     const modal = screen.getByTestId('portfolio-gallery-modal');
@@ -238,7 +257,9 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
 
     const aiCta = screen.getByTestId('project-brand-cta-medical-model-derivative');
     expect(aiCta.tagName).toBe('BUTTON');
-    expect(aiCta).toHaveTextContent('AI 运用');
+    expect(aiCta).toHaveTextContent('AI运用说明');
+    // Wave 5.2: direct link on the left, highlighted AI运用说明 CTA on the right
+    expect(directCta.compareDocumentPosition(aiCta) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     await user.click(aiCta);
     const modal = screen.getByTestId('portfolio-gallery-modal');

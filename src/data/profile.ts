@@ -66,7 +66,7 @@ export const siteProfile: SiteProfile = {
       isFlagship: true,
       accent: 'emerald',
       interactionMode: 'direct',
-      tags: ['医疗 AI', '3D 数字孪生', '动态可视化'],
+      tags: ['医疗 AI', '动态可视化'],
       externalUrl:
         'https://xiaozai-digital-twin-demo-1117.coatedepoch2.chatgpt.site/?v=35&preview=chart-motion#import',
       coverImage: '/assets/flagship-xiaozai.png',
@@ -77,7 +77,7 @@ export const siteProfile: SiteProfile = {
       ],
       directCtaLabel: '直接体验',
       secondaryGallery: {
-        ctaLabel: 'AI 运用',
+        ctaLabel: 'AI运用说明',
         modalTitle: '医疗模型衍生品 · AI 运用复盘',
         modalSubtitle: 'ZAI 小再 · 临床数字孪生 AI 辅助设计复盘（01/04 – 04/04）',
         sheets: [
@@ -132,7 +132,7 @@ export const siteProfile: SiteProfile = {
       impactMetric: 'AI 家庭医生 · 诊前诊后全流程健康服务',
       accent: 'cobalt',
       interactionMode: 'direct',
-      tags: ['AI 医疗', '家庭健康', 'PC 应用'],
+      tags: ['医疗产品', 'PC 应用'],
       externalUrl: 'https://yi.baichuan-ai.com/',
       coverImage: '/assets/cover-baixiaoyi.png',
       folderPreviewLines: [
@@ -233,7 +233,7 @@ export const siteProfile: SiteProfile = {
       impactMetric: '大模型开放平台 · 全线 ToB 及内部产品',
       accent: 'coral',
       interactionMode: 'direct',
-      tags: ['ToB 平台', '商业化', '大模型产品'],
+      tags: ['商业化', 'B 端体验'],
       externalUrl: 'https://platform.baichuan-ai.com/homePage',
       coverImage: '/assets/cover-baichuan-platform.png',
       folderPreviewLines: [
@@ -255,7 +255,7 @@ export const siteProfile: SiteProfile = {
       impactMetric: '39 页完整作品集 · 8 卷高清长图直览',
       accent: 'amber',
       interactionMode: 'gallery',
-      tags: ['APP 改版', '设计规范', '全链路复盘'],
+      tags: ['APP 改版', '设计规范'],
       coverImage: '/assets/cover-portfolio-archive.png',
       folderPreviewLines: [
         'PORTFOLIO // P01–39',

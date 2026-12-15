@@ -122,7 +122,7 @@ export function ProjectCard({
 
       <div className={styles.cardFooter}>
         <div className={styles.tags}>
-          {project.tags.slice(0, 3).map((tag) => (
+          {project.tags.slice(0, 2).map((tag) => (
             <span key={tag} className={styles.tag}>
               {tag}
             </span>
@@ -130,34 +130,17 @@ export function ProjectCard({
         </div>
 
         <div className={styles.ctaGroup}>
-          {secondaryGallery ? (
-            <>
-              <button
-                type="button"
-                className={styles.secondaryCta}
-                data-testid={`project-brand-cta-${project.slug}`}
-                aria-label={`打开 ${project.title} ${secondaryGallery.ctaLabel} 预览`}
-                onClick={handleSecondaryGalleryOpen}
-              >
-                <span>{secondaryGallery.ctaLabel}</span>
-              </button>
-              {action.kind !== 'static' ? (
-                <span className={styles.ctaDivider} aria-hidden="true" />
-              ) : null}
-            </>
-          ) : null}
-
           {action.kind === 'direct' ? (
             <a
               href={action.href}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={action.ariaLabel}
-              className={styles.openCta}
+              className={styles.directCta}
               data-testid={`project-direct-cta-${project.slug}`}
             >
               <span>{action.ctaLabel}</span>
-              <ArrowUpRight size={15} aria-hidden="true" />
+              <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           ) : action.kind === 'gallery' ? (
             <button
@@ -182,6 +165,24 @@ export function ProjectCard({
               <span>{action.ctaLabel}</span>
               <ArrowUpRight size={15} aria-hidden="true" />
             </button>
+          ) : null}
+
+          {secondaryGallery ? (
+            <>
+              {action.kind !== 'static' ? (
+                <span className={styles.ctaDivider} aria-hidden="true" />
+              ) : null}
+              <button
+                type="button"
+                className={styles.openCta}
+                data-testid={`project-brand-cta-${project.slug}`}
+                aria-label={`打开 ${project.title} ${secondaryGallery.ctaLabel} 预览`}
+                onClick={handleSecondaryGalleryOpen}
+              >
+                <span>{secondaryGallery.ctaLabel}</span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </button>
+            </>
           ) : null}
         </div>
       </div>

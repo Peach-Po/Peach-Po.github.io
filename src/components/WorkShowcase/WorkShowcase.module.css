@@ -585,23 +585,23 @@
   flex-shrink: 0;
 }
 
-.secondaryCta {
+.directCta {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-secondary);
+  font-weight: 400;
+  color: #171614;
   white-space: nowrap;
-  transition: color var(--dur-fast) var(--ease-editorial);
+  transition: opacity var(--dur-fast) var(--ease-editorial);
 }
 
-.secondaryCta:hover {
-  color: var(--accent-cobalt);
+.directCta:hover {
+  opacity: 0.72;
 }
 
-.secondaryCta:focus-visible {
-  outline: 2px solid var(--accent-cobalt);
+.directCta:focus-visible {
+  outline: 2px solid #1d4ed8;
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -609,15 +609,20 @@
 .openCta {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--accent-cobalt);
+  color: #1d4ed8;
   white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-editorial);
+}
+
+.openCta:hover {
+  color: #1e40af;
 }
 
 .openCta:focus-visible {
-  outline: 2px solid var(--accent-cobalt);
+  outline: 2px solid #1d4ed8;
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -831,6 +836,29 @@
 
   .card {
     padding: 16px;
+  }
+
+  .cardFooter {
+    gap: 6px;
+  }
+
+  .tags {
+    gap: 5px;
+  }
+
+  .tag {
+    font-size: 10.5px;
+    padding: 2px 6px;
+  }
+
+  .ctaGroup {
+    gap: 7px;
+  }
+
+  .directCta,
+  .openCta {
+    font-size: 12.5px;
+    gap: 2px;
   }
 
   .folderStage {

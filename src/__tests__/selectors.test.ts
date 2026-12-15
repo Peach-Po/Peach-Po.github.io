@@ -107,7 +107,7 @@ describe('selectors: Wave 4 ordering, gallery routing, now deduplication & zero-
 
     const p1Ai = getValidSecondaryGallery(p1!);
     expect(p1Ai).not.toBeNull();
-    expect(p1Ai?.ctaLabel).toBe('AI 运用');
+    expect(p1Ai?.ctaLabel).toBe('AI运用说明');
     expect(p1Ai?.modalTitle).toBe('医疗模型衍生品 · AI 运用复盘');
     expect(p1Ai?.modalSubtitle).toBe('ZAI 小再 · 临床数字孪生 AI 辅助设计复盘（01/04 – 04/04）');
     expect(p1Ai?.sheets).toHaveLength(4);
