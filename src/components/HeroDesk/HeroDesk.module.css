@@ -57,8 +57,8 @@
   font-size: clamp(118px, 10.4vw, 150px);
   font-weight: 700;
   line-height: 0.92;
-  letter-spacing: 0.11em;
-  padding-left: 0.11em;
+  letter-spacing: 0.045em;
+  padding-left: 0.045em;
   text-transform: uppercase;
   color: var(--ink-ivory);
   text-align: center;
@@ -227,8 +227,8 @@
 }
 
 .darkHeadlineHighlight {
-  color: #ffffff;
-  font-weight: 500;
+  color: inherit;
+  font-weight: 400;
 }
 
 .darkIndustryTags {
@@ -840,12 +840,13 @@
   font-size: clamp(22px, 2.5vw, 28px);
   line-height: 1.38;
   letter-spacing: -0.02em;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--ink-primary);
 }
 
 .headlineHighlight {
-  color: var(--accent-cobalt);
+  color: inherit;
+  font-weight: 400;
 }
 
 .bio {
@@ -1068,8 +1069,8 @@
 
   .masthead {
     font-size: clamp(38px, 10.5vw, 44px);
-    letter-spacing: 0.09em;
-    padding-left: 0.09em;
+    letter-spacing: 0.045em;
+    padding-left: 0.045em;
     line-height: 0.96;
     padding-top: 4px;
     padding-bottom: 6px;

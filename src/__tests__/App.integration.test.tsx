@@ -43,21 +43,26 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(portrait).toHaveAttribute('width', '812');
     expect(portrait).toHaveAttribute('height', '830');
 
-    // 3 slices + 3D page peel + torn edges + editorial intro note
+    // 3 slices + 3D page peel + torn edges + editorial intro note (Wave 8.3 AI体验设计 badge)
     expect(screen.getByTestId('hero-slice-zai')).toBeInTheDocument();
     expect(screen.getByTestId('hero-slice-taste')).toBeInTheDocument();
     expect(screen.getByTestId('hero-slice-vibecoding')).toBeInTheDocument();
     expect(screen.getByTestId('hero-page-peel')).toBeInTheDocument();
     expect(screen.getByTestId('hero-torn-edge')).toBeInTheDocument();
-    expect(screen.getByTestId('editorial-intro')).toHaveTextContent('产品体验设计');
+    const editorialIntro = screen.getByTestId('editorial-intro');
+    expect(editorialIntro).toHaveTextContent('产品体验设计');
+    expect(editorialIntro).toHaveTextContent('现在专注用 ⚡AI体验设计');
+    expect(editorialIntro.textContent ?? '').not.toContain('Agent 工作流');
     expect(screen.getByTestId('footer-torn-edge')).toBeInTheDocument();
 
-    // No [CL] monogram box in darkroom cover, 随着 H1, zero fake avatar, zero removed CTA, zero mailto, zero forbidden acronym
+    // No [CL] monogram box in darkroom cover, 随着 H1 (regular weight, no highlight), zero fake avatar, zero removed CTA, zero mailto, zero forbidden acronym
     expect(screen.queryByTestId('hero-monogram')).not.toBeInTheDocument();
     expect(document.querySelectorAll('img[src*="avatar"]')).toHaveLength(0);
-    expect(screen.getByTestId('hero-headline')).toHaveTextContent(
-      '随着工具不断变化，模型越来越强，理解用户、审美交互与综合决策，仍是设计师的核心专业优势。',
+    const storyHeadline = screen.getByTestId('hero-headline');
+    expect(storyHeadline).toHaveTextContent(
+      '随着工具不断变化，模型越来越强，理解用户、审美、交互与综合决策，仍是设计师的核心专业优势。',
     );
+    expect(storyHeadline.querySelector('[class*="Highlight"]')).toBeNull();
     expect(screen.getByTestId('project-flagship-badge')).toHaveTextContent('当前项目');
     const bodyText = document.body.textContent ?? '';
     expect(bodyText).not.toContain('旗舰代表作');
@@ -109,8 +114,9 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(screen.getByTestId('brief-identity-bar')).toBeInTheDocument();
     expect(screen.getByTestId('brief-portrait-thumb')).toBeInTheDocument();
     expect(screen.getByTestId('hero-headline')).toHaveTextContent(
-      '随着工具不断变化，模型越来越强，理解用户、审美交互与综合决策，仍是设计师的核心专业优势。',
+      '随着工具不断变化，模型越来越强，理解用户、审美、交互与综合决策，仍是设计师的核心专业优势。',
     );
+    expect(screen.getByTestId('hero-headline').querySelector('[class*="Highlight"]')).toBeNull();
     expect(
       within(screen.getByTestId('story-highlights-exp-baichuan')).getAllByRole('listitem'),
     ).toHaveLength(4);

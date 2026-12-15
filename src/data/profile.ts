@@ -11,7 +11,7 @@ export const siteProfile: SiteProfile = {
     toneNote: '中文为主 · 专业、高级、严谨',
     siteTitle: '李乐璇 Cookie · AI 体验设计师',
     siteDescription:
-      '李乐璇（Cookie）个人作品集：AI 体验设计师 · vibe coding，10 年深耕产品体验设计、前端交互设计与 Agent 工作流。',
+      '李乐璇（Cookie）个人作品集：AI 体验设计师 · vibe coding，10 年深耕产品体验设计、前端交互设计与 AI体验设计。',
     updatedAt: '2026.12',
     stylePreferenceNote: '暗房直闪杂志封面 × 暖纸内页展厅、克制精密的年份刻度、默认 3D 文件夹与悬停实景预览',
   },
@@ -24,9 +24,7 @@ export const siteProfile: SiteProfile = {
     industryTags: ['Agent 会话产品', 'AI 陪伴类产品', 'ToB 数字化平台'],
     headlineSegments: [
       { text: '随着工具不断变化，模型越来越强，', breakAfter: true },
-      { text: '理解用户、审美交互与' },
-      { text: '综合决策', highlight: true },
-      { text: '，', breakAfter: true },
+      { text: '理解用户、审美、交互与综合决策，', breakAfter: true },
       { text: '仍是设计师的核心专业优势。' },
     ],
     bioSegments: [
@@ -35,7 +33,7 @@ export const siteProfile: SiteProfile = {
       { kind: 'text', text: ' 与 ' },
       { kind: 'badge', text: '前端交互设计', accent: 'coral', icon: '✦' },
       { kind: 'text', text: '，现在专注用 ' },
-      { kind: 'badge', text: 'Agent 工作流', accent: 'emerald', icon: '⚡' },
+      { kind: 'badge', text: 'AI体验设计', accent: 'emerald', icon: '⚡' },
       {
         kind: 'text',
         text: ' 重塑个人能力图谱与上限。相信工具不再是核心壁垒，理解需求、定义问题、判断价值的能力才是设计师在 AI 时代真正的护城河。',
