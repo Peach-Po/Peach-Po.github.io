@@ -1,6 +1,8 @@
 .section {
   min-width: 0;
   scroll-margin-top: calc(var(--nav-height) + 16px);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
 }
 
 .sectionFull {

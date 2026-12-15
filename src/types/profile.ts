@@ -11,6 +11,15 @@ export interface ProjectHighlight {
   detail: string;
 }
 
+export interface GallerySheetTile {
+  /** 无缝切片本地静态路径（WebP，单片 height <= 2400） */
+  src: string;
+  /** 单片原始像素宽（<= 1920） */
+  width: number;
+  /** 单片原始像素高（<= 2400） */
+  height: number;
+}
+
 export interface GallerySheet {
   /** 唯一卷 ID（用于锚点跳转与 data-testid，如 "sheet-01"） */
   id: string;
@@ -18,12 +27,14 @@ export interface GallerySheet {
   label: string;
   /** 页码区间（如 "P01–P04"） */
   pageRange: string;
-  /** 本地静态图片路径（必须通过 isSafeUrl，如 "/assets/portfolio/01-p01-p04.jpg"） */
+  /** 本地静态图片路径（未切片时为整图；切片卷保留首片 src 向后兼容） */
   src: string;
-  /** 原始像素宽（用于原生 width 属性消除 CLS） */
+  /** 整卷原始像素宽（Retina 宽限后 <= 1920） */
   width: number;
-  /** 原始像素高 */
+  /** 整卷原始像素总高（切片时等于所有 tiles.height 之和） */
   height: number;
+  /** 超长图（height > 2400px）生成的无缝垂直瓦片数组，每片 height <= 2400 */
+  tiles?: GallerySheetTile[];
   /** 可选内容摘要（供 img alt 增强无障碍描述） */
   caption?: string;
 }

@@ -5,6 +5,8 @@
   padding: var(--section-py) var(--gutter);
   border-top: 1px solid var(--border-hairline);
   scroll-margin-top: calc(var(--nav-height) + 12px);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
 }
 
 .sectionHeader {

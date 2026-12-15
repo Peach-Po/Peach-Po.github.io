@@ -30,6 +30,13 @@ function sanitizeSheets(sheets: GallerySheet[] | undefined): GallerySheet[] {
       label: sheet.label.trim(),
       pageRange: sheet.pageRange.trim(),
       src: sheet.src.trim(),
+      tiles: sheet.tiles
+        ? sheet.tiles.map((tile) => ({
+            src: tile.src.trim(),
+            width: tile.width,
+            height: tile.height,
+          }))
+        : undefined,
       caption: sheet.caption?.trim() || undefined,
     }));
 }

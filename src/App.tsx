@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { siteProfile as defaultProfile } from './data/profile';
 import { deriveSiteVisibility, resolveProjectAction } from './data/selectors';
 import { useCopyText } from './hooks/useCopyText';
@@ -13,16 +13,23 @@ import type {
 import { TopNav } from './components/TopNav/TopNav';
 import { HeroDesk } from './components/HeroDesk';
 import { WorkShowcase } from './components/WorkShowcase';
-import { CaseStudyDrawer } from './components/WorkShowcase/CaseStudyDrawer';
-import { PortfolioGalleryModal } from './components/WorkShowcase/PortfolioGalleryModal';
 import { StoryTimeline } from './components/StoryTimeline';
-import { DeskShelf } from './components/DeskShelf';
 import { DesignAssetsSection } from './components/DesignAssets';
-import { DesignAssetsModal } from './components/DesignAssets/DesignAssetsModal';
 import { ConnectFooter } from './components/ConnectFooter';
-import { StampFloatingPill } from './components/StampFloatingPill';
 import { CopyToast } from './components/CopyToast/CopyToast';
 import styles from './App.module.css';
+
+const loadCaseStudyDrawer = () => import('./components/WorkShowcase/CaseStudyDrawer');
+const loadPortfolioGalleryModal = () => import('./components/WorkShowcase/PortfolioGalleryModal');
+const loadDesignAssetsModal = () => import('./components/DesignAssets/DesignAssetsModal');
+const loadDeskShelf = () => import('./components/DeskShelf');
+const loadStampFloatingPill = () => import('./components/StampFloatingPill');
+
+const CaseStudyDrawer = lazy(loadCaseStudyDrawer);
+const PortfolioGalleryModal = lazy(loadPortfolioGalleryModal);
+const DesignAssetsModal = lazy(loadDesignAssetsModal);
+const DeskShelf = lazy(loadDeskShelf);
+const StampFloatingPill = lazy(loadStampFloatingPill);
 
 interface AppProps {
   profile?: SiteProfile;
@@ -150,6 +157,14 @@ export function App({ profile = defaultProfile }: AppProps) {
     }
   }, [deskStamps, reducedMotion, visibility.hasEasterEgg]);
 
+  const handlePrefetchGallery = useCallback(() => {
+    void loadPortfolioGalleryModal();
+  }, []);
+
+  const handlePrefetchAssetsModal = useCallback(() => {
+    void loadDesignAssetsModal();
+  }, []);
+
   return (
     <>
       <TopNav
@@ -186,6 +201,7 @@ export function App({ profile = defaultProfile }: AppProps) {
             reducedMotion={reducedMotion}
             onOpenProject={handleOpenProject}
             onOpenGallery={handleOpenGallery}
+            onPrefetchGallery={handlePrefetchGallery}
           />
         ) : null}
 
@@ -208,17 +224,19 @@ export function App({ profile = defaultProfile }: AppProps) {
               ) : null}
 
               {visibility.showM4DeskShelf ? (
-                <DeskShelf
-                  shelfItems={visibility.validShelfItems}
-                  notes={visibility.validNotes}
-                  deskItems={visibility.validDeskItems}
-                  mode={mode}
-                  activeDeskItem={deskStamps.activeItem}
-                  collectedCount={deskStamps.collectedCount}
-                  targetCount={deskStamps.targetCount}
-                  isCollected={deskStamps.isCollected}
-                  onSelectDeskItem={deskStamps.selectItem}
-                />
+                <Suspense fallback={null}>
+                  <DeskShelf
+                    shelfItems={visibility.validShelfItems}
+                    notes={visibility.validNotes}
+                    deskItems={visibility.validDeskItems}
+                    mode={mode}
+                    activeDeskItem={deskStamps.activeItem}
+                    collectedCount={deskStamps.collectedCount}
+                    targetCount={deskStamps.targetCount}
+                    isCollected={deskStamps.isCollected}
+                    onSelectDeskItem={deskStamps.selectItem}
+                  />
+                </Suspense>
               ) : null}
             </div>
           </div>
@@ -231,6 +249,7 @@ export function App({ profile = defaultProfile }: AppProps) {
             mode={mode}
             reducedMotion={reducedMotion}
             onOpenModal={handleOpenAssetsModal}
+            onPrefetchModal={handlePrefetchAssetsModal}
           />
         ) : null}
         </div>
@@ -250,39 +269,55 @@ export function App({ profile = defaultProfile }: AppProps) {
         }}
       />
 
-      <StampFloatingPill
-        visible={visibility.showStampPill}
-        collectedCount={deskStamps.collectedCount}
-        targetCount={deskStamps.targetCount}
-        hasUnlockedEgg={deskStamps.hasUnlockedEgg}
-        isEggModalOpen={deskStamps.isEggModalOpen}
-        easterEgg={profile.desk?.easterEgg}
-        onPillClick={handleStampPillClick}
-        onCloseModal={deskStamps.closeEggModal}
-      />
+      {visibility.showStampPill ? (
+        <Suspense fallback={null}>
+          <StampFloatingPill
+            visible={visibility.showStampPill}
+            collectedCount={deskStamps.collectedCount}
+            targetCount={deskStamps.targetCount}
+            hasUnlockedEgg={deskStamps.hasUnlockedEgg}
+            isEggModalOpen={deskStamps.isEggModalOpen}
+            easterEgg={profile.desk?.easterEgg}
+            onPillClick={handleStampPillClick}
+            onCloseModal={deskStamps.closeEggModal}
+          />
+        </Suspense>
+      ) : null}
 
-      <CaseStudyDrawer
-        project={activeProject}
-        onClose={handleCloseProject}
-      />
+      {activeProject !== null ? (
+        <Suspense fallback={null}>
+          <CaseStudyDrawer
+            project={activeProject}
+            onClose={handleCloseProject}
+          />
+        </Suspense>
+      ) : null}
 
-      <PortfolioGalleryModal
-        galleries={visibility.galleryRegistry}
-        activeGalleryId={activeGalleryId}
-        brandMark={profile.identity.monogram || 'CL'}
-        authorName={profile.identity.name}
-        reducedMotion={reducedMotion}
-        onSelectGallery={setActiveGalleryId}
-        onClose={handleCloseGallery}
-      />
+      {activeGalleryId !== null ? (
+        <Suspense fallback={null}>
+          <PortfolioGalleryModal
+            galleries={visibility.galleryRegistry}
+            activeGalleryId={activeGalleryId}
+            brandMark={profile.identity.monogram || 'CL'}
+            authorName={profile.identity.name}
+            reducedMotion={reducedMotion}
+            onSelectGallery={setActiveGalleryId}
+            onClose={handleCloseGallery}
+          />
+        </Suspense>
+      ) : null}
 
-      <DesignAssetsModal
-        assets={visibility.designAssets}
-        activeTab={activeAssetsTab}
-        reducedMotion={reducedMotion}
-        onTabChange={setActiveAssetsTab}
-        onClose={handleCloseAssetsModal}
-      />
+      {activeAssetsTab !== null ? (
+        <Suspense fallback={null}>
+          <DesignAssetsModal
+            assets={visibility.designAssets}
+            activeTab={activeAssetsTab}
+            reducedMotion={reducedMotion}
+            onTabChange={setActiveAssetsTab}
+            onClose={handleCloseAssetsModal}
+          />
+        </Suspense>
+      ) : null}
 
       <CopyToast reducedMotion={reducedMotion} />
     </>

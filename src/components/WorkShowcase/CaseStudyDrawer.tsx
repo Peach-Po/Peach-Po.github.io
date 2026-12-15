@@ -143,3 +143,5 @@ export function CaseStudyDrawer({ project, onClose }: CaseStudyDrawerProps) {
     </div>
   );
 }
+
+export default CaseStudyDrawer;

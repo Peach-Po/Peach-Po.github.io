@@ -264,3 +264,5 @@ export function DesignAssetsModal({
 
   return createPortal(modalNode, document.body);
 }
+
+export default DesignAssetsModal;

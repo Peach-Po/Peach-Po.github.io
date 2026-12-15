@@ -19,6 +19,7 @@ interface DesignAssetsSectionProps {
   mode: ViewMode;
   reducedMotion?: boolean;
   onOpenModal: (tab: DesignAssetsTab, triggerEl: HTMLElement | null) => void;
+  onPrefetchModal?: () => void;
 }
 
 export function DesignAssetsSection({
@@ -27,6 +28,7 @@ export function DesignAssetsSection({
   mode,
   reducedMotion = false,
   onOpenModal,
+  onPrefetchModal,
 }: DesignAssetsSectionProps) {
   const skill = assets.skillArchive;
   const tools = assets.curatedTools;
@@ -101,6 +103,8 @@ export function DesignAssetsSection({
                   className={styles.primaryBtnCompact}
                   data-testid="open-assets-skill"
                   onClick={(e) => onOpenModal('skill', e.currentTarget)}
+                  onMouseEnter={onPrefetchModal}
+                  onFocus={onPrefetchModal}
                 >
                   <span>展开 Skill</span>
                   <ArrowRight size={14} aria-hidden="true" />
@@ -155,6 +159,8 @@ export function DesignAssetsSection({
                   className={styles.primaryBtnCompact}
                   data-testid="open-assets-tools"
                   onClick={(e) => onOpenModal('tools', e.currentTarget)}
+                  onMouseEnter={onPrefetchModal}
+                  onFocus={onPrefetchModal}
                 >
                   <span>浏览 {assets.totalToolsCount} 项工具</span>
                   <ArrowRight size={14} aria-hidden="true" />
@@ -239,6 +245,8 @@ export function DesignAssetsSection({
                   className={styles.primaryBtn}
                   data-testid="open-assets-skill"
                   onClick={(e) => onOpenModal('skill', e.currentTarget)}
+                  onMouseEnter={onPrefetchModal}
+                  onFocus={onPrefetchModal}
                   onPointerMove={magneticSkill.onPointerMove}
                   onPointerLeave={magneticSkill.onPointerLeave}
                 >
@@ -344,6 +352,8 @@ export function DesignAssetsSection({
                   className={styles.primaryBtn}
                   data-testid="open-assets-tools"
                   onClick={(e) => onOpenModal('tools', e.currentTarget)}
+                  onMouseEnter={onPrefetchModal}
+                  onFocus={onPrefetchModal}
                   onPointerMove={magneticTools.onPointerMove}
                   onPointerLeave={magneticTools.onPointerLeave}
                 >

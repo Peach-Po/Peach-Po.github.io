@@ -103,11 +103,12 @@ export function HeroDarkroom({
           >
             <div className={styles.sliceZaiVisual}>
               <img
-                src="/assets/flagship-xiaozai.png"
+                src="/assets/flagship-xiaozai.webp"
                 alt="ZAI 3D 临床数字孪生界面切片"
                 width={1920}
                 height={1200}
                 loading="eager"
+                decoding="async"
                 className={styles.sliceZaiImg}
               />
             </div>
@@ -193,12 +194,13 @@ export function HeroDarkroom({
         {/* Center Track: Pure Portrait Sanctuary (ZERO text or card overlays) */}
         <div className={styles.portraitFrame} data-testid="hero-portrait-frame">
           <img
-            src="/assets/cookie-portrait-flash.png"
+            src="/assets/cookie-portrait-flash.webp"
             alt="李乐璇 Cookie 黑白直闪人像"
             width={812}
             height={830}
             loading="eager"
-            decoding="sync"
+            decoding="async"
+            {...({ fetchpriority: 'high' } as Record<string, string>)}
             data-testid="hero-portrait-img"
             className={styles.portraitImg}
           />

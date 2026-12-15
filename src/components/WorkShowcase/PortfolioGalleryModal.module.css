@@ -305,6 +305,14 @@
 .sheetSection {
   scroll-margin-top: 24px;
   width: 100%;
+  contain: layout style;
+}
+
+.sheetTileStack {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  line-height: 0;
 }
 
 .sheetImg {

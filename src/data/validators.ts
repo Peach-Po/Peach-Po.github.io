@@ -1,4 +1,4 @@
-import type { GallerySheet, SiteProfile } from '../types/profile';
+import type { GallerySheet, GallerySheetTile, SiteProfile } from '../types/profile';
 
 const FORBIDDEN_PATTERNS: RegExp[] = [
   /lorem\s+ipsum/i,
@@ -75,8 +75,18 @@ export function isValidPhoneWechat(value: unknown): value is string {
   return isNonEmptyString(value) && PHONE_WECHAT_PATTERN.test(value.trim());
 }
 
-export function isValidGallerySheet(sheet: GallerySheet): boolean {
+export function isValidGallerySheetTile(tile: GallerySheetTile): boolean {
   return (
+    isSafeUrl(tile.src) &&
+    Number.isFinite(tile.width) &&
+    tile.width > 0 &&
+    Number.isFinite(tile.height) &&
+    tile.height > 0
+  );
+}
+
+export function isValidGallerySheet(sheet: GallerySheet): boolean {
+  const baseValid =
     isNonEmptyString(sheet.id) &&
     isNonEmptyString(sheet.label) &&
     isNonEmptyString(sheet.pageRange) &&
@@ -84,8 +94,13 @@ export function isValidGallerySheet(sheet: GallerySheet): boolean {
     Number.isFinite(sheet.width) &&
     sheet.width > 0 &&
     Number.isFinite(sheet.height) &&
-    sheet.height > 0
-  );
+    sheet.height > 0;
+  if (!baseValid) return false;
+  if (sheet.tiles !== undefined) {
+    if (!Array.isArray(sheet.tiles) || sheet.tiles.length === 0) return false;
+    return sheet.tiles.every(isValidGallerySheetTile);
+  }
+  return true;
 }
 
 export function collectTextStrings(input: unknown, acc: string[] = []): string[] {
@@ -180,6 +195,15 @@ export function validateProfile(profile: SiteProfile): ProfileValidationResult {
         if (!isSafeUrl(sheet.src)) {
           errors.push(`project "${project.slug}" has unsafe gallery sheet src: ${sheet.src}`);
         }
+        if (sheet.tiles) {
+          for (const tile of sheet.tiles) {
+            if (!isValidGallerySheetTile(tile)) {
+              errors.push(
+                `project "${project.slug}" has invalid gallery sheet tile: ${tile.src}`,
+              );
+            }
+          }
+        }
         if (seenSheetIds.has(sheet.id)) {
           errors.push(`project "${project.slug}" has duplicate gallery sheet id: ${sheet.id}`);
         }
@@ -207,6 +231,15 @@ export function validateProfile(profile: SiteProfile): ProfileValidationResult {
           errors.push(
             `project "${project.slug}" has unsafe secondaryGallery sheet src: ${sheet.src}`,
           );
+        }
+        if (sheet.tiles) {
+          for (const tile of sheet.tiles) {
+            if (!isValidGallerySheetTile(tile)) {
+              errors.push(
+                `project "${project.slug}" has invalid secondaryGallery sheet tile: ${tile.src}`,
+              );
+            }
+          }
         }
         if (seenSecIds.has(sheet.id)) {
           errors.push(

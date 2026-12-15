@@ -15,6 +15,7 @@ interface ProjectCardProps {
   highlighted: boolean;
   onOpenProject: (project: ProjectItem, triggerEl: HTMLElement | null) => void;
   onOpenGallery: (galleryId: string, triggerEl: HTMLElement | null) => void;
+  onPrefetchGallery?: () => void;
 }
 
 export function ProjectCard({
@@ -25,6 +26,7 @@ export function ProjectCard({
   highlighted,
   onOpenProject,
   onOpenGallery,
+  onPrefetchGallery,
 }: ProjectCardProps) {
   const indexLabel = String(index + 1).padStart(2, '0');
   const periodLabel = project.displayPeriod || String(project.year);
@@ -151,6 +153,8 @@ export function ProjectCard({
               type="button"
               className={secondaryGallery ? styles.directCta : styles.openCta}
               onClick={handleGalleryOpen}
+              onMouseEnter={onPrefetchGallery}
+              onFocus={onPrefetchGallery}
               aria-label={action.ariaLabel}
               data-testid={`project-gallery-cta-${project.slug}`}
             >
@@ -181,6 +185,8 @@ export function ProjectCard({
                 data-testid={`project-brand-cta-${project.slug}`}
                 aria-label={`打开 ${project.title} ${secondaryGallery.ctaLabel} 预览`}
                 onClick={handleSecondaryGalleryOpen}
+                onMouseEnter={onPrefetchGallery}
+                onFocus={onPrefetchGallery}
               >
                 <span>{secondaryGallery.ctaLabel}</span>
                 <ArrowUpRight size={15} aria-hidden="true" />

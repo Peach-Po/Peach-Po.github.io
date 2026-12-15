@@ -53,9 +53,10 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(eyebrow.textContent ?? '').not.toContain('OF DESIGN EXPERIENCE');
     expect(eyebrow.textContent ?? '').not.toMatch(/darkroom/i);
     const portrait = screen.getByTestId('hero-portrait-img');
-    expect(portrait).toHaveAttribute('src', '/assets/cookie-portrait-flash.png');
+    expect(portrait).toHaveAttribute('src', '/assets/cookie-portrait-flash.webp');
     expect(portrait).toHaveAttribute('width', '812');
     expect(portrait).toHaveAttribute('height', '830');
+    expect(portrait).toHaveAttribute('decoding', 'async');
 
     // 3 slices + 3D page peel + torn edges + editorial intro note (Wave 8.3 AI体验设计 badge)
     expect(screen.getByTestId('hero-slice-zai')).toBeInTheDocument();
@@ -182,9 +183,12 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
       const coverLayer = screen.getByTestId(`project-hover-cover-${slug}`);
       const img = coverLayer.querySelector('img');
       expect(img).toBeInTheDocument();
+      expect(img?.getAttribute('src')).toMatch(/\.webp$/);
+      expect(img).toHaveAttribute('loading', 'lazy');
+      expect(img).toHaveAttribute('decoding', 'async');
       if (slug === 'baichuan-commercialization') {
-        expect(img).toHaveAttribute('width', '3404');
-        expect(img).toHaveAttribute('height', '1918');
+        expect(img).toHaveAttribute('width', '1920');
+        expect(img).toHaveAttribute('height', '1082');
         expect(img?.style.objectPosition).toBe('top center');
       } else {
         expect(img).toHaveAttribute('width', '1920');
@@ -237,11 +241,11 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     const user = userEvent.setup();
     render(<App />);
 
-    // Story mode trigger
+    // Story mode trigger (lazy-loaded PortfolioGalleryModal)
     const galleryCta = screen.getByTestId('project-gallery-cta-portfolio-archive');
     await user.click(galleryCta);
 
-    const modal = screen.getByTestId('portfolio-gallery-modal');
+    const modal = await screen.findByTestId('portfolio-gallery-modal');
     expect(modal).toHaveAttribute('role', 'dialog');
     expect(modal).toHaveAttribute('aria-modal', 'true');
     expect(document.body.style.overflow).toBe('hidden');
@@ -251,14 +255,20 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     // #4 has no externalUrl -> lightbox-external-link MUST be hidden
     expect(screen.queryByTestId('lightbox-external-link')).not.toBeInTheDocument();
 
-    // 8 sheets (P01-P39) in seamless canvas & 8 anchors in TOC popover
+    // 8 sheets (P01-P39) rendered via seamless WebP tiles (<= 2400px each) & 8 anchors in TOC popover
     expect(modal).toHaveTextContent('39 页 · 8 卷高清');
     for (let i = 1; i <= 8; i++) {
       const id = `sheet-0${i}`;
       const sheet = screen.getByTestId(`gallery-sheet-${id}`);
-      const img = sheet.querySelector('img');
-      expect(img).toHaveAttribute('width', '1920');
-      expect(img).toHaveAttribute('loading', i === 1 ? 'eager' : 'lazy');
+      const imgs = Array.from(sheet.querySelectorAll('img'));
+      expect(imgs.length).toBeGreaterThanOrEqual(2);
+      imgs.forEach((img, tileIdx) => {
+        expect(img.getAttribute('src')).toMatch(/\.webp$/);
+        expect(img).toHaveAttribute('width', '1920');
+        expect(Number(img.getAttribute('height'))).toBeLessThanOrEqual(2400);
+        expect(img).toHaveAttribute('loading', i === 1 && tileIdx === 0 ? 'eager' : 'lazy');
+        expect(img).toHaveAttribute('decoding', 'async');
+      });
     }
 
     // Open TOC popover -> 8 anchors, still single <nav>
@@ -269,7 +279,7 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
       expect(screen.getByTestId(`gallery-anchor-sheet-0${i}`)).toBeInTheDocument();
     }
 
-    // Close via Escape transitions cleanly through closing state & restores focus to trigger
+    // Close via Escape transitions cleanly through closing state & fully unmounts lazy modal
     await user.keyboard('{Escape}');
     expect(screen.getByTestId('portfolio-gallery-modal')).toHaveAttribute('data-state', 'closing');
     await waitFor(() => {
@@ -280,7 +290,7 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
 
     // Re-open and close via close button
     await user.click(galleryCta);
-    expect(screen.getByTestId('portfolio-gallery-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('portfolio-gallery-modal')).toBeInTheDocument();
     await user.click(screen.getByTestId('gallery-close'));
     await waitFor(() => {
       expect(screen.queryByTestId('portfolio-gallery-modal')).not.toBeInTheDocument();
@@ -294,7 +304,7 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
 
     const briefGalleryCta = screen.getByTestId('project-gallery-cta-portfolio-archive');
     await user.click(briefGalleryCta);
-    expect(screen.getByTestId('portfolio-gallery-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('portfolio-gallery-modal')).toBeInTheDocument();
     expect(screen.queryByTestId('case-study-drawer')).not.toBeInTheDocument();
 
     // Close via backdrop click
@@ -320,7 +330,7 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(directCta.compareDocumentPosition(brandCta) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     await user.click(brandCta);
-    const modal = screen.getByTestId('portfolio-gallery-modal');
+    const modal = await screen.findByTestId('portfolio-gallery-modal');
     expect(modal).toHaveTextContent('百小应 · 品牌设计指南');
     expect(modal).toHaveTextContent('8 卷品牌规范');
 
@@ -373,7 +383,7 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(directCta.compareDocumentPosition(aiCta) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     await user.click(aiCta);
-    const modal = screen.getByTestId('portfolio-gallery-modal');
+    const modal = await screen.findByTestId('portfolio-gallery-modal');
     expect(modal).toHaveAttribute('role', 'dialog');
     expect(modal).toHaveAttribute('aria-modal', 'true');
     expect(document.body.style.overflow).toBe('hidden');
@@ -397,12 +407,12 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
       expect(modalSurface).not.toContain(term);
     }
 
-    // All 9 ZAI sheets (1920x1080 JPG)
+    // All 9 ZAI sheets (1920x1080 WebP)
     for (let i = 1; i <= 9; i++) {
       const id = `zai-0${i}`;
       const sheet = screen.getByTestId(`gallery-sheet-${id}`);
       const img = sheet.querySelector('img');
-      expect(img).toHaveAttribute('src', `/assets/ai-practice-zai/0${i}-zai-portfolio.jpg`);
+      expect(img).toHaveAttribute('src', `/assets/ai-practice-zai/0${i}-zai-portfolio.webp`);
       expect(img).toHaveAttribute('width', '1920');
       expect(img).toHaveAttribute('height', '1080');
       expect(img).toHaveAttribute('loading', i === 1 ? 'eager' : 'lazy');
@@ -474,12 +484,12 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     const user = userEvent.setup();
     render(<App />);
 
-    // Story mode: right highlighted CTA 「设计语言」 -> 14P 3:2 Lightbox
+    // Story mode: right highlighted CTA 「设计语言」 -> 14P 3:2 Lightbox (1920x1280 WebP)
     const designLangBtn = screen.getByTestId('project-brand-cta-baichuan-commercialization');
     expect(designLangBtn).toHaveTextContent('设计语言');
     await user.click(designLangBtn);
 
-    const modal = screen.getByTestId('portfolio-gallery-modal');
+    const modal = await screen.findByTestId('portfolio-gallery-modal');
     expect(modal).toHaveTextContent('百川商业化 · 开放平台设计语言');
     expect(screen.getByTestId('lightbox-progress')).toHaveTextContent('01 / 14');
     expect(screen.queryByTestId('lightbox-external-link')).not.toBeInTheDocument();
@@ -488,9 +498,9 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
       const num = String(i).padStart(2, '0');
       const sheet = screen.getByTestId(`gallery-sheet-baichuan-dl-${num}`);
       const img = sheet.querySelector('img');
-      expect(img).toHaveAttribute('src', `/assets/baichuan-design-language/design-lang-${num}.jpg`);
-      expect(img).toHaveAttribute('width', '2304');
-      expect(img).toHaveAttribute('height', '1536');
+      expect(img).toHaveAttribute('src', `/assets/baichuan-design-language/design-lang-${num}.webp`);
+      expect(img).toHaveAttribute('width', '1920');
+      expect(img).toHaveAttribute('height', '1280');
     }
 
     await user.click(screen.getByTestId('lightbox-toc-toggle'));
@@ -503,19 +513,27 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     });
     expect(document.activeElement).toBe(designLangBtn);
 
-    // Story mode: left secondary CTA 「优化方案」 -> 1P long redesign Lightbox
+    // Story mode: left secondary CTA 「优化方案」 -> 1P seamless 4-tile long redesign Lightbox
     const redesignBtn = screen.getByTestId('project-gallery-cta-baichuan-commercialization');
     expect(redesignBtn).toHaveTextContent('优化方案');
     await user.click(redesignBtn);
 
-    const longModal = screen.getByTestId('portfolio-gallery-modal');
+    const longModal = await screen.findByTestId('portfolio-gallery-modal');
     expect(longModal).toHaveTextContent('百川商业化 · 官网首页优化方案');
     expect(longModal).toHaveTextContent('1P 完整长图');
     expect(screen.queryByTestId('lightbox-external-link')).not.toBeInTheDocument();
-    const longImg = screen.getByTestId('gallery-sheet-baichuan-redesign-01').querySelector('img');
-    expect(longImg).toHaveAttribute('src', '/assets/baichuan-redesign/01-homepage-redesign.jpg');
-    expect(longImg).toHaveAttribute('width', '2160');
-    expect(longImg).toHaveAttribute('height', '10554');
+    const longImgs = Array.from(
+      screen.getByTestId('gallery-sheet-baichuan-redesign-01').querySelectorAll('img'),
+    );
+    expect(longImgs).toHaveLength(4);
+    expect(longImgs[0]).toHaveAttribute(
+      'src',
+      '/assets/baichuan-redesign/01-homepage-redesign-tile-01.webp',
+    );
+    expect(longImgs[0]).toHaveAttribute('loading', 'eager');
+    expect(longImgs[1]).toHaveAttribute('loading', 'lazy');
+    expect(longImgs.every((img) => img.getAttribute('width') === '1920')).toBe(true);
+    expect(longImgs.reduce((sum, img) => sum + Number(img.getAttribute('height')), 0)).toBe(9381);
 
     await user.click(screen.getByTestId('gallery-close'));
     await waitFor(() => {
@@ -561,9 +579,9 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(screen.getByTestId('copy-skill-md-entry')).toHaveTextContent('已复制 SKILL.md');
     expect(screen.getByTestId('copy-toast')).toHaveTextContent('已复制 SKILL.md');
 
-    // Open Tab 1 (Skill) from left card
+    // Open Tab 1 (Skill) from left card (lazy-loaded DesignAssetsModal)
     await user.click(screen.getByTestId('open-assets-skill'));
-    const modal = screen.getByTestId('design-assets-modal');
+    const modal = await screen.findByTestId('design-assets-modal');
     expect(modal).toHaveAttribute('role', 'dialog');
     expect(modal).toHaveAttribute('aria-modal', 'true');
     expect(document.body.style.overflow).toBe('hidden');
@@ -701,11 +719,11 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
 
     render(<App profile={extended} />);
 
-    expect(screen.getByTestId('section-shelf')).toBeInTheDocument();
+    expect(await screen.findByTestId('section-shelf')).toBeInTheDocument();
     expect(screen.getByTestId('connect-eyebrow')).toHaveTextContent('04 · BACK COVER · CONNECT');
 
     await user.click(screen.getByTestId('project-drawer-cta-sample-drawer'));
-    expect(screen.getByTestId('case-study-drawer')).toBeInTheDocument();
+    expect(await screen.findByTestId('case-study-drawer')).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
     expect(screen.queryByTestId('case-study-drawer')).not.toBeInTheDocument();

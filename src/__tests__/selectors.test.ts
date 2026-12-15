@@ -109,8 +109,12 @@ describe('selectors: Wave 4 ordering, gallery routing, now deduplication & zero-
     if (p3Action.kind === 'gallery') {
       expect(p3Action.ctaLabel).toBe('优化方案');
       expect(p3Action.sheets).toHaveLength(1);
-      expect(p3Action.sheets[0]?.width).toBe(2160);
-      expect(p3Action.sheets[0]?.height).toBe(10554);
+      expect(p3Action.sheets[0]?.width).toBe(1920);
+      expect(p3Action.sheets[0]?.height).toBe(9381);
+      expect(p3Action.sheets[0]?.tiles).toHaveLength(4);
+      expect(
+        p3Action.sheets[0]?.tiles?.reduce((sum, tile) => sum + tile.height, 0),
+      ).toBe(9381);
     }
 
     const p1Ai = getValidSecondaryGallery(p1!);
@@ -143,7 +147,7 @@ describe('selectors: Wave 4 ordering, gallery routing, now deduplication & zero-
     expect(p3DesignLang?.ctaLabel).toBe('设计语言');
     expect(p3DesignLang?.modalTitle).toBe('百川商业化 · 开放平台设计语言');
     expect(p3DesignLang?.sheets).toHaveLength(14);
-    expect(p3DesignLang?.sheets.every((s) => s.width === 2304 && s.height === 1536)).toBe(true);
+    expect(p3DesignLang?.sheets.every((s) => s.width === 1920 && s.height === 1280)).toBe(true);
 
     const galleryAction = resolveProjectAction(p4!);
     expect(galleryAction.kind).toBe('gallery');

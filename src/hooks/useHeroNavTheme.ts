@@ -20,40 +20,53 @@ export function useHeroNavTheme(
 
   useEffect(() => {
     if (mode === 'brief') {
-      setTheme('paper');
+      setTheme((prev) => (prev === 'paper' ? prev : 'paper'));
       return undefined;
     }
 
+    let rafId: number | null = null;
+
     const evaluate = () => {
+      rafId = null;
       const el = heroRef.current;
       if (!el) {
-        setTheme('darkroom');
+        setTheme((prev) => (prev === 'darkroom' ? prev : 'darkroom'));
         return;
       }
       const rect = el.getBoundingClientRect();
       // In JSDOM rect.height & rect.bottom are both 0; treat scrollY === 0 as darkroom
       if (rect.height === 0 && window.scrollY === 0) {
-        setTheme('darkroom');
+        setTheme((prev) => (prev === 'darkroom' ? prev : 'darkroom'));
         return;
       }
-      setTheme(rect.bottom > HERO_SCROLL_THRESHOLD_PX ? 'darkroom' : 'paper');
+      const next: NavTheme = rect.bottom > HERO_SCROLL_THRESHOLD_PX ? 'darkroom' : 'paper';
+      setTheme((prev) => (prev === next ? prev : next));
+    };
+
+    const schedule = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(evaluate);
     };
 
     evaluate();
 
-    window.addEventListener('scroll', evaluate, { passive: true });
-    window.addEventListener('resize', evaluate, { passive: true });
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
 
     let ro: ResizeObserver | null = null;
     if (typeof ResizeObserver === 'function' && heroRef.current) {
-      ro = new ResizeObserver(evaluate);
+      ro = new ResizeObserver(schedule);
       ro.observe(heroRef.current);
     }
 
     return () => {
-      window.removeEventListener('scroll', evaluate);
-      window.removeEventListener('resize', evaluate);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
       ro?.disconnect();
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
     };
   }, [heroRef, mode]);
 

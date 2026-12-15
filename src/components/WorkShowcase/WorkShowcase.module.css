@@ -4,6 +4,8 @@
   padding: var(--section-py) var(--gutter);
   border-top: 1px solid var(--border-hairline);
   scroll-margin-top: calc(var(--nav-height) + 12px);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 960px;
 }
 
 .sectionHeader {
@@ -328,9 +330,11 @@
   transform: scale(1.03);
   pointer-events: none;
   background-color: #111520;
+  content-visibility: hidden;
   transition:
     opacity 260ms var(--ease-editorial),
-    transform 320ms var(--ease-editorial);
+    transform 320ms var(--ease-editorial),
+    content-visibility 260ms allow-discrete;
 }
 
 .coverHoverImg {
@@ -349,6 +353,7 @@
 
 .card:hover .coverLayer,
 .card:focus-within .coverLayer {
+  content-visibility: visible;
   opacity: 1;
   transform: scale(1);
 }

@@ -11,6 +11,7 @@ interface WorkShowcaseProps {
   reducedMotion: boolean;
   onOpenProject: (project: ProjectItem, triggerEl: HTMLElement | null) => void;
   onOpenGallery: (galleryId: string, triggerEl: HTMLElement | null) => void;
+  onPrefetchGallery?: () => void;
 }
 
 export function WorkShowcase({
@@ -20,6 +21,7 @@ export function WorkShowcase({
   reducedMotion,
   onOpenProject,
   onOpenGallery,
+  onPrefetchGallery,
 }: WorkShowcaseProps) {
   const [highlightedSlug, setHighlightedSlug] = useState<string | null>(null);
 
@@ -66,6 +68,7 @@ export function WorkShowcase({
               highlighted={highlightedSlug === project.slug}
               onOpenProject={onOpenProject}
               onOpenGallery={onOpenGallery}
+              onPrefetchGallery={onPrefetchGallery}
             />
           ))}
         </div>

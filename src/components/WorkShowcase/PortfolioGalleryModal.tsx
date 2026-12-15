@@ -152,7 +152,10 @@ export function PortfolioGalleryModal({
 
   // Reset scroll (cancelling any in-flight smooth scroll), active sheet & TOC whenever gallery changes
   useEffect(() => {
-    if (!isOpen || !sheets[0]) return;
+    if (!isOpen || !sheets[0]) {
+      sheetRefs.current = {};
+      return undefined;
+    }
     setActiveSheetId(sheets[0].id);
     closeTocImmediate();
     sheetRefs.current = {};
@@ -163,6 +166,9 @@ export function PortfolioGalleryModal({
       }
       scroller.scrollTop = 0;
     }
+    return () => {
+      sheetRefs.current = {};
+    };
   }, [isOpen, activeGalleryId, sheets, closeTocImmediate]);
 
   // Body scroll lock & initial focus when Lightbox opens
@@ -414,31 +420,54 @@ export function PortfolioGalleryModal({
               className={styles.canvas}
               onClick={handleCanvasClick}
             >
-              {sheets.map((sheet, index) => (
-                <section
-                  key={sheet.id}
-                  ref={(el) => {
-                    sheetRefs.current[sheet.id] = el;
-                  }}
-                  data-sheet-id={sheet.id}
-                  data-testid={`gallery-sheet-${sheet.id}`}
-                  className={styles.sheetSection}
-                >
-                  <img
-                    src={sheet.src}
-                    alt={
-                      sheet.caption
-                        ? `${activeGallery.title} ${sheet.pageRange}：${sheet.caption}`
-                        : `${activeGallery.title} ${sheet.label}`
-                    }
-                    width={sheet.width}
-                    height={sheet.height}
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    decoding={index === 0 ? 'sync' : 'async'}
-                    className={styles.sheetImg}
-                  />
-                </section>
-              ))}
+              {sheets.map((sheet, index) => {
+                const altBase = sheet.caption
+                  ? `${activeGallery.title} ${sheet.pageRange}：${sheet.caption}`
+                  : `${activeGallery.title} ${sheet.label}`;
+                const hasTiles = Boolean(sheet.tiles && sheet.tiles.length > 0);
+                return (
+                  <section
+                    key={sheet.id}
+                    ref={(el) => {
+                      sheetRefs.current[sheet.id] = el;
+                    }}
+                    data-sheet-id={sheet.id}
+                    data-testid={`gallery-sheet-${sheet.id}`}
+                    className={styles.sheetSection}
+                  >
+                    {hasTiles && sheet.tiles ? (
+                      <div className={styles.sheetTileStack} data-tile-count={sheet.tiles.length}>
+                        {sheet.tiles.map((tile, tileIdx) => (
+                          <img
+                            key={tile.src}
+                            src={tile.src}
+                            alt={
+                              tileIdx === 0
+                                ? altBase
+                                : `${altBase}（续 ${tileIdx + 1}/${sheet.tiles!.length}）`
+                            }
+                            width={tile.width}
+                            height={tile.height}
+                            loading={index === 0 && tileIdx === 0 ? 'eager' : 'lazy'}
+                            decoding="async"
+                            className={styles.sheetImg}
+                          />
+                        ))}
+                      </div>
+                    ) : (
+                      <img
+                        src={sheet.src}
+                        alt={altBase}
+                        width={sheet.width}
+                        height={sheet.height}
+                        loading={index === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        className={styles.sheetImg}
+                      />
+                    )}
+                  </section>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -587,3 +616,5 @@ export function PortfolioGalleryModal({
 
   return createPortal(modalNode, document.body);
 }
+
+export default PortfolioGalleryModal;

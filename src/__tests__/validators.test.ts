@@ -5,6 +5,7 @@ import {
   collectTextStrings,
   isSafeExternalUrl,
   isSafeUrl,
+  isValidGallerySheet,
   isValidObjectPosition,
   isValidPhoneWechat,
   scanForbiddenPlaceholders,
@@ -299,5 +300,94 @@ describe('validators: Wave 4 content integrity, blacklist & security allowlist',
     const dupRes = validateProfile(dupSheet);
     expect(dupRes.valid).toBe(false);
     expect(dupRes.errors.some((e) => e.includes('duplicate secondaryGallery sheet id'))).toBe(true);
+  });
+
+  it('enforces Wave 11 WebP-only asset hygiene, Retina bounds (<=1920x2400) and GallerySheet.tiles validation', () => {
+    // 1. Zero legacy .png/.jpg references anywhere in siteProfile or index.html
+    const allStrings = [...collectTextStrings(siteProfile), indexHtmlText];
+    const legacyImageHits = allStrings.filter((s) => /\/assets\/[^\s"'`]+\.(png|jpe?g)\b/i.test(s));
+    expect(legacyImageHits).toEqual([]);
+
+    // 2. Every gallery sheet (and tile) strictly meets Retina bounds <= 1920w and <= 2400h per rendered image
+    for (const project of siteProfile.projects) {
+      if (project.coverImage) {
+        expect(project.coverImage).toMatch(/\.webp$/);
+      }
+      if (project.coverNaturalWidth) {
+        expect(project.coverNaturalWidth).toBeLessThanOrEqual(1920);
+      }
+      const allSheets = [
+        ...(project.gallerySheets ?? []),
+        ...(project.secondaryGallery?.sheets ?? []),
+      ];
+      for (const sheet of allSheets) {
+        expect(sheet.src).toMatch(/\.webp$/);
+        expect(sheet.width).toBeLessThanOrEqual(1920);
+        if (sheet.tiles && sheet.tiles.length > 0) {
+          let sumH = 0;
+          for (const tile of sheet.tiles) {
+            expect(tile.src).toMatch(/\.webp$/);
+            expect(tile.width).toBeLessThanOrEqual(1920);
+            expect(tile.height).toBeLessThanOrEqual(2400);
+            sumH += tile.height;
+          }
+          expect(sumH).toBe(sheet.height);
+        } else {
+          expect(sheet.height).toBeLessThanOrEqual(2400);
+        }
+      }
+    }
+
+    // 3. Reject empty tiles, unsafe tile src, or non-positive tile dimensions
+    expect(
+      isValidGallerySheet({
+        id: 't1',
+        label: 'Tiled',
+        pageRange: '01/01',
+        src: '/assets/a-tile-01.webp',
+        width: 1920,
+        height: 4000,
+        tiles: [
+          { src: '/assets/a-tile-01.webp', width: 1920, height: 2000 },
+          { src: '/assets/a-tile-02.webp', width: 1920, height: 2000 },
+        ],
+      }),
+    ).toBe(true);
+
+    expect(
+      isValidGallerySheet({
+        id: 't-empty',
+        label: 'Empty',
+        pageRange: '01/01',
+        src: '/assets/a.webp',
+        width: 1920,
+        height: 2000,
+        tiles: [],
+      }),
+    ).toBe(false);
+
+    expect(
+      isValidGallerySheet({
+        id: 't-unsafe',
+        label: 'Unsafe',
+        pageRange: '01/01',
+        src: '/assets/a.webp',
+        width: 1920,
+        height: 2000,
+        tiles: [{ src: 'javascript:alert(1)', width: 1920, height: 2000 }],
+      }),
+    ).toBe(false);
+
+    expect(
+      isValidGallerySheet({
+        id: 't-zero',
+        label: 'Zero',
+        pageRange: '01/01',
+        src: '/assets/a.webp',
+        width: 1920,
+        height: 2000,
+        tiles: [{ src: '/assets/a.webp', width: 1920, height: 0 }],
+      }),
+    ).toBe(false);
   });
 });

@@ -197,3 +197,5 @@ export function DeskShelf({
     </section>
   );
 }
+
+export default DeskShelf;

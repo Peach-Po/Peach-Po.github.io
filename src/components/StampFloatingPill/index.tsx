@@ -124,3 +124,5 @@ export function StampFloatingPill({
     </>
   );
 }
+
+export default StampFloatingPill;

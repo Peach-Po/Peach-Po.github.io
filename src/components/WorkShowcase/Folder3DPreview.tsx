@@ -107,7 +107,7 @@ export function Folder3DPreview({ project, indexLabel }: Folder3DPreviewProps) {
             alt={`${project.title} 真实界面预览`}
             width={project.coverNaturalWidth ?? 1920}
             height={project.coverNaturalHeight ?? 1200}
-            loading="eager"
+            loading="lazy"
             decoding="async"
             className={styles.coverHoverImg}
             style={

@@ -14,8 +14,9 @@ function isFinePointer(): boolean {
 }
 
 /**
- * 60fps GPU-composited darkroom spotlight follower.
- * Writes --spot-x / --spot-y / --spot-active directly to element style via rAF (zero React setState).
+ * 60fps GPU-composited spotlight follower.
+ * Caches bounding rect on pointerenter/resize/scroll to avoid forced sync reflow on pointermove,
+ * and coalesces style writes into a single pending rAF (zero React setState).
  */
 export function useSpotlightVars(
   containerRef: RefObject<HTMLElement>,
@@ -37,45 +38,88 @@ export function useSpotlightVars(
       return undefined;
     }
 
-    const handleMove = (event: PointerEvent) => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const x = Math.round(event.clientX - rect.left);
-      const y = Math.round(event.clientY - rect.top);
-      const nx = (event.clientX - rect.left) / rect.width - 0.5;
-      const ny = (event.clientY - rect.top) / rect.height - 0.5;
+    let cachedRect: DOMRect | null = null;
+    let pendingX = 0;
+    let pendingY = 0;
+    let pendingNx = 0;
+    let pendingNy = 0;
 
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(() => {
-        el.style.setProperty('--spot-x', `${x}px`);
-        el.style.setProperty('--spot-y', `${y}px`);
-        el.style.setProperty('--spot-active', '1');
-        moveCbRef.current?.(nx, ny);
-      });
+    const refreshRect = () => {
+      cachedRect = el.getBoundingClientRect();
+    };
+
+    const invalidateRect = () => {
+      cachedRect = null;
+    };
+
+    const flush = () => {
+      rafRef.current = null;
+      el.style.setProperty('--spot-x', `${pendingX}px`);
+      el.style.setProperty('--spot-y', `${pendingY}px`);
+      el.style.setProperty('--spot-active', '1');
+      moveCbRef.current?.(pendingNx, pendingNy);
+    };
+
+    const handleMove = (event: PointerEvent) => {
+      const rect = cachedRect ?? (cachedRect = el.getBoundingClientRect());
+      if (rect.width <= 0 || rect.height <= 0) return;
+      pendingX = Math.round(event.clientX - rect.left);
+      pendingY = Math.round(event.clientY - rect.top);
+      pendingNx = (event.clientX - rect.left) / rect.width - 0.5;
+      pendingNy = (event.clientY - rect.top) / rect.height - 0.5;
+
+      if (rafRef.current === null) {
+        rafRef.current = requestAnimationFrame(flush);
+      }
     };
 
     const handleLeave = () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      cachedRect = null;
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
       el.style.setProperty('--spot-active', '0');
       moveCbRef.current?.(0, 0);
     };
 
+    el.addEventListener('pointerenter', refreshRect, { passive: true });
     el.addEventListener('pointermove', handleMove, { passive: true });
     el.addEventListener('pointerleave', handleLeave, { passive: true });
+    window.addEventListener('resize', invalidateRect, { passive: true });
+    window.addEventListener('scroll', invalidateRect, { passive: true });
 
     return () => {
+      el.removeEventListener('pointerenter', refreshRect);
       el.removeEventListener('pointermove', handleMove);
       el.removeEventListener('pointerleave', handleLeave);
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      window.removeEventListener('resize', invalidateRect);
+      window.removeEventListener('scroll', invalidateRect);
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
     };
   }, [containerRef, reducedMotion]);
 }
 
 /**
- * 60fps warm-paper card sheen pointer handlers (writes --card-x / --card-y via rAF, zero React setState).
+ * 60fps warm-paper card sheen pointer handlers (writes --card-x / --card-y via coalesced rAF,
+ * with unmount rAF cancellation to prevent orphan frames on mode switch).
  */
 export function useCardGlowHandlers(reducedMotion: boolean) {
   const rafRef = useRef<number | null>(null);
+  const pendingRef = useRef<{ el: HTMLElement; x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      pendingRef.current = null;
+    };
+  }, []);
 
   const onPointerMove = useCallback(
     (event: ReactPointerEvent<HTMLElement>) => {
@@ -83,21 +127,32 @@ export function useCardGlowHandlers(reducedMotion: boolean) {
       const el = event.currentTarget;
       const rect = el.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
-      const x = Math.round(event.clientX - rect.left);
-      const y = Math.round(event.clientY - rect.top);
+      pendingRef.current = {
+        el,
+        x: Math.round(event.clientX - rect.left),
+        y: Math.round(event.clientY - rect.top),
+      };
 
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(() => {
-        el.style.setProperty('--card-x', `${x}px`);
-        el.style.setProperty('--card-y', `${y}px`);
-        el.style.setProperty('--card-glow', '1');
-      });
+      if (rafRef.current === null) {
+        rafRef.current = requestAnimationFrame(() => {
+          rafRef.current = null;
+          const next = pendingRef.current;
+          if (!next) return;
+          next.el.style.setProperty('--card-x', `${next.x}px`);
+          next.el.style.setProperty('--card-y', `${next.y}px`);
+          next.el.style.setProperty('--card-glow', '1');
+        });
+      }
     },
     [reducedMotion],
   );
 
   const onPointerLeave = useCallback((event: ReactPointerEvent<HTMLElement>) => {
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    pendingRef.current = null;
     event.currentTarget.style.setProperty('--card-glow', '0');
   }, []);
 
@@ -105,10 +160,22 @@ export function useCardGlowHandlers(reducedMotion: boolean) {
 }
 
 /**
- * Subtle magnetic button nudge (strictly clamped <= 3px, rAF-throttled, zero React setState).
+ * Subtle magnetic button nudge (strictly clamped <= 3px, coalesced rAF,
+ * with unmount rAF cancellation and zero React setState).
  */
 export function useMagneticHandlers(reducedMotion: boolean, maxPx = 3) {
   const rafRef = useRef<number | null>(null);
+  const pendingRef = useRef<{ el: HTMLElement; x: string; y: string } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      pendingRef.current = null;
+    };
+  }, []);
 
   const onPointerMove = useCallback(
     (event: ReactPointerEvent<HTMLElement>) => {
@@ -118,20 +185,31 @@ export function useMagneticHandlers(reducedMotion: boolean, maxPx = 3) {
       if (rect.width <= 0 || rect.height <= 0) return;
       const dx = ((event.clientX - rect.left) / rect.width - 0.5) * 2 * maxPx;
       const dy = ((event.clientY - rect.top) / rect.height - 0.5) * 2 * maxPx;
-      const clampedX = Math.max(-maxPx, Math.min(maxPx, dx)).toFixed(2);
-      const clampedY = Math.max(-maxPx, Math.min(maxPx, dy)).toFixed(2);
+      pendingRef.current = {
+        el,
+        x: Math.max(-maxPx, Math.min(maxPx, dx)).toFixed(2),
+        y: Math.max(-maxPx, Math.min(maxPx, dy)).toFixed(2),
+      };
 
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(() => {
-        el.style.setProperty('--mag-x', `${clampedX}px`);
-        el.style.setProperty('--mag-y', `${clampedY}px`);
-      });
+      if (rafRef.current === null) {
+        rafRef.current = requestAnimationFrame(() => {
+          rafRef.current = null;
+          const next = pendingRef.current;
+          if (!next) return;
+          next.el.style.setProperty('--mag-x', `${next.x}px`);
+          next.el.style.setProperty('--mag-y', `${next.y}px`);
+        });
+      }
     },
     [reducedMotion, maxPx],
   );
 
   const onPointerLeave = useCallback((event: ReactPointerEvent<HTMLElement>) => {
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    pendingRef.current = null;
     event.currentTarget.style.setProperty('--mag-x', '0px');
     event.currentTarget.style.setProperty('--mag-y', '0px');
   }, []);

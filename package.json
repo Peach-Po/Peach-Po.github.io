@@ -9,6 +9,7 @@
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4178 --strictPort",
+    "optimize:assets": "node scripts/optimize-assets.mjs",
     "verify": "npm run typecheck && npm run test && npm run build"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.4.1",
     "jsdom": "^26.1.0",
+    "sharp": "^0.35.6",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
     "vitest": "^3.1.3"
