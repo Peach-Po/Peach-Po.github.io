@@ -43,16 +43,6 @@ export function BriefIdentityBar({
               />
             </div>
 
-            {identity.monogram ? (
-              <div
-                className={styles.monogram}
-                data-testid="hero-monogram"
-                aria-hidden="true"
-              >
-                {identity.monogram}
-              </div>
-            ) : null}
-
             <div className={styles.identityMeta}>
               <div className={styles.nameTitleLine}>
                 <span className={styles.ownerName}>{identity.name}</span>

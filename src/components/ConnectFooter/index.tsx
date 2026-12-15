@@ -222,7 +222,7 @@ export function ConnectFooter({
             onClick={handleBackToCover}
           >
             <ArrowUp size={13} aria-hidden="true" />
-            <span>返回暗房封面</span>
+            <span>返回顶部</span>
           </a>
         </div>
       </div>

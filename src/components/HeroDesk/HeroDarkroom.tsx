@@ -70,7 +70,7 @@ export function HeroDarkroom({
       <div className={styles.mastheadWrap}>
         <div className={styles.eyebrowStrip} data-testid="hero-eyebrow-strip">
           <span className={styles.eyebrowLeft}>
-            NO. 01<span className={styles.eyebrowEdition}> · DARKROOM FLASH EDITION</span>
+            NO. 01<span className={styles.eyebrowEdition}> · EDITORIAL EDITION</span>
           </span>
           <span className={styles.eyebrowDotMobile} aria-hidden="true">
             ·

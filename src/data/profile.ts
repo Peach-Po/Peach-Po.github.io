@@ -13,7 +13,7 @@ export const siteProfile: SiteProfile = {
     siteDescription:
       '李乐璇（Cookie）个人作品集：AI 体验设计师 · vibe coding，10 年深耕产品体验设计、前端交互设计与 AI体验设计。',
     updatedAt: '2026.12',
-    stylePreferenceNote: '暗房直闪杂志封面 × 暖纸内页展厅、克制精密的年份刻度、默认 3D 文件夹与悬停实景预览',
+    stylePreferenceNote: '杂志感封面 × 暖纸内页展厅、克制精密的年份刻度、默认 3D 文件夹与悬停实景预览',
   },
 
   identity: {
@@ -59,7 +59,7 @@ export const siteProfile: SiteProfile = {
       role: '产品设计',
       polaroidNote: '三维人体映射 · 沉浸式动效 · 十年健康与费用推演',
       summary:
-        '从 0 到 1 设计并落地医疗模型能力演示产品，通过三维人体映射、沉浸式动效与风险费用联动可视化，将复杂的医学数据转化为直观易懂的十年健康预测体验。',
+        '借助 AI 与 Vibe Coding 从 0 到 1 主导设计并落地医疗模型演示产品，融合三维人体映射、交互动效与风险费用可视化，独立跑通从构想到可运行产品的全链路交付。',
       impactMetric: '8 大系统 3D 映射 · 10 年风险×费用联动',
       isFlagship: true,
       accent: 'emerald',

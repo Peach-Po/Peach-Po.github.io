@@ -45,11 +45,13 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
       '#contact',
     ]);
 
-    // Wave 8.2 Masthead (uppercase PORTFOLIO), Short Eyebrow & Portrait
+    // Wave 8.2/10.1 Masthead (uppercase PORTFOLIO), Short Eyebrow (NO. 01 · EDITORIAL EDITION) & Portrait
     expect(screen.getByTestId('hero-masthead')).toHaveTextContent('PORTFOLIO');
     const eyebrow = screen.getByTestId('hero-eyebrow-strip');
+    expect(eyebrow).toHaveTextContent('NO. 01 · EDITORIAL EDITION');
     expect(eyebrow).toHaveTextContent('10Y DESIGN · AI ARCHIVE');
     expect(eyebrow.textContent ?? '').not.toContain('OF DESIGN EXPERIENCE');
+    expect(eyebrow.textContent ?? '').not.toMatch(/darkroom/i);
     const portrait = screen.getByTestId('hero-portrait-img');
     expect(portrait).toHaveAttribute('src', '/assets/cookie-portrait-flash.png');
     expect(portrait).toHaveAttribute('width', '812');
@@ -79,6 +81,8 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     const bodyText = document.body.textContent ?? '';
     expect(bodyText).not.toContain('旗舰代表作');
     expect(bodyText).not.toContain('写信' + '聊聊');
+    expect(bodyText).not.toContain('暗房');
+    expect(bodyText).not.toMatch(/darkroom/i);
     expect(new RegExp('b' + '2b', 'i').test(bodyText)).toBe(false);
     expect(screen.queryByTestId('hero-cta-' + 'primary')).not.toBeInTheDocument();
     expect(document.querySelectorAll('a[href^="mailto:"]')).toHaveLength(0);
@@ -117,12 +121,20 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(storySection.textContent).toContain('36kr 官网升级改版');
     expect(storySection.textContent).not.toContain('管网');
 
-    // Wave 5 Design Assets is 03; Wave 8 M5 Darkroom Back Cover is 04
+    // Wave 5 Design Assets is 03; Wave 8/10.1 M5 Back Cover is 04 with 返回顶部
     expect(screen.getByTestId('assets-eyebrow')).toHaveTextContent('03 · DESIGN ASSETS');
     expect(screen.getByTestId('connect-eyebrow')).toHaveTextContent('04 · BACK COVER · CONNECT');
-    expect(screen.getByTestId('back-to-cover')).toHaveAttribute('href', '#top');
+    const backToTop = screen.getByTestId('back-to-cover');
+    expect(backToTop).toHaveAttribute('href', '#top');
+    expect(backToTop).toHaveTextContent('返回顶部');
+    expect(backToTop.textContent ?? '').not.toContain('暗房');
 
-    // Switching to Brief mode immediately flips TopNav to paper theme, slides mode thumb & renders compact resume header without / Cookie
+    // Wave 10.1 Card #1 summary highlights AI & Vibe Coding full-chain delivery
+    expect(screen.getByTestId('project-card-medical-model-derivative')).toHaveTextContent(
+      '借助 AI 与 Vibe Coding 从 0 到 1 主导设计并落地医疗模型演示产品，融合三维人体映射、交互动效与风险费用可视化，独立跑通从构想到可运行产品的全链路交付。',
+    );
+
+    // Switching to Brief mode immediately flips TopNav to paper theme, slides mode thumb & renders single real portrait (zero CL monogram)
     await user.click(screen.getByTestId('mode-btn-brief'));
     expect(screen.getByTestId('top-nav')).toHaveAttribute('data-theme', 'paper');
     expect(screen.getByTestId('mode-switcher-thumb')).toHaveAttribute('data-mode', 'brief');
@@ -130,6 +142,9 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(briefBar).toBeInTheDocument();
     expect(briefBar.textContent ?? '').not.toContain('/ Cookie');
     expect(screen.getByTestId('brief-portrait-thumb')).toBeInTheDocument();
+    expect(screen.queryByTestId('hero-monogram')).not.toBeInTheDocument();
+    expect(document.body.textContent ?? '').not.toContain('暗房');
+    expect(document.body.textContent ?? '').not.toMatch(/darkroom/i);
     expect(screen.getByTestId('hero-headline')).toHaveTextContent(
       '随着工具不断变化，模型越来越强，理解用户、审美、交互与综合决策，仍是设计师的核心专业优势。',
     );
