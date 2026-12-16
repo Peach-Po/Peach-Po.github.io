@@ -516,9 +516,6 @@
   object-fit: contain;
   object-position: center bottom;
   display: block;
-  /* True-alpha transparent cutout WebP: smooth 78%->100% bottom fade prevents hard edge above torn paper */
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
 }
 
 /* Right Track: Slices 2 & 3 + 3D Page Peel */
@@ -1381,6 +1378,8 @@
     order: 1;
     width: 100%;
     height: auto;
+    min-height: 320px;
+    overflow: visible;
     align-self: center;
   }
 

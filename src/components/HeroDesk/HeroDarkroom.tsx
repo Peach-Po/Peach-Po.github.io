@@ -260,12 +260,12 @@ export function HeroDarkroom({
         {/* Center Track: Pure Portrait Sanctuary (ZERO text or card overlays) */}
         <div ref={portraitRef} className={styles.portraitFrame} data-testid="hero-portrait-frame">
           <img
-            src="/assets/cookie-portrait-flash.webp?v=film2"
+            src="/assets/cookie-portrait-flash.webp?v=film3"
             alt="李乐璇 Cookie 自然光感人像"
             width={1024}
             height={1024}
             loading="eager"
-            decoding="async"
+            decoding="sync"
             {...({ fetchpriority: 'high' } as Record<string, string>)}
             data-testid="hero-portrait-img"
             className={styles.portraitImg}
