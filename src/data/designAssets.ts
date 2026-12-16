@@ -24,9 +24,9 @@ export const designAssetsData: DesignAssetsConfig = {
     eyebrow: '01 / DESIGN SKILL',
     badge: 'MIT 开源 · 可执行',
     title: '参考图变审美品味库',
-    subtitle: '2 个开源审美 Skill · 10 条档案验收 · 一份中文规则文件',
+    subtitle: '3 个开源设计 Skill · 10 条档案验收 · 一份中文规则文件',
     intro:
-      '每次重开会话都反复口头解释“高级、克制”，是因为审美品味只停留在聊天上下文里。借助两支 MIT 开源仓库，将参考截图沉淀为客观设计词典、像素级对比度契约与本机长期记忆文件。',
+      '每次重开会话都反复口头解释“高级、克制”，是因为审美品味只停留在聊天上下文里。借助三支 MIT 开源仓库，将参考截图沉淀为客观设计词典、像素级对比度契约、交互动效工程准则与本机长期记忆文件。',
     workflowSteps: [
       {
         step: '01',
@@ -68,9 +68,19 @@ export const designAssetsData: DesignAssetsConfig = {
           '零构建本地灵感图库，46 份示例与 12 组风格合集、House DNA 严禁清单、3 图并排对比导出组合简报及 reference-to-design 技能。',
         boundary: '内置图需换自家素材，自动识图入库需本地命令行。',
       },
+      {
+        id: 'emil-skills',
+        name: 'emilkowalski/skills',
+        shortName: 'emil-skills',
+        url: 'https://github.com/emilkowalski/skills',
+        badge: 'MIT · ★65.8k',
+        summary:
+          '22 项设计工程与交互动效 Skill（含 emil-design-eng、animate、review-animations、apple-design、mobile-native、learn-taste 等），将 Vercel/Linear 级动效曲线、手势打断与界面品味规则沉淀为可执行技能。',
+        boundary: '偏交互动效与设计工程打磨，需搭配配色/视觉基线或 DESIGN.md 协同使用。',
+      },
     ],
     whereToStart:
-      '挑收藏夹里最耐看的 5 张官网或海报图，先用 taste-vault 建小合集并写 5 条严禁项；接新需求时挑 2 张导出组合简报，交给 tastemaker 提取真实像素色板并落盘 style-lock.md，跑通私有审美资产闭环。',
+      '挑收藏夹里最耐看的 5 张官网或海报图，先用 taste-vault 建小合集并写 5 条严禁项；接新需求时挑 2 张导出组合简报，交给 tastemaker 提取真实像素色板并落盘 style-lock.md；进入交互实现与细节打磨阶段，再叠加 emilkowalski/skills 的动效曲线、手势审查与 learn-taste 偏好收敛，跑通从视觉定调到交互工程的私有审美资产闭环。',
     checklist: [
       {
         index: '01',

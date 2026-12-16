@@ -439,9 +439,10 @@
 
 .briefMiddleRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 6px 10px;
   min-width: 0;
 }
 
@@ -456,9 +457,10 @@
 
 .briefRepoRow {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
+  gap: 4px 10px;
+  min-width: 0;
 }
 
 .repoMiniLink {
@@ -876,15 +878,15 @@
   color: #4b473f;
 }
 
-/* Tab 1 · Repos 2-Col + Where To Start */
+/* Tab 1 · Repos 3-Col (aligned with 3-Col Workflow) + Where To Start */
 .repoCardsGrid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
 }
 
 .repoCard {
-  padding: 18px 20px;
+  padding: 16px 18px;
   background-color: #ffffff;
   border: 1px solid #e4dfd4;
   border-radius: 14px;
@@ -900,20 +902,22 @@
 
 .repoCardTop {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .repoCardName {
   font-family: var(--font-mono);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: #171614;
+  word-break: break-word;
 }
 
 .repoCardSummary {
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.62;
   color: #4b473f;
 }

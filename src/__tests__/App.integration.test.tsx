@@ -607,10 +607,16 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
 
     const { unmount } = render(<App />);
 
-    // Layer 1 restraint: section-design-assets contains ONLY 2 MIT repo <a> links on homepage
+    // Layer 1 restraint: section-design-assets contains ONLY 3 MIT repo <a> links on homepage
     const assetsSection = screen.getByTestId('section-design-assets');
-    expect(assetsSection.querySelectorAll('a')).toHaveLength(2);
+    expect(assetsSection.querySelectorAll('a')).toHaveLength(3);
     expect(screen.getByTestId('asset-card-skill')).toBeInTheDocument();
+    expect(screen.getByTestId('asset-card-skill')).toHaveTextContent('3 支 MIT 仓库');
+    expect(screen.getByTestId('entry-repo-link-emil-skills')).toHaveAttribute(
+      'href',
+      'https://github.com/emilkowalski/skills',
+    );
+    expect(screen.getByTestId('entry-repo-link-emil-skills')).toHaveTextContent('MIT · ★65.8k');
     expect(screen.getByTestId('asset-card-tools')).toBeInTheDocument();
 
     // Homepage SKILL.md copy works independently & shows CopyToast
@@ -628,8 +634,14 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(document.querySelectorAll('nav')).toHaveLength(1);
     expect(screen.getByTestId('assets-tab-skill')).toHaveAttribute('aria-selected', 'true');
     expect(modal).toHaveTextContent('参考图变审美品味库');
+    expect(modal).toHaveTextContent('02 · 3 支 MIT 开源仓库与起步建议');
     expect(modal).toHaveTextContent('codeswithroh/tastemaker');
     expect(modal).toHaveTextContent('cth9191/taste-vault');
+    expect(modal).toHaveTextContent('emilkowalski/skills');
+    expect(screen.getByTestId('modal-repo-link-emil-skills')).toHaveAttribute(
+      'href',
+      'https://github.com/emilkowalski/skills',
+    );
     expect(modal).toHaveTextContent('10 条档案验收清单');
 
     // 3 independent copy buttons in Modal Tab 1 do NOT cross-contaminate

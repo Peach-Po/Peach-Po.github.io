@@ -47,9 +47,11 @@ export function SkillArchiveTab({ skill }: SkillArchiveTabProps) {
         </div>
       </section>
 
-      {/* Block 02: 2 MIT Open-Source Repositories + Where to Start */}
+      {/* Block 02: MIT Open-Source Repositories + Where to Start */}
       <section className={styles.modalBlock}>
-        <div className={styles.blockLabel}>02 · 2 支 MIT 开源仓库与起步建议</div>
+        <div className={styles.blockLabel}>
+          02 · {skill.repositories.length} 支 MIT 开源仓库与起步建议
+        </div>
         <div className={styles.repoCardsGrid}>
           {skill.repositories.map((repo) => (
             <a
