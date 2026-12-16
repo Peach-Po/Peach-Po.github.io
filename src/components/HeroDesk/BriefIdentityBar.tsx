@@ -34,7 +34,7 @@ export function BriefIdentityBar({
           <div className={styles.identityRow}>
             <div className={styles.briefPortraitThumb} data-testid="brief-portrait-thumb">
               <img
-                src="/assets/cookie-portrait-flash.webp?v=orig"
+                src="/assets/cookie-portrait-flash.webp?v=cutout"
                 alt={`${identity.name} 黑白人像缩略图`}
                 width={52}
                 height={52}

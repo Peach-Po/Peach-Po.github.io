@@ -67,7 +67,7 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(eyebrow.textContent ?? '').not.toContain('OF DESIGN EXPERIENCE');
     expect(eyebrow.textContent ?? '').not.toMatch(/darkroom/i);
     const portrait = screen.getByTestId('hero-portrait-img');
-    expect(portrait).toHaveAttribute('src', '/assets/cookie-portrait-flash.webp?v=orig');
+    expect(portrait).toHaveAttribute('src', '/assets/cookie-portrait-flash.webp?v=cutout');
     expect(portrait).toHaveAttribute('width', '812');
     expect(portrait).toHaveAttribute('height', '830');
     expect(portrait).toHaveAttribute('decoding', 'async');

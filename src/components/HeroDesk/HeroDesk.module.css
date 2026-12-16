@@ -512,26 +512,9 @@
   object-fit: contain;
   object-position: center bottom;
   display: block;
-  mix-blend-mode: lighten;
-  /* Top 5% gentle feather protects crown hair strands; sides/bottom feather seamlessly into #08080A */
-  -webkit-mask-image: linear-gradient(
-      to bottom,
-      transparent 0%,
-      #000 5%,
-      #000 86%,
-      transparent 100%
-    ),
-    linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(
-      to bottom,
-      transparent 0%,
-      #000 5%,
-      #000 86%,
-      transparent 100%
-    ),
-    linear-gradient(to right, transparent 0%, #000 14%, #000 86%, transparent 100%);
-  mask-composite: intersect;
+  /* True-alpha transparent cutout WebP: only soften bottom edge into torn paper edge, zero top/side clipping */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
 }
 
 /* Right Track: Slices 2 & 3 + 3D Page Peel */
