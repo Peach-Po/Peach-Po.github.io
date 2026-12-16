@@ -498,7 +498,7 @@
 .portraitFrame {
   position: absolute;
   left: 50%;
-  bottom: 0;
+  bottom: 26px;
   transform: translateX(-50%);
   width: 576px;
   height: 590px;
@@ -516,9 +516,9 @@
   object-fit: contain;
   object-position: center bottom;
   display: block;
-  /* True-alpha transparent cutout WebP: only soften bottom edge into torn paper edge, zero top/side clipping */
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%);
+  /* True-alpha transparent cutout WebP: smooth 78%->100% bottom fade prevents hard edge above torn paper */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
 }
 
 /* Right Track: Slices 2 & 3 + 3D Page Peel */

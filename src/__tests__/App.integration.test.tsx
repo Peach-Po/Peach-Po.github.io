@@ -67,9 +67,11 @@ describe('App integration: Wave 4 real profile (Li Lexuan / Cookie), dual-layer 
     expect(eyebrow.textContent ?? '').not.toContain('OF DESIGN EXPERIENCE');
     expect(eyebrow.textContent ?? '').not.toMatch(/darkroom/i);
     const portrait = screen.getByTestId('hero-portrait-img');
-    expect(portrait).toHaveAttribute('src', '/assets/cookie-portrait-flash.webp?v=cutout');
-    expect(portrait).toHaveAttribute('width', '812');
-    expect(portrait).toHaveAttribute('height', '830');
+    expect(portrait).toHaveAttribute('src', '/assets/cookie-portrait-flash.webp?v=film2');
+    expect(portrait).toHaveAttribute('width', '1024');
+    expect(portrait).toHaveAttribute('height', '1024');
+    expect(portrait.getAttribute('alt') ?? '').toContain('自然光感人像');
+    expect(portrait.getAttribute('alt') ?? '').not.toContain('黑白');
     expect(portrait).toHaveAttribute('decoding', 'async');
 
     // 3 slices + 3D page peel + torn edges + editorial intro note (Wave 8.3 AI体验设计 badge)
